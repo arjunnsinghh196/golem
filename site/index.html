@@ -13,6 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Nanum+Pen+Script&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/plate-01-the-word.webp">
 <script>document.documentElement.classList.add('js');try{const t=localStorage.getItem('golem-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="i18n.js" defer></script>
 <style>
 :root{
   --ink:#2b2721; --muted:#6c604f; --line:#2b272126; --clay:#a4532d; --paper:#efe3c8; --pencil:#c4422a; --green:#4e6b3a; --pen:#1f3f86;
@@ -634,6 +635,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
 @media (max-width:860px){
   .mast{padding-top:16px}
   .mast nav a:not(.pill){display:none}
+  .mast nav{gap:8px}
   .bookrow{grid-template-columns:1fr 1fr;grid-template-areas:"book book" "prev next";row-gap:56px;column-gap:24px}
   .book{width:calc(100vw - 24px);justify-self:center}.turnbtn.prev{justify-self:end}.turnbtn.next{justify-self:start}
   .tabs,.pressed{display:none}

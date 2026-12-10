@@ -1,0 +1,11 @@
+# source art for the plates (29 MB); the site uses the compressed copies in site/img
+site/sketchbook/
+# unlinked drafts, not part of the live site
+site/index-3d.html
+site/golem3d.js
+site/logos/
+# local Claude settings
+.claude/settings.local.json
+
+# internal plan, kept local
+plan.md

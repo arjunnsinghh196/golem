@@ -1497,7 +1497,23 @@ renderPair();
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.rv,.strip').forEach(el => io.observe(el));
 
-document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); $('#msg').textContent = 'Thanks. This preview doesn’t send sign-ups anywhere yet, so nothing was stored.'; window.buddy && buddy.react('join'); });
+/* beta sign-ups go to the "Golem beta" Google Form; no-cors means we can't read the reply, only whether it reached Google */
+const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeZOyczX2NpInQMM6ppQty-y7G9F02Ek4gjXQ3aqGjQHWCuQw/formResponse';
+const FORM_EMAIL = 'entry.1378724034';
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.currentTarget, btn = form.querySelector('button'), msg = $('#msg');
+  const email = form.email.value.trim();
+  btn.disabled = true; msg.textContent = 'Sending…';
+  try {
+    await fetch(FORM_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [FORM_EMAIL]: email }) });
+    form.reset();
+    msg.textContent = 'Thanks, you’re on the list. We’ll write to ' + email + ' when there’s a place for you.';
+    window.buddy && buddy.react('join');
+  } catch (err) {
+    msg.innerHTML = 'That didn’t go through. Try again, or <a href="https://docs.google.com/forms/d/e/1FAIpQLSeZOyczX2NpInQMM6ppQty-y7G9F02Ek4gjXQ3aqGjQHWCuQw/viewform" target="_blank" rel="noopener">use the sign-up form</a>.';
+  } finally { btn.disabled = false; }
+});
 
 /* leaf confetti, only for finding every note */
 function confetti(n) {

@@ -4,8 +4,9 @@
     {
       "name": "golem-site",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765", "--directory", "site"],
-      "port": 8765
+      "runtimeArgs": ["-m", "http.server", "8790", "--directory", "site"],
+      "port": 8790,
+      "autoPort": false
     }
   ]
 }

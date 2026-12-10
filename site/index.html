@@ -527,6 +527,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
 .dust{position:fixed;z-index:57;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,#b8996acc,#b8996a00);animation:dust .6s ease-out forwards}
 @keyframes dust{from{transform:translate(0,0) scale(.5);opacity:.9}to{transform:translate(var(--dx),-10px) scale(2.2);opacity:0}}
 .buddy.rest{transition:transform .8s cubic-bezier(.3,1,.4,1)}
+.buddy.thru{pointer-events:none;cursor:auto}
 .bubble{position:absolute;bottom:calc(100% + 8px);left:50%;translate:-50% 6px;width:max-content;max-width:230px;padding:8px 12px;border-radius:12px;background:#2b2721;color:#f7efdc;
   font:400 13.5px/1.4 var(--sans);text-align:center;box-shadow:0 8px 18px -8px #3a2a1480;opacity:0;pointer-events:none;transition:opacity .2s,translate .25s cubic-bezier(.3,1.5,.5,1)}
 .bubble::after{content:"";position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#2b2721}
@@ -1574,6 +1575,20 @@ const buddy = (() => {
     d.style.left = x + 'px'; d.style.top = y + 'px'; d.style.setProperty('--dx', (-dir * (8 + Math.random() * 10)).toFixed(0) + 'px');
     document.body.appendChild(d); setTimeout(() => d.remove(), 650);
   }
+  /* never block a control: if a link, button or field is under the golem, clicks pass through it */
+  const CONTROL = 'a,button,input,select,textarea,label,summary,[role="button"],[tabindex]:not([tabindex="-1"])';
+  S.hitT = 0;
+  function overControl() {
+    const r = el.getBoundingClientRect(), pe = el.style.pointerEvents;
+    el.style.pointerEvents = 'none';
+    let hit = false;
+    for (const [fx, fy] of [[.5, .5], [.2, .2], [.8, .2], [.2, .8], [.8, .8], [.5, .15], [.5, .9]]) {
+      const t = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+      if (t && t.closest(CONTROL)) { hit = true; break; }
+    }
+    el.style.pointerEvents = pe;
+    return hit;
+  }
   function frame(now) {
     const W = innerWidth, Hh = innerHeight, dt = Math.min(48, now - V.t) / 16.67; V.t = now;
     let ax = 0, ay = 0, max = 0;
@@ -1629,6 +1644,7 @@ const buddy = (() => {
     el.style.setProperty('--sqx', sqx.toFixed(3)); el.style.setProperty('--sqy', sqy.toFixed(3));
     el.style.setProperty('--sh', (1 - bob / 14).toFixed(3));
     el.classList.toggle('edgeR', S.x > W - 140); el.classList.toggle('edgeL', S.x < 140);
+    if (now - S.hitT > 120) { S.hitT = now; el.classList.toggle('thru', overControl()); }
     if (!S.ready) { S.ready = true; requestAnimationFrame(() => el.classList.toggle('rest', S.mode === 'rest')); }
     requestAnimationFrame(frame);
   }

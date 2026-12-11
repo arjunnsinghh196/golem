@@ -29,10 +29,12 @@ Carriers file their policy forms with each state. The filings are public.
 - **Target:** 5–10 forms across Texas and Florida, from a mix of large carriers and regional
   insurers, plus the common endorsements (water backup, roof surfacing, ordinance or law,
   windstorm or hurricane deductible).
-- **Save as** `policies/<state>/<carrier>-<form-number>.pdf`, with a line in `policies/INDEX.md`:
-  carrier, form number, edition date, filing number and the date downloaded.
-- Check each filing's terms before committing the PDFs to a public repo; if in doubt, keep the
-  files out of git and commit only the index.
+- **Save as** `policies/<state>/<id>.pdf`, with an entry in `policies/index.yaml`: issuer, form,
+  edition date, source URL (or SERFF filing number), sha256 and the date downloaded.
+  `python -m golem.ingest.policy fetch <id>` then checks the file and splits it into clauses.
+- The PDFs and extracted text are gitignored: only the index is committed, so the repo doesn't
+  redistribute anyone's form. Anyone can fetch the same file and the checksum proves it matches.
+- **In so far:** `tfpa-ho-2024-10`, the Texas FAIR Plan homeowners policy (public specimen).
 
 ## claims/: practice claims
 

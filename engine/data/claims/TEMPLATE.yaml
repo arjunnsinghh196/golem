@@ -19,9 +19,18 @@ facts:
   amount_claimed: 8200
   mitigation: Water shut off same day; no dry-out company until day 3.
   prior_losses: none known
+  # Structured facts for the coverage walk. Leave out what you don't know; it becomes a question.
+  cause: plumbing_leak      # see CAUSES in golem/reason/coverage.py
+  sudden: true              # one event, not over weeks or months
+  damaged: [dwelling]       # dwelling | other_structures | personal_property
+  # wind_opening: true      # for rain: did wind or hail make the opening it came through?
+  # vacant_days: 0
+  # intentional: false
+  # mold: false
+  # ensuing: [fire]         # losses that followed the first one
 
 policy:
-  carrier_form: HO-3 (carrier form number from the filing)   # which form in data/policies/
+  form: tfpa-ho-2024-10     # an id from data/policies/index.yaml (needs a map in golem/rules/forms/)
   effective: 2026-06-01
   limits: {dwelling: 350000, other_structures: 35000, personal_property: 175000, loss_of_use: 70000}
   # acv | rc_holdback (ACV now, depreciation released as work is done) | rc_no_holdback

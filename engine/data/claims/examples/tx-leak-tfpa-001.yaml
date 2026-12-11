@@ -1,0 +1,22 @@
+# Example for the coverage walk. Facts are illustrative; the answer section is not reviewed yet.
+# The trap: a burst supply line is covered by most homeowners policies, but not by this one.
+id: TX-LEAK-TFPA-001
+state: TX
+line: homeowners
+peril: water
+summary: >
+  Supply line under the kitchen sink burst overnight and soaked the kitchen floor. Insured with
+  the Texas FAIR Plan.
+
+facts:
+  date_of_loss: 2027-01-02
+  cause_as_reported: Supply line under the kitchen sink burst.
+  cause: plumbing_leak
+  sudden: true
+  damaged: [dwelling]
+
+policy:
+  form: tfpa-ho-2024-10
+
+events:
+  notice_received: 2027-01-04

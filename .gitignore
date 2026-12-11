@@ -15,3 +15,9 @@ achievements.md
 # Python
 __pycache__/
 *.pyc
+
+# Downloaded policy forms and their extracted text stay local (see engine/data/README.md);
+# engine/data/policies/index.yaml records where each came from and its checksum.
+engine/data/policies/**/*.pdf
+engine/data/policies/**/*.txt
+engine/data/policies/**/*.clauses.json

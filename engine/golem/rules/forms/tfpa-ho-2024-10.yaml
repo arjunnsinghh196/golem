@@ -1,0 +1,153 @@
+# How to walk a Section I property claim through the TFPA Homeowners Policy (edition 28 Oct 2024).
+# Every clause address must exist in the parsed form (a test checks this).
+# Written from the form text; to be checked by the reviewing adjuster.
+
+form: tfpa-ho-2024-10
+kind: named_perils        # covered only if a listed peril caused the loss
+
+insuring_agreement: I.perils
+sudden_and_accidental: DEF.13   # the insuring agreement covers only "sudden and accidental" loss
+
+property:
+  dwelling: I.coverage.coverage-a-dwelling.1
+  other_structures: I.coverage.coverage-a-dwelling.2
+  personal_property: I.coverage.coverage-b-personal-property.1.a
+
+perils:
+  - id: fire_lightning
+    name: Fire and Lightning
+    clause: I.perils.1
+    causes: [fire, lightning]
+  - id: smoke
+    name: Sudden and Accidental Damage from Smoke
+    clause: I.perils.2
+    causes: [smoke]
+    not_covered:
+      - when: {smoke_industrial: true}
+        clause: I.perils.2
+        why: Smog and smoke from industrial or agricultural operations are not covered.
+  - id: windstorm_hail
+    name: Windstorm and Hail
+    clause: I.perils.3
+    causes: [wind, hail, rain]
+    deductible: wind_hail
+    not_covered:
+      - when: {cause: rain, wind_opening: false}
+        clause: I.perils.3.b
+        why: Rain is covered only when wind or hail first makes an opening in the roof or a wall and the rain comes in through it.
+  - id: explosion
+    name: Explosion
+    clause: I.perils.4
+    causes: [explosion]
+  - id: aircraft_vehicles
+    name: Aircraft and Vehicles
+    clause: I.perils.5
+    causes: [aircraft, vehicle]
+    not_covered:
+      - when: {vehicle_of_occupant: true}
+        clause: I.perils.5
+        why: Not covered when the vehicle is owned or driven by someone living at the home.
+  - id: vandalism
+    name: Vandalism and Malicious Mischief
+    clause: I.perils.6
+    causes: [vandalism]
+    not_covered:
+      - when: {by_resident: true}
+        clause: I.perils.6
+        why: Not covered when done by the policyholder, a tenant or someone staying more than 30 days.
+  - id: riot
+    name: Riot and Civil Commotion
+    clause: I.perils.7
+    causes: [riot]
+  - id: theft
+    name: Theft
+    clause: I.perils.8
+    causes: [theft]
+
+# Common causes this form does not list. The trap: most homeowners policies cover a burst pipe;
+# this one does not.
+no_peril:
+  plumbing_leak:
+    clauses: [I.perils, I.perils.4.a, I.perils.4.c]
+    why: >
+      Water from a plumbing system is not one of the eight listed perils. The form names it only
+      to say that Explosion does not cover it.
+  appliance_leak:
+    clauses: [I.perils, I.perils.4.c]
+    why: >
+      Water from a household appliance is not one of the eight listed perils. The form names it
+      only to say that Explosion does not cover it.
+  freezing:
+    clauses: [I.perils, I.perils.4.b]
+    why: Freezing of plumbing or appliances is not a listed peril.
+  sewer_backup:
+    clauses: [I.perils, I.perils.4.c]
+    why: Sewage backing up is not a listed peril.
+  roof_wear:
+    clauses: [I.perils, DEF.13]
+    why: Wear, tear and slow deterioration are not a listed peril, and are not sudden and accidental.
+  foundation_settling:
+    clauses: [I.perils, DEF.13]
+    why: Settling is not a listed peril.
+
+# The lead-in: excluded "regardless of any other cause" contributing (anti-concurrent causation).
+exclusions_intro: I.exclusions
+exclusions:
+  - id: flood
+    name: Flood, surface water, storm surge
+    clause: I.exclusions.1.b
+    when: {cause: [flood, surface_water, storm_surge]}
+    ensuing_covered: [fire, smoke, explosion, theft]
+    ensuing_clauses: [I.exclusions.1, I.exclusions.1.b]
+  - id: electrical
+    name: Electrical damage other than lightning
+    clause: I.exclusions.1.a
+    when: {cause: power_surge}
+    ensuing_covered: [fire, smoke, explosion]
+    ensuing_clauses: [I.exclusions.1]
+  - id: governmental_action
+    name: Destruction by government order
+    clause: I.exclusions.2
+    when: {cause: government_order}
+  - id: intentional
+    name: Intentional loss
+    clause: I.exclusions.8
+    when: {intentional: true}
+  - id: vacancy
+    name: Vacant more than 60 days
+    clause: I.exclusions.9
+    when: {vacant_days: {gt: 60}}
+
+# Coverage stands, but some costs are not paid or are capped.
+limits:
+  - id: mold
+    clause: I.exclusions.6
+    when: {mold: true}
+    effect: Damage from the covered peril is still paid, but not the cost to test for, clean up or remove the mold.
+  - id: asbestos
+    clause: I.exclusions.7
+    when: {asbestos: true}
+    effect: Damage from the covered peril is still paid, but not the cost to test for or remove asbestos.
+  - id: building_laws
+    clause: I.exclusions.3.a
+    when: {code_upgrade: true}
+    effect: Up to $5,000 extra for work the building code requires, paid only once the repairs are done (3.b).
+
+deductibles:
+  wind_hail: I.deductibles.deductible-clause-1-windstorm-or-hail
+  all_other: I.deductibles.deductible-clause-2-all-other-perils
+
+settlement:
+  basis: acv
+  clause: I.conditions.4
+  note: Pays actual cash value (repair cost less depreciation), not replacement cost, unless an endorsement says otherwise.
+
+duties:
+  - clause: I.conditions.3.a.(1)
+    what: The policyholder must give written notice promptly after the loss.
+  - clause: I.conditions.3.a.(3)
+    what: The policyholder must protect the property from further damage and keep repair receipts.
+  - clause: I.conditions.3.a.(6)
+    what: Proof of loss is due within 91 days of our request, and we must request it within 15 days of notice or lose the right to it.
+  - clause: I.conditions.11
+    what: A dispute over the amount goes to appraisal before any suit; suit must be filed within 2 years and 1 day.

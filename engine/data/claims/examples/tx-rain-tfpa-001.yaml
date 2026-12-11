@@ -1,0 +1,34 @@
+# Example for the coverage walk. Facts are illustrative; the answer section is not reviewed yet.
+id: TX-RAIN-TFPA-001
+state: TX
+line: homeowners
+peril: wind
+summary: >
+  Spring storm tore shingles and decking off the back slope; rain came through the hole and
+  soaked the bedroom ceiling and a mattress. Insured with the Texas FAIR Plan.
+
+facts:
+  date_of_loss: 2027-04-18
+  cause_as_reported: Wind ripped part of the roof off and rain came in.
+  # Structured facts for the coverage walk (golem/reason/coverage.py)
+  cause: rain
+  wind_opening: true
+  sudden: true
+  damaged: [dwelling, personal_property]
+  vacant_days: 0
+  intentional: false
+  mold: false
+
+policy:
+  form: tfpa-ho-2024-10
+  limits: {dwelling: 180000, personal_property: 40000}
+  settlement: {dwelling: acv, personal_property: acv}   # TFPA settles at actual cash value (I.conditions.4)
+  deductible: {amount: 1800}                            # deductible clause 1, windstorm or hail
+
+estimate:
+  - {coverage: dwelling, item: "Tear off and replace 4 squares of shingles and decking", rcv: 3200, depreciation: {age: 12, life: 25}}
+  - {coverage: dwelling, item: "Replace and paint bedroom ceiling drywall, 160 SF", rcv: 1450}
+  - {coverage: personal_property, item: "Queen mattress", rcv: 900, depreciation: {age: 3, life: 10}}
+
+events:
+  notice_received: 2027-04-19

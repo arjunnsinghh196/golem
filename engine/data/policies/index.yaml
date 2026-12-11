@@ -1,0 +1,23 @@
+# Policy forms Golem has read. The PDFs and their extracted text stay out of git (see
+# ../README.md); this index is enough to fetch the same file again and prove it is the same.
+#
+#   python -m golem.ingest.policy fetch tfpa-ho-2024-10
+#
+# id: <issuer>-<form>-<edition yyyy-mm>, used by claims as policy.form
+
+- id: tfpa-ho-2024-10
+  state: TX
+  issuer: Texas FAIR Plan Association
+  title: TFPA Homeowners Policy
+  edition: 2024-10-28
+  kind: named_perils          # covers only the perils it lists
+  url: https://www.texasfairplan.org/wp-content/uploads/TFPA-Homeowners-Policy-Copy-03.19.25.pdf
+  sha256: 3bf1e3e6d2ecacccabf43a8f29e1786ab76a6e470b1f26822848af380efd1351
+  downloaded: 2026-12-11
+  why: >
+    Texas's insurer of last resort, so its policyholders are often the ones other carriers
+    declined. Public specimen. A named-perils form, so the coverage walk has to find a listed
+    peril before anything else.
+  known_issues:
+    - Section I Conditions 13 (Mortgage Clause) and Section I and II Conditions 5 (Cancellation)
+      extract out of order because of the two-column layout. The coverage walk doesn't use them.

@@ -28,6 +28,24 @@ year end, weekends, every variant), one row per deadline, with blank columns to 
 python -m golem.review_sheet      # writes data/review/deadline-review.csv
 ```
 
+**4. Coverage walk** (Achievement 1). Reads a policy form into addressed clauses
+(`I.perils.3.b`), then walks a claim through it the way an adjuster does: covered property,
+sudden and accidental, a covered peril and its carve-outs, exclusions and what they give back,
+limits, the deductible, how it settles, and the policyholder's duties. Every step cites a clause
+and quotes the form. Facts it needs but doesn't have become questions.
+
+```
+python -m golem.ingest.policy fetch tfpa-ho-2024-10     # once per machine: download and parse
+python -m golem.reason.coverage data/claims/examples/tx-rain-tfpa-001.yaml   # covered: wind made the opening
+python -m golem.reason.coverage data/claims/examples/tx-leak-tfpa-001.yaml   # the trap: no plumbing peril
+```
+
+The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
+logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
+checks every clause it cites exists in the parsed form. For now the claim's facts (`cause`,
+`wind_opening`, `vacant_days` and so on) are filled in by hand; reading them from the file's
+documents is the next step.
+
 All commands run from `engine/`. On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd
 characters. Run the tests (standard library plus PyYAML):
 
@@ -63,6 +81,7 @@ python -m unittest discover -s tests -t .
 | Deductible and limit (payout) | Take the deductible before or after capping at the limit? | Before, following the ISO HO-3 wording "subject to the applicable limit". Set `deductible_before_limit: false` if the form says otherwise |
 | Deductible order (payout) | Which coverage absorbs the deductible first? | A, then B, then C; loss of use and law and ordinance are left out. Set `deductible_applies_to` per form |
 | Texas replacement-cost holdback (payout) | No statute like Florida's | Follows the policy's settlement basis |
+| Exclusion facts not given (coverage) | Decide, or wait? | The verdict stands, and each unknown becomes a "confirm before paying" check. Unknown peril facts block the verdict instead |
 
 ## What's verified, and what isn't
 
@@ -70,7 +89,9 @@ python -m unittest discover -s tests -t .
 - **Texas** rules come from a mirror of the official statutes (texas.public.law, text dated May 2025),
   because the official site is now a JavaScript app that couldn't be fetched. **Check
   statutes.capitol.texas.gov for any 2025 amendments** before showing this to a buyer as definitive.
-- All expected dates and amounts in the tests were worked out by hand.
+- All expected dates, amounts and coverage verdicts in the tests were worked out by hand.
+- The Texas FAIR Plan form's Section I parses cleanly. Parts of Section II (liability) and two
+  conditions come out of order because of the two-column layout; the coverage walk doesn't use them.
 - **Next:** the reviewing adjuster marks `data/review/deadline-review.csv` (89 rows from 42
   scenarios) and checks the payout maths against a few of their own closed files.
 - Not legal advice. This flags deadlines for a licensed adjuster, who stays responsible.
@@ -84,14 +105,15 @@ golem/
   payout.py       replacement cost, depreciation, deductible, limits, holdback
   review_sheet.py builds the adjuster's review spreadsheet
   rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
-  ingest/         (next) policy forms and statutes into clause-addressed text
+    forms/        one coverage map per policy form, citing its clause addresses
+  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
   retrieve/       (next) which clauses a case fact triggers
-  reason/         (next) coverage walk and recommendation with citations
+  reason/         coverage.py: the coverage walk (next: facts from documents, recommendation)
   escalate/       (next) when a senior has to decide
   eval/           (next) Golem vs a plain model on held-out claims
 data/
   sources/        statute text the rules cite
-  policies/       homeowners policy forms (to collect, see data/README.md)
+  policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
   claims/         practice claims: TEMPLATE.yaml, examples/
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite

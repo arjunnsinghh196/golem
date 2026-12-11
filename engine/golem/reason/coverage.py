@@ -1,0 +1,310 @@
+"""Walk a property claim through a policy form: is it covered, and on which clauses?
+
+The order an adjuster follows:
+  1. What was damaged, and is it covered property?
+  2. Was it sudden and accidental (when the form requires it)?
+  3. Did a covered peril cause it, and does that peril carve the loss out?
+  4. Does an exclusion apply, and is any ensuing loss given back?
+  5. What is limited, which deductible applies, how it settles, and the duties to check.
+
+Every step cites a clause address and quotes the form's own text. Facts the walk needs but
+doesn't have become questions; facts that only matter for an exclusion become checks to make
+before paying.
+
+    python -m golem.reason.coverage data/claims/examples/tx-rain-tfpa-001.yaml
+"""
+
+from __future__ import annotations
+
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from golem.ingest import policy as forms
+
+FORM_RULES = Path(__file__).resolve().parent.parent / "rules" / "forms"
+
+CAUSES = {
+    "fire", "lightning", "smoke", "wind", "hail", "rain", "explosion", "aircraft", "vehicle",
+    "vandalism", "riot", "theft", "plumbing_leak", "appliance_leak", "freezing", "sewer_backup",
+    "roof_wear", "foundation_settling", "flood", "surface_water", "storm_surge", "power_surge",
+    "government_order",
+}
+
+QUESTIONS = {
+    "cause": "What caused the damage? (for example rain, wind, hail, plumbing_leak, flood)",
+    "sudden": "Did it happen suddenly, as one event, rather than over weeks or months?",
+    "wind_opening": "Did wind or hail first make an opening in the roof or a wall that let the rain in?",
+    "vacant_days": "Had the home been vacant before the loss, and for how many days in a row?",
+    "intentional": "Is there any sign that an insured or someone living there caused the loss on purpose?",
+    "smoke_industrial": "Did the smoke come from industrial or agricultural operations?",
+    "vehicle_of_occupant": "Was the vehicle owned or driven by someone living at the home?",
+    "by_resident": "Was it done by the policyholder, a tenant or someone staying more than 30 days?",
+    "mold": "Is there mold?",
+    "asbestos": "Is there asbestos in the damaged materials?",
+    "code_upgrade": "Does the building code require upgrades as part of the repair?",
+}
+
+VERDICTS = {
+    "covered": "Covered",
+    "partly_covered": "Partly covered",
+    "not_covered": "Not covered",
+    "need_facts": "Can't decide yet: facts missing",
+}
+
+
+@dataclass
+class Step:
+    question: str
+    answer: str
+    clause: str = ""
+    quote: str = ""
+    outcome: str = "ok"    # ok | fails | unknown | note
+
+
+@dataclass
+class Walk:
+    claim_id: str
+    form: str
+    verdict: str = ""
+    peril: str = ""
+    steps: list[Step] = field(default_factory=list)
+    questions: list[str] = field(default_factory=list)   # needed before a decision
+    confirm: list[str] = field(default_factory=list)     # check before paying
+    limits: list[str] = field(default_factory=list)
+    deductible: str = ""
+    settlement: str = ""
+    duties: list[Step] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+
+
+def load_map(form_id: str) -> dict:
+    path = FORM_RULES / f"{form_id}.yaml"
+    if not path.exists():
+        raise ValueError(f"No coverage map for form {form_id!r} in golem/rules/forms/")
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def map_clauses(m: dict) -> set[str]:
+    """Every clause address a map cites, so a test can check each one exists in the form."""
+    out = {m["insuring_agreement"], m["settlement"]["clause"]}
+    if m.get("exclusions_intro"):
+        out.add(m["exclusions_intro"])
+    if m.get("sudden_and_accidental"):
+        out.add(m["sudden_and_accidental"])
+    out |= set(m["property"].values()) | set(m["deductibles"].values())
+    for p in m["perils"]:
+        out.add(p["clause"])
+        out |= {n["clause"] for n in p.get("not_covered", [])}
+    for v in m.get("no_peril", {}).values():
+        out |= set(v["clauses"])
+    for e in m.get("exclusions", []):
+        out.add(e["clause"])
+        out |= set(e.get("ensuing_clauses", []))
+    out |= {lim["clause"] for lim in m.get("limits", [])}
+    out |= {d["clause"] for d in m.get("duties", [])}
+    return out
+
+
+def matches(when: dict, facts: dict) -> tuple[bool | None, list[str]]:
+    """True, False, or None (can't tell) plus the facts that were missing."""
+    missing, result = [], True
+    for key, want in when.items():
+        have = facts.get(key)
+        if have is None:
+            missing.append(key)
+            continue
+        if isinstance(want, list):
+            ok = have in want
+        elif isinstance(want, dict) and "gt" in want:
+            ok = have > want["gt"]
+        else:
+            ok = have == want
+        if not ok:
+            return False, []      # one condition definitely fails: the rule doesn't apply
+    return (None if missing else result), missing
+
+
+def _about(when: dict, cause: str, facts: dict) -> bool:
+    """Is a carve-out relevant to this claim (worth showing that it was checked)?"""
+    want = when.get("cause")
+    if want is not None and cause not in (want if isinstance(want, list) else [want]):
+        return False
+    return any(k in facts for k in when if k != "cause")
+
+
+def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = None) -> Walk:
+    m = load_map(form_id)
+    if clauses is None:
+        clauses = forms.load(form_id)
+    w = Walk(claim_id, form_id)
+    if clauses is None:
+        w.warnings.append(f"Form text not on this machine, so no quotes. "
+                          f"Run: python -m golem.ingest.policy fetch {form_id}")
+
+    def quote(addr: str) -> str:
+        c = (clauses or {}).get(addr)
+        return c.quote() if c else ""
+
+    def step(q, a, addr="", outcome="ok"):
+        w.steps.append(Step(q, a, addr, quote(addr) if addr else "", outcome))
+
+    cause = facts.get("cause")
+    if cause is None:
+        w.verdict = "need_facts"
+        w.questions.append(QUESTIONS["cause"])
+        return w
+    if cause not in CAUSES:
+        raise ValueError(f"Unknown cause {cause!r}. Known: {', '.join(sorted(CAUSES))}")
+
+    # 1. Property
+    damaged = facts.get("damaged") or ["dwelling"]
+    for d in damaged:
+        addr = m["property"].get(d)
+        if addr:
+            step(f"Is the {d.replace('_', ' ')} covered property?", "Yes.", addr)
+        else:
+            step(f"Is the {d.replace('_', ' ')} covered property?",
+                 "Not one of the property types this map knows; check the form.", "", "unknown")
+            w.confirm.append(f"Whether {d.replace('_', ' ')} is covered property.")
+
+    # 2. Sudden and accidental
+    if m.get("sudden_and_accidental"):
+        sudden = facts.get("sudden")
+        if cause in ("roof_wear", "foundation_settling"):
+            sudden = False
+        if sudden is False:
+            step("Was the loss sudden and accidental?", "No: it developed over time.",
+                 m["sudden_and_accidental"], "fails")
+            w.verdict = "not_covered"
+        elif sudden is None:
+            step("Was the loss sudden and accidental?", "Not known yet.", m["sudden_and_accidental"], "unknown")
+            w.questions.append(QUESTIONS["sudden"])
+        else:
+            step("Was the loss sudden and accidental?", "Yes.", m["sudden_and_accidental"])
+
+    # 3. Peril
+    peril = next((p for p in m["perils"] if cause in p["causes"]), None)
+    if peril is None:
+        info = m.get("no_peril", {}).get(cause)
+        if info:
+            step(f"Is {cause.replace('_', ' ')} a covered peril?", "No. " + " ".join(info["why"].split()),
+                 info["clauses"][0], "fails")
+            for extra in info["clauses"][1:]:
+                step("Where the form mentions it", "Only to leave it out.", extra, "note")
+        elif m["kind"] == "named_perils":
+            step(f"Is {cause.replace('_', ' ')} a covered peril?", "No: it is not one of the listed perils.",
+                 m["insuring_agreement"], "fails")
+        w.verdict = "not_covered"
+        return _finish(w, m, None, facts, quote)
+
+    step(f"Is {cause.replace('_', ' ')} a covered peril?", f"Yes: {peril['name']}.", peril["clause"])
+    w.peril = peril["name"]
+    for carve in peril.get("not_covered", []):
+        hit, missing = matches(carve["when"], facts)
+        if hit:
+            step("Does the peril itself leave this loss out?", "Yes. " + carve["why"], carve["clause"], "fails")
+            w.verdict = "not_covered"
+        elif hit is False and _about(carve["when"], cause, facts):
+            step("Does the peril itself leave this loss out?", "No. " + carve["why"], carve["clause"])
+        elif hit is None:
+            step("Does the peril itself leave this loss out?", "Depends: " + carve["why"], carve["clause"], "unknown")
+            w.questions += [QUESTIONS.get(f, f"What is {f}?") for f in missing]
+    if w.verdict == "not_covered":
+        return _finish(w, m, peril, facts, quote)
+
+    # 4. Exclusions
+    excluded = None
+    for ex in m.get("exclusions", []):
+        hit, missing = matches(ex["when"], facts)
+        if hit:
+            excluded = ex
+            step(f"Does an exclusion apply? ({ex['name']})", "Yes.", ex["clause"], "fails")
+            break
+        if hit is None:
+            w.confirm += [QUESTIONS.get(f, f"What is {f}?") for f in missing if QUESTIONS.get(f) not in w.confirm]
+    if excluded:
+        ensuing = [e for e in facts.get("ensuing") or [] if e in excluded.get("ensuing_covered", [])]
+        if ensuing:
+            step("Is any loss that followed given back?",
+                 f"Yes: the {', '.join(ensuing)} damage that followed is covered; the rest is not.",
+                 excluded["ensuing_clauses"][-1])
+            w.verdict = "partly_covered"
+        else:
+            w.verdict = "not_covered"
+        return _finish(w, m, peril, facts, quote)
+    step("Does an exclusion apply?", "None found on the facts given." +
+         (" Confirm the checks below before paying." if w.confirm else ""), m.get("exclusions_intro", ""))
+
+    if not w.verdict:
+        w.verdict = "need_facts" if w.questions else "covered"
+    return _finish(w, m, peril, facts, quote)
+
+
+def _finish(w: Walk, m: dict, peril: dict | None, facts: dict, quote) -> Walk:
+    if w.verdict in ("covered", "partly_covered", "need_facts"):
+        for lim in m.get("limits", []):
+            hit, _ = matches(lim["when"], facts)
+            if hit:
+                w.limits.append(f"{lim['effect']} ({lim['clause']})")
+        ded = (peril or {}).get("deductible", "all_other")
+        if w.verdict == "partly_covered":
+            ded = "all_other"   # the ensuing fire, smoke, explosion or theft
+        w.deductible = m["deductibles"][ded]
+        s = m["settlement"]
+        w.settlement = f"{s['note']} ({s['clause']})"
+        w.duties = [Step("Duty", d["what"], d["clause"], quote(d["clause"])) for d in m.get("duties", [])]
+    # Questions first; a decided "not covered" doesn't need them.
+    if w.verdict == "not_covered":
+        w.questions, w.confirm = [], []
+    w.questions = list(dict.fromkeys(w.questions))
+    w.confirm = list(dict.fromkeys(w.confirm))
+    return w
+
+
+def render(w: Walk) -> str:
+    mark = {"ok": "+", "fails": "x", "unknown": "?", "note": " "}
+    out = [f"Claim {w.claim_id} | coverage walk on {w.form}", "",
+           f"Verdict: {VERDICTS[w.verdict]}" + (f" (peril: {w.peril})" if w.peril else ""), ""]
+    for s in w.steps:
+        out.append(f" [{mark[s.outcome]}] {s.question}")
+        out.append(f"     {s.answer}" + (f"  [{s.clause}]" if s.clause else ""))
+        if s.quote:
+            out.append(f'     "{s.quote}"')
+    if w.questions:
+        out += ["", "Ask before deciding:"] + [f"  - {q}" for q in w.questions]
+    if w.confirm:
+        out += ["", "Confirm before paying:"] + [f"  - {q}" for q in w.confirm]
+    if w.limits:
+        out += ["", "Limits:"] + [f"  - {x}" for x in w.limits]
+    if w.deductible:
+        out += ["", f"Deductible: {w.deductible}", f"Settlement: {w.settlement}"]
+    if w.duties:
+        out += ["", "Duties to check:"] + [f"  - {d.answer} [{d.clause}]" for d in w.duties]
+    if w.warnings:
+        out += [""] + [f"Note: {x}" for x in w.warnings]
+    out += ["", "A licensed adjuster makes the coverage decision; this shows the clauses it rests on."]
+    return "\n".join(out)
+
+
+def walk_claim_file(path: str | Path) -> Walk:
+    c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    form = (c.get("policy") or {}).get("form")
+    if not form:
+        raise SystemExit(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
+    return walk(c.get("facts") or {}, form, c.get("id", ""))
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
+        print(__doc__)
+        return 2
+    print(render(walk_claim_file(argv[0])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

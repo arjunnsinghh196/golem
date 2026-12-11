@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#241a12" media="(prefers-color-scheme: dark)">
 <title>Golem</title>
 <meta name="description" content="One person, the work of five experts. Golem is an AI expert copilot: it reads your field’s regulations, policies and past cases, guides a junior employee through specialist work step by step, flags what they’d miss, and does the repetitive parts. They stay the operator. A human signs every decision. Private beta.">
-<meta name="claude:search" content="Landing page for Golem, an AI expert copilot that lets a junior employee do specialist-level work and grow more capable over time. Tagline: One person. The work of five experts. Positioned for document-heavy, expertise-heavy operations: insurance claims and underwriting, tax and accounting, immigration filings, medical billing, trade and compliance. Three layers: it understands (regulations, policies, precedent), it guides (what to do, why, what to escalate), and it executes (retrieves documents, fills systems, runs calculations). Warm watercolor-paper styling made professional: Newsreader serif headings, Geist sans text, Geist Mono technical labels. Sections: a mock-up of the casework workbench (the case facts, two recommended approaches as Draft A/B, an expert-guidance panel with the policy clauses applied, risk flags and a confidence ring grounded in cited rules; hovering a guidance item highlights it in the draft); a 3D watercolor sketchbook of nine plates about a small clay golem with a leaf sprout, pages that curl as they turn, and a brass magnifying glass (can be put away) that reveals 23 hidden handwritten notes, collected in a field notebook; a technical 'how Golem learns a field' pipeline with a time-to-decision chart and a match-rate metric; a before/after diff of an unassisted junior draft versus a Golem-assisted one with numbered annotations and computed stats; a blind test (can you tell the trainee from the specialist); a you-versus-Golem split with drifting marquees; use cases filtered by operation type (claims, tax, immigration, medical billing); about; three promises; a team section with founder Arjun Singh (IIT Bombay), shown as a watercolor sketch, and why Golem exists; private-beta terms and FAQ; a stamped envelope sign-up. A watercolor clay golem sprite walks after the cursor, naps when idle, and gives short hints.">
+<meta name="claude:search" content="Landing page for Golem, an AI expert copilot that lets a junior employee do specialist-level work and grow more capable over time. Tagline: One person. The work of five experts. The pitch is a pattern, not a fixed industry list: Golem fits any work with scarce, expensive expertise, a written rulebook to ground against, and a real cost of getting it wrong, shown through examples in insurance claims and underwriting, tax and accounting, immigration, medical billing, lending and contract review. It grounds every recommendation in cited clauses, recomputes the figures, and escalates to a human instead of guessing; a person signs every decision. Warm watercolor-paper styling: Newsreader serif headings, Geist sans text, Geist Mono technical labels. Sections: a problem statement (expertise is the bottleneck: scarce experts, slow juniors, knowledge that walks out the door); a casework-workbench mock-up (case facts, two recommendations, an expert-guidance panel, cited-source chips and a grounded-in-cited-rules ring, with a three-step 'how it works' flow); a 3D watercolor sketchbook of nine plates about a small clay golem with a leaf sprout and a brass magnifying glass that reveals 23 hidden notes; a 'why now' beat (the rulebook is finally machine-readable and expert labor keeps getting costlier); a technical 'how Golem learns a field' pipeline (parse, index, ground, verify, learn) with a time-to-decision chart and an agreement-with-senior-review metric; a before/after comparison of an unassisted junior versus a Golem-assisted one, with the real-world outcome of each; a 'day with Golem' timeline threading one three-week hire's Tuesday through seven kinds of case (insurance, tax, medical billing, underwriting, immigration, lending, contracts) with a reviewed day-tally; a you-versus-Golem split; use cases filtered by field; about; a team section with founder Arjun Singh (IIT Bombay); private-beta terms and FAQ; a stamped-envelope sign-up. In dark mode the hero gains a hand-drawn night scene: a crescent moon, twinkling stars and a shooting star. A watercolor clay golem sprite walks after the cursor, naps when idle, and gives short hints.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Nanum+Pen+Script&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
@@ -52,8 +52,6 @@ p{text-wrap:pretty}
   background:repeating-linear-gradient(45deg,#a4532d2b 0 6px,transparent 6px 12px),#efdcab99;
   clip-path:polygon(0 12%,5% 0,95% 0,100% 14%,96% 50%,100% 86%,95% 100%,5% 100%,0 88%,4% 50%);box-shadow:0 1px 2px #0000001a}
 .tape.plain{background:#f3e5bf9e}
-.pin{position:absolute;top:-9px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;z-index:2;
-  background:radial-gradient(circle at 35% 30%,#f2a283,#b4472a 55%,#7c2a16);box-shadow:0 4px 5px -1px #3a1a0a66}
 .stampmark{display:inline-block;border:2px solid currentColor;border-radius:5px;padding:4px 10px 3px;font:500 12px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;mix-blend-mode:multiply;opacity:.86}
 .stain{position:absolute;z-index:-1;width:170px;height:170px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle,transparent 60%,#8c5a2826 62.5%,#8c5a280d 67%,transparent 71%),radial-gradient(circle at 58% 54%,transparent 61%,#8c5a281a 63%,transparent 67%)}
@@ -103,6 +101,12 @@ p{text-wrap:pretty}
 .js .hero .ln,.js .hero .sub,.js .hero .ctas,.js .hero .proof,.js .hero .eyebrow{animation:rise 1s cubic-bezier(.2,.9,.3,1) both}
 .js .hero .ln:nth-child(2){animation-delay:.1s}.js .hero .sub{animation-delay:.22s}.js .hero .ctas{animation-delay:.32s}.js .hero .proof{animation-delay:.42s}
 @keyframes rise{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
+/* hand-painted watercolor night sky: the dark-mode page background */
+.nightscene{position:fixed;inset:0;z-index:-2;display:none;pointer-events:none;opacity:.8;background:url(img/night-scene.webp) right top/cover no-repeat}
+/* hand-painted watercolor day sky: the light-mode page background (shown by default, hidden in dark) */
+.dayscene{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none;opacity:.8;background:url(img/day-scene.png) right top/cover no-repeat}
+/* soft legibility wash behind the hero text so type never gets lost over the scene (light default) */
+.herowash{position:absolute;left:50%;top:-100px;width:min(1180px,132%);height:calc(100% + 140px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(58% 54% at 50% 44%,rgba(245,236,214,.5),rgba(245,236,214,.16) 48%,transparent 72%)}
 
 /* product mock-up */
 .product{max-width:1120px;margin:clamp(54px,7vw,84px) auto 0;padding:0 20px}
@@ -168,7 +172,7 @@ footer .copy a:hover{color:var(--clay)}
 .dhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:16px}
 .dtab{white-space:nowrap;min-height:32px;padding:0 12px;border-radius:7px;border:0;background:transparent;color:#6c604f;font:500 13.5px var(--sans);cursor:pointer}
 .dtab[aria-selected="true"]{background:#2b27210f;color:#2b2721;box-shadow:inset 0 0 0 1px #2b27211f}
-.status{margin-left:auto;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#a4532d;white-space:nowrap}
+.status{margin-left:auto;max-width:62%;text-align:right;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#a4532d;white-space:normal}
 .status.ok{color:#4e6b3a}
 .dtext{font:400 19px/1.6 var(--serif);color:#2b2721;min-height:200px;outline:none;border-radius:6px}
 .dtext p{margin:0 0 12px}
@@ -463,16 +467,6 @@ main{overflow-x:clip}
 .aboutcard p{margin:0 0 14px}
 .aboutcard p:first-of-type::first-letter{float:left;font:400 64px/.8 var(--serif);padding:6px 10px 0 0;color:var(--clay)}
 
-/* vows */
-.vows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
-.card{padding:34px 26px 26px;font-size:16px;line-height:30px;
-  background:linear-gradient(#c4422a59,#c4422a59) 0 60px/100% 1.5px no-repeat,repeating-linear-gradient(0deg,transparent 0 29px,#9db7c94d 29px 30px) 0 90px,url(img/paper.webp) 0 0/512px,#fbf7ee}
-.card:nth-child(1){transform:rotate(-2deg)}.card:nth-child(2){transform:rotate(1.4deg) translateY(14px)}.card:nth-child(3){transform:rotate(-.8deg)}
-.js .card.rv{rotate:-7deg;translate:0 50px}.js .card.rv:nth-child(2){rotate:6deg;transition-delay:.1s}.js .card.rv:nth-child(3){transition-delay:.2s}
-.js .card.rv.in{rotate:0deg;translate:0 0}
-.card h3{font-size:26px;line-height:1.05;height:46px;display:flex;align-items:flex-end;margin-bottom:12px}
-.card p{margin:0}
-
 /* beta + faq */
 .terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
 .terms>div{padding:clamp(22px,3vw,32px)}
@@ -552,7 +546,6 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
 
 .js .rv{opacity:0;translate:0 28px;transition:opacity .7s ease-out,translate .9s cubic-bezier(.2,.9,.3,1),rotate .9s cubic-bezier(.2,.9,.3,1)}
 .js .rv.in{opacity:1;translate:0 0}
-.card:hover .pin{animation:wiggle .5s ease-in-out}
 @keyframes wiggle{25%{rotate:-14deg}75%{rotate:12deg}}
 
 
@@ -563,21 +556,6 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
 .rot span.on{opacity:1;translate:0 0}
 .rot span.off{opacity:0;translate:0 -.5em}
 .js .hero .forwho{animation:rise 1s cubic-bezier(.2,.9,.3,1) .16s both}
-
-/* who does what, with drifting marquees */
-.roles{display:grid;gap:14px;max-width:1080px;margin:0 auto}
-.role{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:20px;padding:16px 0 16px 24px;overflow:hidden}
-.role .who{font:400 28px/1 var(--serif)}
-.role .who small{display:block;margin-top:6px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#8a7d6a}
-.mq{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.mq .track{display:flex;width:max-content;animation:mq 38s linear infinite}
-.mq.rev .track{animation-direction:reverse}
-.mq span{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;margin-right:10px;border-radius:999px;font-size:15px;white-space:nowrap;background:#fff9;box-shadow:inset 0 0 0 1px #2b27211f}
-.mq span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--c,#a4532d)}
-.role.golem{--c:#4e6b3a}
-.role.golem .mq span::before{background:#4e6b3a}
-@keyframes mq{to{translate:-50% 0}}
-.roles .arrow{justify-self:center;font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 
 /* use cases by role */
 .filters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 30px}
@@ -657,6 +635,55 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
   .buddy{width:44px;height:70px}
   .chrome .badge{display:none}
 }
+/* how-it-works flow strip under the mockup */
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1000px;margin:18px auto 0;padding:0;list-style:none}
+.flow li{position:relative;padding:17px 19px;border-radius:12px;background:#fbf7ee;box-shadow:0 0 0 1px #2b272112,0 10px 24px -18px #3a2a1466}
+.flow .s{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:7px;background:#2b2721;color:#f7efdc;font:600 13px var(--mono);margin-bottom:10px}
+.flow h4{margin:0 0 4px;font:500 16.5px var(--sans);color:#2b2721}
+.flow p{margin:0;font-size:13.5px;line-height:1.5;color:#6c604f}
+.flow li+li::before{content:"";position:absolute;left:-11px;top:50%;width:8px;height:8px;border-top:2px solid #2b272130;border-right:2px solid #2b272130;transform:translateY(-50%) rotate(45deg)}
+@media (max-width:720px){.flow{grid-template-columns:1fr;gap:20px}.flow li+li::before{left:50%;top:-12px;transform:translateX(-50%) rotate(135deg)}}
+/* cited-source chips in the mockup recommendation */
+.dsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;padding-top:13px;border-top:1px solid #2b27211a}
+.dsrc .lab{width:100%;margin-bottom:3px}
+.dsrc span{font:500 12px var(--mono);padding:3px 9px;border-radius:999px;background:#4e6b3a16;color:#3f5730}
+/* before/after outcome line */
+.dcol .verdict{margin:18px 0 0;padding-top:14px;border-top:1px solid #2b272114;font:500 14.5px/1.5 var(--sans)}
+.dcol.gen .verdict{color:#9a3a22}
+.dcol.mine .verdict{color:#45602f}
+/* "A day with Golem" timeline */
+.day{max-width:770px;margin:0 auto;position:relative}
+.day::before{content:"";position:absolute;left:71px;top:10px;bottom:132px;width:2px;background:var(--line)}
+.beat{display:grid;grid-template-columns:62px 1fr;gap:22px;margin-bottom:20px;position:relative}
+.beat::before{content:"";position:absolute;left:66px;top:19px;width:11px;height:11px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--line)}
+.beat.up::before{background:var(--pen)}
+.beat .when{font:500 13px var(--mono);color:var(--muted);text-align:right;padding-top:15px}
+.beat .bcard{padding:15px 18px;border-radius:12px;background:#fbf7ee;box-shadow:0 0 0 1px #2b272112,0 10px 24px -18px #3a2a1466}
+.beat .bk{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:7px}
+.beat .bk b{font:500 16px var(--sans);color:#2b2721}
+.beat .bk .kind{font:500 10.5px var(--mono);letter-spacing:.07em;text-transform:uppercase;color:#8a7d6a;white-space:nowrap}
+.beat .call{margin:0;font-size:14px;line-height:1.55;color:#554b3c}
+.beat .call b{color:#2b2721;font-weight:500}
+.beat .did{display:inline-flex;align-items:center;gap:8px;margin-top:11px;font:500 12.5px var(--sans);color:#45602f}
+.beat .did::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
+.beat.up .did{color:#2f4f86}
+.beat.up .did::before{background:var(--pen)}
+.day .tally{margin-left:84px;padding:20px 22px}
+.tally .lab{margin-bottom:11px}
+.tally p{margin:0 0 16px;font-size:15px;line-height:1.5;color:#2b2721}
+.tally p b{color:var(--green);font-weight:600}
+.tnums{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tnums div{display:flex;flex-direction:column;gap:2px;font-size:12px;color:#6c604f}
+.tnums b{font:400 30px/1 var(--serif);color:#2b2721;letter-spacing:-.02em}
+@media (max-width:560px){.beat{grid-template-columns:48px 1fr;gap:16px}.day::before{left:57px}.beat::before{left:52px}.day .tally{margin-left:0}.tnums{grid-template-columns:repeat(2,1fr);gap:16px}}
+/* the problem */
+.probs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1000px;margin:0 auto;padding:0;list-style:none}
+.probs li{position:relative;padding:22px 22px 24px;border-radius:14px;background:#fbf7ee;box-shadow:0 0 0 1px #2b272112,0 12px 28px -20px #3a2a1466}
+.probs li::before{content:"";display:block;width:30px;height:3px;border-radius:2px;background:var(--clay);margin-bottom:16px;opacity:.85}
+.probs h3{margin:0 0 8px;font:500 18px/1.25 var(--sans);color:#2b2721}
+.probs p{margin:0;font-size:14.5px;line-height:1.55;color:#6c604f}
+.stake{max-width:660px;margin:36px auto 0;text-align:center;font:italic 400 clamp(21px,2.3vw,27px)/1.35 var(--serif);color:var(--ink)}
+@media (max-width:820px){.probs{grid-template-columns:1fr;max-width:460px}}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){--ink:#f6ead3;--muted:#cdb999;--line:#f6ead333;--clay:#f0a272;--paper:#2c2016;--pen:#b4c8f5}
   :root:not([data-theme="light"]) body::before{background:radial-gradient(70% 55% at 50% -8%,#f3b26833,transparent 72%),radial-gradient(60% 50% at 100% 100%,#7d8a4f26,transparent 70%),radial-gradient(130% 100% at 50% 40%,transparent 55%,#0d0805a6),url(img/paper.webp) 0 0/512px,url(img/bg-wash.webp) center/cover no-repeat,#4a3624;background-blend-mode:normal,normal,normal,multiply,multiply,normal}
@@ -687,6 +714,22 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
 :root[data-theme="dark"] .pipeline .n{background:#2b2721}
 :root[data-theme="dark"] .pipeline::before{border-color:#efe4cf33}
 :root[data-theme="dark"] .buddyBtn{background:#2a241de6;color:var(--ink);border-color:#efe4cf30}
+/* dark-mode refinements: deeper backdrop, brighter body text, cards lift more, flow strip + chips tuned */
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--muted:#dac8a6;--line:#f6ead340}
+  :root:not([data-theme="light"]) body::before{background-color:#271a0f}
+  :root:not([data-theme="light"]) .paper,:root:not([data-theme="light"]) .post,:root:not([data-theme="light"]) .app,:root:not([data-theme="light"]) .portrait,:root:not([data-theme="light"]) .flow li,:root:not([data-theme="light"]) .probs li{box-shadow:0 24px 52px -20px #000e}
+  :root:not([data-theme="light"]) .nightscene{display:block}
+  :root:not([data-theme="light"]) .dayscene{display:none}
+  :root:not([data-theme="light"]) .herowash{background:radial-gradient(58% 54% at 50% 44%,rgba(13,8,5,.6),rgba(13,8,5,.2) 48%,transparent 72%)}
+}
+:root[data-theme="dark"]{--muted:#dac8a6;--line:#f6ead340}
+:root[data-theme="dark"] body::before{background-color:#271a0f}
+:root[data-theme="dark"] .paper,:root[data-theme="dark"] .post,:root[data-theme="dark"] .app,:root[data-theme="dark"] .portrait,:root[data-theme="dark"] .flow li,:root[data-theme="dark"] .probs li{box-shadow:0 24px 52px -20px #000e}
+:root[data-theme="dark"] .nightscene{display:block}
+:root[data-theme="dark"] .dayscene{display:none}
+:root[data-theme="dark"] .herowash{background:radial-gradient(58% 54% at 50% 44%,rgba(13,8,5,.6),rgba(13,8,5,.2) 48%,transparent 72%)}
+:root[data-theme="light"] .dayscene{display:block}
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{color-scheme:dark}
 @media (prefers-reduced-motion: reduce){
@@ -706,21 +749,38 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
 
 <header class="mast" id="top">
   <a class="brand" href="#top" aria-label="Golem, back to top"><span class="wmk">g<svg class="odot" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/><rect x="18" y="8" width="2.6" height="14" rx="1.3"/></svg>lem</span></a>
-  <nav aria-label="Sections"><a href="#how">How it works</a><a href="#uses">Use cases</a><a class="wide" href="#plates">The plates</a><a class="wide" href="#test">Blind test</a><a class="wide" href="#team">Team</a><a href="#faq">FAQ</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="pill dark sm" href="#join">Join the beta</a></nav>
+  <nav aria-label="Sections"><a href="#how">How it works</a><a href="#uses">Use cases</a><a class="wide" href="#plates">The plates</a><a class="wide" href="#team">Team</a><a href="#faq">FAQ</a><button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button><a class="pill dark sm" href="#join">Join the beta</a></nav>
 </header>
 
 <section class="hero" aria-labelledby="tagline">
+  <div class="dayscene" aria-hidden="true"></div>
+  <div class="nightscene" aria-hidden="true"></div>
+  <div class="herowash" aria-hidden="true"></div>
   <span class="eyebrow">Private beta · an AI expert that works beside your team</span>
   <h1 id="tagline"><span class="ln">One person.</span><span class="ln">The work of <em>five experts</em>.</span></h1>
-  <p class="forwho">An expert at the elbow of every <span class="rot" id="rot" aria-hidden="true"><span class="on">claims adjuster.</span><span>junior underwriter.</span><span>tax preparer.</span><span>immigration paralegal.</span><span>medical biller.</span><span>trade coordinator.</span></span><span class="sr">claims adjuster, junior underwriter, tax preparer, immigration paralegal, medical biller and trade coordinator.</span></p>
-  <p class="sub">Golem reads the regulations, policies and past cases of your field, guides a junior employee through complex work step by step, flags what they’d otherwise miss, and does the repetitive parts. They stay the operator. Golem is the expert. A human signs every decision.</p>
+  <p class="forwho">An expert at the elbow of every <span class="rot" id="rot" aria-hidden="true"><span class="on">claims adjuster.</span><span>underwriter.</span><span>tax preparer.</span><span>loan officer.</span><span>immigration paralegal.</span><span>medical biller.</span><span>contract reviewer.</span></span><span class="sr">claims adjuster, underwriter, tax preparer, loan officer, immigration paralegal, medical biller and contract reviewer.</span></p>
+  <p class="sub">Golem knows your field’s rulebook cold. On a real case it sits with a junior employee, talks them through the parts that trip people up, and catches the mistakes newcomers make. They still run the case and sign it. They just don’t need ten years behind them to get it right.</p>
   <div class="ctas"><a class="pill dark" href="#join">Join the beta</a><a class="pill light" href="book.html">Book a call</a></div>
-  <a class="tlink" href="#test">Can you tell the trainee from the specialist? →</a>
+  <a class="tlink" href="#compare">See the same case, with Golem and without →</a>
   <ul class="proof"><li>Grounded in your own rules</li><li>Never decides alone</li><li>An audit trail on every step</li></ul>
 </section>
 
 <main>
-  <section class="product" id="product" aria-label="The drafting screen">
+  <section class="sec" id="problem" aria-labelledby="probh">
+    <div class="head rv">
+      <span class="eyebrow">The problem</span>
+      <h2 id="probh">The work needs an expert.<br>You have a few.</h2>
+      <p>Every document-heavy business runs on a handful of specialists, and they are the bottleneck on everything.</p>
+    </div>
+    <ul class="probs rv">
+      <li><h3>Experts are scarce and expensive</h3><p>A few people carry the hard calls. You can’t hire or train more fast enough, and their hours cap how much work gets out the door.</p></li>
+      <li><h3>Juniors take months, and still miss things</h3><p>A new hire drowns in rules they can’t yet hold in their head. The misses are quiet until they cost money or trip compliance.</p></li>
+      <li><h3>The knowledge walks out the door</h3><p>When a veteran leaves, years of hard-won judgment leave with them, written down nowhere a newer hire can reach.</p></li>
+    </ul>
+    <p class="stake rv">So the work backs up, or it goes out wrong. Both are expensive.</p>
+  </section>
+
+  <section class="product" id="product" aria-label="The casework workbench">
     <div class="app">
       <div class="chrome" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span><span class="ttl" id="dttl">Golem · Casework · Homeowners claim</span><span class="badge">Illustrative mock-up</span></div>
       <div class="chans" role="tablist" aria-label="Kind of work">
@@ -733,36 +793,42 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
       <div class="cols">
         <div class="col">
           <span class="lab">The case</span>
-          <p class="notesbox">Homeowners, water damage. Loss reported 11 days after the event. Policy active. Claimed $8,200 for burst pipe + floor.</p>
-          <dl class="meta"><dt>Work type</dt><dd id="dfmt">Homeowners claim</dd><dt>Target</dt><dd id="dlen">first decision</dd><dt>Operator</dt><dd>Maya R. · 3 weeks in</dd><dt>Rules cited</dt><dd>Policy + 2 precedents</dd></dl>
+          <p class="notesbox" id="dcase">Homeowners policy, water damage. A pipe burst and soaked the kitchen floor. Reported 11 days after the event. $8,200 claimed. Documents: FNOL, one photo, a plumber’s invoice.</p>
+          <dl class="meta"><dt>Work type</dt><dd id="dfmt">Homeowners claim</dd><dt>Operator</dt><dd>Maya R. · week 3</dd><dt>On her own, before</dd><dd id="dlen">~35 min, often wrong</dd><dt>With Golem</dt><dd>4 min, grounded</dd></dl>
         </div>
         <div class="col">
           <div class="dhead">
-            <div role="tablist" aria-label="Recommendations" style="display:flex;gap:6px"><button class="dtab" role="tab" aria-selected="true" data-d="0" type="button">Option A</button><button class="dtab" role="tab" aria-selected="false" data-d="1" type="button">Option B</button></div>
-            <span class="status" id="dstatus" aria-live="polite">Waiting for the operator’s decision</span>
+            <div role="tablist" aria-label="Golem’s recommendation" style="display:flex;gap:6px"><button class="dtab" role="tab" aria-selected="true" data-d="0" type="button">The call</button><button class="dtab" role="tab" aria-selected="false" data-d="1" type="button">If unsure</button></div>
+            <span class="status" id="dstatus" aria-live="polite">Maya decides · Golem can’t sign it</span>
           </div>
-          <div class="dtext" id="dtext" role="tabpanel" aria-label="Recommended determination"></div>
+          <div class="dtext" id="dtext" role="tabpanel" aria-label="Golem’s recommendation"></div>
           <div class="dactions"><button class="mini" id="dedit" type="button">Adjust</button><button class="mini dark" id="dok" type="button">Approve</button></div>
+          <div class="dsrc" id="dsrc" aria-label="Sources cited"><span class="lab">Cited</span><span>§4.2 Covered perils</span><span>§7.1 Notice</span><span>Claim #3188</span><span>Claim #3902</span></div>
         </div>
         <div class="col profile">
-          <span class="lab">Expert guidance · this case</span>
+          <span class="lab">Why it holds up</span>
           <ul class="feats" id="feats">
-            <li tabindex="0" data-f="rule"><span>Rule applied</span><b>§4.2 proof of loss</b></li>
-            <li tabindex="0" data-f="flag"><span>Risk flag</span><b>late notice window</b></li>
-            <li tabindex="0" data-f="calc"><span>Calculation</span><b class="mono">$8,200 − $500</b></li>
-            <li tabindex="0" data-f="cite"><span>Precedent</span><b>2 similar claims</b></li>
-            <li tabindex="0" data-f="esc"><span>Escalate if</span><b>damage &gt; $10k</b></li>
+            <li tabindex="0" data-f="rule"><span>Rule applied</span><b>the clause behind the call</b></li>
+            <li tabindex="0" data-f="flag"><span>Risk flag</span><b>what a junior would miss</b></li>
+            <li tabindex="0" data-f="calc"><span>Calculation</span><b>every number, checked</b></li>
+            <li tabindex="0" data-f="cite"><span>Precedent</span><b>how you decided before</b></li>
+            <li tabindex="0" data-f="esc"><span>Escalation</span><b>when to hand it up</b></li>
           </ul>
-          <div class="blocked"><span class="lab">Golem caught</span><s>missing proof-of-loss date</s><s>deductible not applied</s><s>lapse window overlooked</s><s>wrong peril code</s><s>no photos on file</s></div>
+          <div class="blocked"><span class="lab">Traps it won’t miss</span><s>a missed filing or notice window</s><s>a deductible or fee not applied</s><s>a lapse or coverage gap</s><s>a wrong code: peril, CPT, HS</s><s>a document that isn’t on file</s></div>
           <div class="matchbox"><svg class="mring" viewBox="0 0 54 54" aria-hidden="true"><circle class="tr" cx="27" cy="27" r="22"/><circle class="vl" id="ringv" cx="27" cy="27" r="22" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg><div><b id="matchv">92</b><span>grounded in cited rules</span></div></div>
         </div>
       </div>
     </div>
+    <ol class="flow rv" aria-label="How Golem works a case, in three moves">
+      <li><span class="s">1</span><h4>Reads the case</h4><p>It pulls the facts out of the documents and finds the rules in your rulebook that apply to them.</p></li>
+      <li><span class="s">2</span><h4>Shows its working</h4><p>One clear recommendation. The rule it leaned on is cited, the numbers are worked out fresh, and the usual junior mistakes are flagged early.</p></li>
+      <li><span class="s">3</span><h4>You decide</h4><p>Your employee approves it or changes it. Golem can’t sign anything itself, and every step is kept for the audit trail.</p></li>
+    </ol>
     <div class="apps" aria-label="Works inside the systems teams already use: Guidewire, Duck Creek, Salesforce, ServiceNow, SAP, Epic, NetSuite, Workday, DocuSign, SharePoint, Snowflake, Outlook, Slack and Teams">
       <span class="lab">Works inside the systems your team already uses</span>
       <div class="appsrail" aria-hidden="true"><div class="appstrack"><span class="appi"><i style="--c:#0a66c2">G</i>Guidewire</span><span class="appi"><i style="--c:#14171a">D</i>Duck Creek</span><span class="appi"><i style="--c:#00a1e0">S</i>Salesforce</span><span class="appi"><i style="--c:#0f6cbd">S</i>ServiceNow</span><span class="appi"><i style="--c:#0fa0e0">S</i>SAP</span><span class="appi"><i style="--c:#7b1a3a">E</i>Epic</span><span class="appi"><i style="--c:#0a6b3a">N</i>NetSuite</span><span class="appi"><i style="--c:#f38b00">W</i>Workday</span><span class="appi"><i style="--c:#d6a400">D</i>DocuSign</span><span class="appi"><i style="--c:#217346">X</i>Excel</span><span class="appi"><i style="--c:#29b5e8">S</i>Snowflake</span><span class="appi"><i style="--c:#0f6cbd">O</i>Outlook</span><span class="appi"><i style="--c:#4a154b">#</i>Slack</span><span class="appi"><i style="--c:#5059c9">T</i>Teams</span><span class="appi"><i style="--c:#0a66c2">G</i>Guidewire</span><span class="appi"><i style="--c:#14171a">D</i>Duck Creek</span><span class="appi"><i style="--c:#00a1e0">S</i>Salesforce</span><span class="appi"><i style="--c:#0f6cbd">S</i>ServiceNow</span><span class="appi"><i style="--c:#0fa0e0">S</i>SAP</span><span class="appi"><i style="--c:#7b1a3a">E</i>Epic</span><span class="appi"><i style="--c:#0a6b3a">N</i>NetSuite</span><span class="appi"><i style="--c:#f38b00">W</i>Workday</span><span class="appi"><i style="--c:#d6a400">D</i>DocuSign</span><span class="appi"><i style="--c:#217346">X</i>Excel</span><span class="appi"><i style="--c:#29b5e8">S</i>Snowflake</span><span class="appi"><i style="--c:#0f6cbd">O</i>Outlook</span><span class="appi"><i style="--c:#4a154b">#</i>Slack</span><span class="appi"><i style="--c:#5059c9">T</i>Teams</span></div></div>
     </div>
-    <p class="small-note">An illustrative mock-up of the casework workbench; the numbers are examples. Switch the work type to see the same shape of guidance for each, and hover a guidance item to see where it lands in the determination. Golem doesn’t decide for you: the operator approves, with every rule and source on the record.</p>
+    <p class="small-note">An illustrative mock-up of the casework workbench; the numbers are examples. Maya is three weeks in; Golem reads the case, applies your rules, and shows its working, but she makes the call. Switch the work type to see the same on a tax return, a visa petition, a medical bill or an underwriting submission, and hover a guidance item to see where it lands in the recommendation.</p>
   </section>
 
   <section class="desk" id="plates" aria-labelledby="platesh">
@@ -781,7 +847,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
           <svg viewBox="0 0 96 70"><path d="M8 6c10 30 34 50 78 52"/><path d="M74 48l12 10-14 6"/></svg></p>
         <p class="margin b" aria-hidden="true"><svg viewBox="0 0 96 70"><path d="M88 64C76 36 52 14 12 10"/><path d="M24 2L12 10l12 9"/></svg>grab the corner and turn the page</p>
         <div class="tabs" role="group" aria-label="Chapters">
-          <button type="button" data-go="0">begin</button><button type="button" data-go="1">setup</button><button type="button" data-go="3">decide</button><button type="button" data-go="5">test</button><button type="button" data-go="7">sign-off</button>
+          <button type="button" data-go="0">begin</button><button type="button" data-go="1">setup</button><button type="button" data-go="3">decide</button><button type="button" data-go="5">checks</button><button type="button" data-go="7">sign-off</button>
         </div>
         <div class="stage" id="stage" tabindex="0" role="group" aria-roledescription="sketchbook" aria-label="Sketchbook. Left and right arrow keys turn the page." aria-describedby="alt">
           <span class="cm a"></span><span class="cm b"></span><span class="cm c"></span><span class="cm d"></span>
@@ -835,18 +901,26 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
     </div>
   </section>
 
+  <section class="sec" id="why" aria-labelledby="whyh">
+    <div class="head rv">
+      <span class="eyebrow">Why now</span>
+      <h2 id="whyh">For the first time, the rulebook is <span class="ul">machine-readable<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7C55 3 130 11 197 5"/></svg></span>.</h2>
+      <p>AI can finally read a field’s regulations and precedent, reason over them, cite the clause behind every call, and stop when it isn’t sure, reliably enough to sit in front of a real decision. Meanwhile the cost of expert labor only climbs. The expertise gap is widening at the exact moment the tool to close it arrives.</p>
+    </div>
+  </section>
+
   <section class="sec" id="how" aria-labelledby="howh">
     <div class="head rv">
       <span class="eyebrow">Under the hood</span>
       <h2 id="howh">How Golem learns a <span class="ul">field<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6C60 11 130 2 197 7"/></svg></span></h2>
-      <p>No black box and no guessing. Golem reads the rules of your field, applies them to each case with its sources cited, and gets sharper every time a senior corrects it.</p>
+      <p>Here’s what’s actually going on. Golem looks up the rules that apply, writes its recommendation straight from them with the clause cited, and does the maths itself. When the rules don’t give a clear answer, it stops and asks a human instead of guessing. It isn’t fine-tuned on your data; your rulebook sits outside the model, where you can read it and change it.</p>
     </div>
     <ol class="pipeline">
-      <li class="paper rv"><span class="n">01</span><h3>Ingest</h3><p>Your policy wordings, regulations, procedure manuals and closed cases — the material a specialist spends years learning.</p><code>sources</code></li>
-      <li class="paper rv"><span class="n">02</span><h3>Map</h3><p>Those become rules, checks and precedent Golem can apply, each one tied back to the clause it came from.</p><code>field_model</code></li>
-      <li class="paper rv"><span class="n">03</span><h3>Guide</h3><p>On a live case it extracts the facts, applies the rules, and lays out two defensible options with the reasoning.</p><code>option_a, option_b</code></li>
-      <li class="paper rv"><span class="n">04</span><h3>Check</h3><p>It flags the misses, routes anything the rules don’t settle to a human, and keeps every senior correction as a pair.</p><code>corrections</code></li>
-      <li class="paper rv"><span class="n">05</span><h3>Grow</h3><p>The operator needs less help each week and takes on harder cases. Your firm’s expertise compounds instead of walking out the door.</p><code>competency</code></li>
+      <li class="paper rv"><span class="n">01</span><h3>Parse</h3><p>Documents are split into clause-addressed chunks (section, effective date, jurisdiction), then embedded into a per-customer index. No training on your data; the rules stay external.</p><code>parse → embed</code></li>
+      <li class="paper rv"><span class="n">02</span><h3>Index</h3><p>A retriever maps each case fact to the clauses it triggers. Thresholds, fee schedules and deadlines become typed checks the model must satisfy, not prose it can paraphrase away.</p><code>rules_index</code></li>
+      <li class="paper rv"><span class="n">03</span><h3>Ground</h3><p>On a case, Golem retrieves the governing clauses and drafts a recommendation with inline citations. Every figure is recomputed in code, never copied; any claim without a source is dropped.</p><code>retrieve → cite</code></li>
+      <li class="paper rv"><span class="n">04</span><h3>Verify</h3><p>A second pass re-checks each citation against the facts and the arithmetic. Below a confidence threshold, or when rules conflict, Golem abstains and escalates instead of guessing.</p><code>verify + abstain</code></li>
+      <li class="paper rv"><span class="n">05</span><h3>Learn</h3><p>Senior corrections are logged as <span class="mono">(case, decision, fix)</span> triples, replayed in evals on held-out cases, and used to tune retrieval and prompts. Per-operator competency is tracked alongside.</p><code>eval + feedback</code></li>
     </ol>
     <div class="techgrid">
       <figure class="chartcard paper rv" style="margin:0">
@@ -858,39 +932,24 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
       </figure>
       <div class="metric paper rv">
         <span class="eyebrow">The one number</span>
-        <h3>Blind-test rate</h3>
-        <span class="big">≈ 50%</span>
-        <p>We judge Golem by how often senior reviewers mistake a trainee’s assisted decision for the specialist’s.</p>
-        <code class="formula">blind_rate = picked_trainee / reviews</code>
-        <div class="scale3"><div><b>0%</b>always spotted</div><div><b>50%</b>can’t tell: the target</div><div><b>100%</b>always mistaken</div></div>
+        <h3>Agreement with senior review</h3>
+        <span class="big">≈ 97%</span>
+        <p>How often a Golem-assisted decision matches an independent senior review of the same case. Below that bar, we don’t ship.</p>
+        <code class="formula">agreement = matches / cases_reviewed</code>
+        <div class="scale3"><div><b>~80%</b>a junior alone</div><div><b>97%</b>our bar</div><div><b>100%</b>a senior</div></div>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="split" aria-labelledby="splith">
-    <div class="head rv">
-      <span class="eyebrow">Who does what</span>
-      <h2 id="splith">The operator owns the decision.<br>Golem does the expert legwork.</h2>
-      <p>Your employee keeps the judgment, the client relationship and the final call. Golem does the slow, specialist part in between.</p>
-    </div>
-    <div class="roles rv">
-      <div class="role paper"><span class="who">Operator<small>facts, judgment, approval</small></span>
-        <div class="mq"><div class="track" id="mqyou"></div></div></div>
-      <span class="arrow" aria-hidden="true">↓ the case in · ↑ guidance back</span>
-      <div class="role paper golem"><span class="who">Golem<small>read, apply, flag, learn</small></span>
-        <div class="mq rev"><div class="track" id="mqgolem"></div></div></div>
     </div>
   </section>
 
   <section class="sec" id="uses" aria-labelledby="usesh">
     <div class="head rv">
-      <span class="eyebrow">Use cases</span>
-      <h2 id="usesh">What teams handle with Golem</h2>
-      <p>Specialist work, done by the people you already have. Pick an operation.</p>
+      <span class="eyebrow">Who does what, and on what</span>
+      <h2 id="usesh">Your people decide.<br>Golem does the legwork.</h2>
+      <p>The operator keeps the facts, the judgment and the final call; Golem reads the rules, applies them, flags the misses and cites every source. It fits any work with three traits: scarce, expensive expertise, a rulebook to ground against, and a real cost of getting it wrong. Pick a field.</p>
     </div>
     <div class="filters rv" role="group" aria-label="Show use cases for" id="filters"></div>
     <div class="uses" id="uselist" aria-live="polite"></div>
-    <p class="usesfoot">Examples of the cases Golem guides. Facts and lines written for this page.</p>
+    <p class="usesfoot">A few examples; the same pattern holds anywhere scarce expertise meets a rulebook. Facts and lines written for this page.</p>
   </section>
 
   <section class="sec" id="compare" aria-labelledby="compareh">
@@ -898,7 +957,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
     <div class="head rv">
       <span class="eyebrow">Before and after</span>
       <h2 id="compareh">Same case.<br>Two different outcomes.</h2>
-      <p>A new hire working alone misses what a specialist wouldn’t. With Golem at their elbow they catch it: the clause that applies, the deductible, the thing that would have been denied.</p>
+      <p>On their own, a three-week hire doesn’t just take longer. They get it wrong, and a wrong call here costs real money and can land you in front of a regulator. With Golem, the same hire makes the call a specialist would, and every part of it is on the record.</p>
     </div>
     <div class="napkin paper rv">
       <svg class="clip" viewBox="0 0 22 64" aria-hidden="true"><path d="M7 14v34a5 5 0 0 0 10 0V8a7 7 0 0 0-14 0v42a9 9 0 0 0 18 0V18"/></svg>
@@ -912,7 +971,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
           <h3>Junior, unassisted <span class="tag bad">4 misses</span></h3>
           <p class="who">First pass, no Golem</p>
           <div class="body" id="genbody">
-            <p><mark data-n="1">Deny — this was reported 11 days after the loss, so it’s late notice.</mark></p>
+            <p><mark data-n="1">Deny: this was reported 11 days after the loss, so it’s late notice.</mark></p>
             <p>Actually, water damage is usually covered, so <mark data-n="2">pay the full $8,200</mark> once photos come in.</p>
             <p>It’s water, so it’s <mark data-n="3">covered.</mark> <mark data-n="4">Approved at my discretion.</mark></p>
           </div>
@@ -922,13 +981,14 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
             <li><span class="k">3</span>No clause cited; didn’t rule out excluded seepage</li>
             <li><span class="k">4</span>Never checked the adjuster authority limit</li>
           </ol>
+          <p class="verdict">Outcome: denied, then reversed on appeal and overpaid by $500. No clause on file, and two audit flags.</p>
         </article>
         <article class="dcol mine">
           <h3>Junior + Golem <span class="tag good">Grounded · 4 cited</span></h3>
           <p class="who">Same case, rules applied</p>
           <div class="body" id="minebody">
             <p><mark data-n="A">Covered: sudden burst pipe under §4.2.</mark> Seepage would be excluded, so I confirmed the cause from the plumber’s note.</p>
-            <p><mark data-n="B">Notice is timely — 11 days is inside the 30-day window.</mark> <mark data-n="C">Settle at $8,200 − $500 = $7,700.</mark></p>
+            <p><mark data-n="B">Notice is timely: 11 days is inside the 30-day window.</mark> <mark data-n="C">Settle at $8,200 - $500 = $7,700.</mark></p>
             <p><mark data-n="D">Under the $10k limit, so no escalation.</mark> Two similar claims were paid the same way.</p>
           </div>
           <ol class="anno">
@@ -937,31 +997,89 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
             <li><span class="k">C</span>Applies the deductible, shows the maths</li>
             <li><span class="k">D</span>Checks the authority limit and precedent</li>
           </ol>
+          <p class="verdict">Outcome: $7,700, correct to the dollar: §4.2, the 30-day rule and two precedents all on the record.</p>
         </article>
       </div>
       <div class="dstats" id="dstats" aria-label="Measured on the two determinations above"></div>
     </div>
-    <p class="small-note">Sample casework written for this page. The stats row is measured live from the two columns above; the figures are examples.</p>
+    <p class="small-note">Sample casework written for this page. The error and clause counts are measured live from the two columns above; the settlement figures are this example case. The unassisted column overpays $500 by missing the deductible.</p>
   </section>
 
-  <section class="sec" id="test" aria-labelledby="testh">
+  <section class="sec" id="day" aria-labelledby="dayh">
     <div class="head rv">
-      <span class="eyebrow">The blind test</span>
-      <h2 id="testh">Which call came from the specialist?</h2>
-      <p>This is the test we run with senior reviewers. Read both determinations on the same case and pick the one you think the ten-year specialist made, not the three-week trainee with Golem.</p>
+      <span class="eyebrow">A day with Golem</span>
+      <h2 id="dayh">One hire. One <span class="ul">Tuesday<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7C55 3 130 11 197 5"/></svg></span>.</h2>
+      <p>Maya is three weeks in. Here is a day at her desk: seven kinds of case, every call hers, every decision on the record. This is the throughput behind “the work of five experts.”</p>
     </div>
-    <div class="pair rv" id="pair"></div>
-    <div class="verdict rv">
-      <p id="result" aria-live="polite">Make your guess. Answers stay on this page.</p>
-      <div class="ruler" id="ruler" role="img" aria-label="No guesses yet">
-        <div class="ticks"></div><div class="half"></div>
-        <div class="lbls"><span>always spotted</span><span>50%, can’t tell</span><span>always fooled</span></div>
-        <span class="you" id="you">you</span>
+    <div class="day">
+      <div class="beat rv">
+        <div class="when">08:40</div>
+        <div class="bcard">
+          <div class="bk"><b>Homeowners claim</b><span class="kind">Insurance</span></div>
+          <p class="call">Burst-pipe claim, $8,200. Golem: <b>covered under §4.2</b>, notice is timely, settle at $7,700 net of the deductible.</p>
+          <span class="did">Maya approved · paid $7,700</span>
+        </div>
       </div>
-      <button class="ghost" id="again" type="button">Next pair of letters</button>
-      <svg class="deskpencil" viewBox="0 0 240 40" aria-hidden="true"><use href="#pencil"/></svg>
+      <div class="beat up rv">
+        <div class="when">09:25</div>
+        <div class="bcard">
+          <div class="bk"><b>Sole-prop return</b><span class="kind">Tax</span></div>
+          <p class="call">Schedule C with a home office. Golem: take the $1,500 deduction, <b>but the 1099-K is off by $720</b>.</p>
+          <span class="did">Maya held it to reconcile first</span>
+        </div>
+      </div>
+      <div class="beat rv">
+        <div class="when">10:30</div>
+        <div class="bcard">
+          <div class="bk"><b>Office visit + labs</b><span class="kind">Medical billing</span></div>
+          <p class="call">99214 with a same-day E/M. Golem flags: <b>modifier 25 is missing and it will deny</b>. Add it.</p>
+          <span class="did">Maya fixed it · clean submit</span>
+        </div>
+      </div>
+      <div class="beat rv">
+        <div class="when">11:40</div>
+        <div class="bcard">
+          <div class="bk"><b>Property submission</b><span class="kind">Underwriting</span></div>
+          <p class="call">A 22-year-old roof. Golem: in appetite, apply the aging-roof surcharge, so $4,100 becomes <b>$4,715</b>.</p>
+          <span class="did">Maya bound it at $4,715</span>
+        </div>
+      </div>
+      <div class="beat rv">
+        <div class="when">13:15</div>
+        <div class="bcard">
+          <div class="bk"><b>H-1B petition</b><span class="kind">Immigration</span></div>
+          <p class="call">Specialty test met. Golem flags: <b>the LCA date is blank</b>, a classic RFE trigger.</p>
+          <span class="did">Maya filled it, then filed</span>
+        </div>
+      </div>
+      <div class="beat up rv">
+        <div class="when">14:30</div>
+        <div class="bcard">
+          <div class="bk"><b>Policy exception</b><span class="kind">Lending</span></div>
+          <p class="call">LTV 82% against an 80% cap. Golem: eligible on reserves, <b>but this one needs a person</b>.</p>
+          <span class="did">Escalated to a senior</span>
+        </div>
+      </div>
+      <div class="beat rv">
+        <div class="when">15:50</div>
+        <div class="bcard">
+          <div class="bk"><b>Vendor MSA</b><span class="kind">Contracts</span></div>
+          <p class="call">Golem: <b>liability is uncapped</b> against policy, and the renewal notice should be 30 days.</p>
+          <span class="did">Maya redlined both</span>
+        </div>
+      </div>
+      <div class="tally paper rv">
+        <span class="lab">16:40 · the day, reviewed</span>
+        <p>A senior re-checks the calls against their citations. <b>12 of 12 agreed.</b></p>
+        <div class="tnums">
+          <div><b>14</b>cases cleared</div>
+          <div><b>2</b>sent to a senior</div>
+          <div><b>0</b>missed windows</div>
+          <div><b>100%</b>on the record</div>
+        </div>
+      </div>
     </div>
-    <p class="small-note">Sample cases written for this page. Real tests use your own closed cases and your own senior reviewers.</p>
+    <p class="small-note">An illustrative day; the cases and numbers are examples. Golem recommends and a person signs every decision.</p>
   </section>
 
   <section class="sec" id="about" aria-labelledby="abouth">
@@ -969,20 +1087,10 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
       <figure class="portrait"><span class="tape plain"></span><img src="img/golem-face.webp" alt="Close-up of the clay golem from plate one, its forehead mark glowing" width="300" height="300" loading="lazy"><figcaption>first day awake</figcaption></figure>
       <div>
         <h2 id="abouth">About</h2>
-        <p>Golem is an AI expert copilot. You give it the regulations, policies and past cases of your field; it guides a junior employee through specialist work — reading the documents, applying the rules, flagging what they’d miss and doing the repetitive parts — and a person signs every decision.</p>
-        <p>We judge it by one number: how often senior reviewers mistake a trainee’s assisted decision for a specialist’s. If that number isn’t close to half, we keep working.</p>
-        <p>The golem in the old stories woke when someone wrote a word on its forehead. Ours wakes on your field’s — the rules a specialist carries in their head.</p>
+        <p>Golem is an expert you can put beside a junior employee. You give it your field’s rules and your old cases. After that, when a hard one lands on their desk, it reads the paperwork with them, points to the rule that applies, and flags what they’d otherwise miss. A person still makes the call.</p>
+        <p>We judge it by one number: how often a Golem-assisted decision matches an independent senior review of the same case. Below that bar, we keep working.</p>
+        <p>The golem in the old stories woke when someone wrote a word on its forehead. Ours wakes on your field’s: the rules a specialist carries in their head.</p>
       </div>
-    </div>
-  </section>
-
-  <section class="sec" id="vows" aria-labelledby="vowsh">
-    <span class="stain" style="left:-30px;top:110px;transform:scale(.8)" aria-hidden="true"></span>
-    <div class="head rv"><span class="eyebrow">Promises</span><h2 id="vowsh">Three things we won’t <span class="ul">bend<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7C40 3 90 10 197 5"/></svg></span> on</h2></div>
-    <div class="vows">
-      <div class="card paper rv"><span class="pin"></span><h3>A human signs every decision</h3><p>Golem never decides for you. It recommends, the operator decides. Nothing is final under your firm’s name that a person hasn’t approved.</p></div>
-      <div class="card paper rv"><span class="pin"></span><h3>Your data stays yours</h3><p>Your policies, cases and client data serve your team only. They are never pooled into anyone else’s copilot.</p></div>
-      <div class="card paper rv"><span class="pin"></span><h3>Judged by one number</h3><p>How often senior reviewers mistake a trainee’s assisted call for a specialist’s. If that number isn’t close to half, we keep working.</p></div>
     </div>
   </section>
 
@@ -1000,9 +1108,9 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
       </figure>
       <div class="why paper rv">
         <h3>Hi, I’m Arjun.</h3>
-        <p>Every document-heavy business runs on a handful of specialists it can’t hire or train fast enough. Meanwhile new hires drown in rules they can’t yet hold in their heads, and the hard-won judgment walks out the door when someone leaves.</p>
-        <p>Golem puts the expert at their elbow: it reads your field’s rules, guides them case by case, catches what they’d miss, and makes them more capable every week — while a person always signs the decision.</p>
-        <p class="belief">We believe expertise should scale without being hoarded by a few.</p>
+        <p>Plenty of businesses run on expensive, scarce expertise, and they all have the same problem: they can’t hire or train specialists fast enough. New hires take months to get useful, and when a veteran leaves, a lot of what they knew leaves with them.</p>
+        <p>I’m building Golem so that knowledge doesn’t have to live in five people’s heads. It sits with a newer employee, works through cases with them, and over a few weeks they get noticeably better at the job. A person always signs the decision.</p>
+        <p class="belief">Good judgment shouldn’t be stuck in a few people. The whole team should be able to reach it.</p>
         <a class="pill light sm" href="book.html">Book a call with Arjun</a>
       </div>
     </div>
@@ -1012,19 +1120,19 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
     <div class="head rv">
       <span class="eyebrow">The private beta</span>
       <h2 id="faqh">What joining looks like</h2>
-      <p>We’re onboarding a few document-heavy operations first, one field at a time, so each rulebook gets proper attention.</p>
+      <p>We’re taking on a few teams first, one field at a time, so we can get each rulebook right before the next.</p>
     </div>
     <div class="terms paper rv">
-      <div><h3>Who it’s for</h3><ul><li>Operations that lean on scarce specialists</li><li>Document- and rule-heavy workflows</li><li>Teams with a written rulebook and closed cases to learn from</li></ul></div>
+      <div><h3>Who it’s for</h3><ul><li>Work that needs scarce, expensive expertise</li><li>A written rulebook to ground against</li><li>A real cost of getting it wrong</li></ul></div>
       <div><h3>What you get</h3><ul><li>A copilot grounded in your own rules</li><li>Two defensible options per case, sources cited</li><li>Risk flags on what a junior would miss</li><li>A blind-test pack for your senior reviewers</li><li>An audit trail on every decision</li></ul></div>
       <div><h3>What it costs</h3><span class="price">Free</span><p>during the private beta. We’ll tell you about pricing well before the beta ends, and nothing is charged without your say.</p></div>
     </div>
     <div class="faq rv">
-      <details><summary>How is this different from a general AI assistant?</summary><p>A general assistant answers from its training and will confidently guess. Golem answers only from your rules, cites the clause behind every recommendation, flags what’s missing, routes anything the rules don’t settle to a human, and learns from your seniors’ corrections.</p></details>
-      <details><summary>Does Golem ever decide on its own?</summary><p>No. It recommends and the operator decides. No determination is final until a person approves it.</p></details>
-      <details><summary>Is our data used for anyone else?</summary><p>No. Your policies, cases and client data serve your team only. They are never pooled into another customer’s copilot.</p></details>
-      <details><summary>What do we need to start?</summary><p>The material a specialist relies on: your policy wordings or regulations, your procedures, and a set of closed cases to learn your firm’s judgment from.</p></details>
-      <details><summary>How do you know it’s accurate?</summary><p>The blind test. Senior reviewers see a trainee’s Golem-assisted decision next to a specialist’s on the same case and guess which is which. When they’re right about half the time, the trainee is operating at specialist level.</p></details>
+      <details><summary>How is this different from a general AI assistant?</summary><p>A general assistant answers from whatever it picked up in training, and it will guess with total confidence. Golem only answers from your rules. It shows the clause behind each recommendation, tells you what’s missing, and hands anything the rules don’t cover to a person rather than making something up.</p></details>
+      <details><summary>Does Golem ever decide on its own?</summary><p>No. It recommends; a person decides. Nothing is final until someone approves it.</p></details>
+      <details><summary>Is our data used for anyone else?</summary><p>No. Your policies, cases and client data are used for your team and nobody else. We never pool them into another customer’s copilot.</p></details>
+      <details><summary>What do we need to start?</summary><p>Whatever a specialist leans on: your policy wordings or regulations, how you do things, and a batch of closed cases so Golem can learn how your firm actually decides.</p></details>
+      <details><summary>How do you know it’s accurate?</summary><p>Every recommendation shows the clause it rests on, so a person can check it in seconds, and the numbers are worked out rather than guessed. We measure how often a Golem-assisted decision matches a senior’s own review of the same case, and when the rules don’t settle something, Golem hands it over instead of guessing.</p></details>
     </div>
   </section>
 
@@ -1035,7 +1143,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
       <img class="bloom" src="img/bloom-a.webp" alt="" width="520" height="520" loading="lazy">
       <span class="eyebrow">Request access</span>
       <h2 id="joinh">Short on specialists? Let’s make the team you have expert.</h2>
-      <p>Golem is in private beta, working with a few document-heavy operations first.</p>
+      <p>Golem is in private beta, working with a few teams first.</p>
       <form id="f"><label for="email" class="sr">Email</label><input type="email" id="email" name="email" required placeholder="you@company.com" autocomplete="email" spellcheck="false" autocapitalize="off"><button class="btn" type="submit">Request access</button></form>
       <p id="msg" aria-live="polite"></p>
     </div>
@@ -1071,7 +1179,7 @@ const P = [
    notes:[{x:.55,y:.55,c:'Policies',t:'reads every clause',h:'on the page it’s reading',w:'Policy wordings and regulations are ingested in full, with the clause numbers kept so answers can cite them.'},{x:.12,y:.63,c:'Precedent',t:'learns from closed cases',h:'on the sealed envelope',w:'Your own decided cases teach it how your firm actually handles the edge ones.'},{x:.83,y:.68,c:'Procedures',t:'knows your SOPs',h:'in the newspapers',w:'Internal procedure manuals become steps Golem can walk an operator through.'}]},
   {f:'plate-03-your-voice', t:'Studying the case', c:'Setup',
    a:'At a cluttered desk, the golem peers at a handwritten page through a brass magnifying glass. A corkboard of notes and red string hangs behind it.',
-   n:'On a live case, Golem reads the documents, pulls the facts that matter, and cross-references them against the rules — the slow part a new hire gets wrong.',
+   n:'On a live case, Golem reads the documents, pulls the facts that matter, and cross-references them against the rules, the slow part a new hire gets wrong.',
    notes:[{x:.59,y:.53,c:'Extraction',t:'pulls the facts that matter',h:'under its own glass',w:'Dates, amounts, codes and names are lifted from the documents so nothing is keyed by hand.'},{x:.75,y:.22,c:'Cross-check',t:'ties facts to clauses',h:'on the corkboard',w:'Every fact is matched to the rule it triggers, red string and all.'},{x:.82,y:.87,c:'Completeness',t:'spots what’s missing',h:'by the compass',w:'If a required document or field is absent, it says so before the work goes further.'}]},
   {f:'plate-04-rough-notes', t:'Two ways to decide', c:'Guiding',
    a:'The golem types on a green typewriter that feeds out two pages side by side. A scribbled napkin sits under a stone by the machine.',
@@ -1079,12 +1187,12 @@ const P = [
    notes:[{x:.37,y:.86,c:'Input',t:'rough facts are enough',h:'under the stone',w:'A messy intake note is enough; Golem fills the gaps from the documents, not from assumptions.'},{x:.75,y:.45,c:'Choice',t:'two options, you pick',h:'on the typed pages',w:'Two sound readings of the same case. The operator picks, and that choice is on the record.'}]},
   {f:'plate-05-learns-from-edits', t:'Catching the miss', c:'Guiding',
    a:'Under a desk lamp, the golem crosses out lines on a page with a red pencil, chin on its hand, crumpled paper on the desk.',
-   n:'It flags the things a junior would miss — the lapsed window, the unapplied deductible, the missing modifier — and learns from every correction a senior makes.',
+   n:'It flags the things a junior would miss, like the lapsed window, the unapplied deductible or the missing modifier, and learns from every correction a senior makes.',
    notes:[{x:.42,y:.77,c:'Flags',t:'marks the easy misses',h:'on the crossed-out page',w:'The mistakes new hires make most are caught before the decision is final.'},{x:.68,y:.77,c:'Learning',t:'every correction is a lesson',h:'on the checklist',w:'When a senior overrides a call, the case and the correction are saved as a pair.'},{x:.87,y:.8,c:'Guardrails',t:'won’t guess past the rules',h:'in the crumpled paper',w:'Where the rules don’t decide it, Golem says so and routes it to a human, instead of inventing an answer.'}]},
-  {f:'plate-06-can-you-tell', t:'Can you tell?', c:'The blind test',
+  {f:'plate-06-can-you-tell', t:'Checked, not claimed', c:'Trust',
    a:'Two friends at a café table lean over two handwritten letters, comparing them, while the golem peeks out from behind a potted plant.',
-   n:'A trainee with Golem decides a case; a ten-year specialist decides the same one. Reviewers guess which is which. Near 50% means they can’t tell.',
-   notes:[{x:.66,y:.22,c:'Testing',t:'specialists are the judges',h:'behind the plant',w:'Senior reviewers decide whether a trainee’s call holds up, not a vanity score.'},{x:.5,y:.72,c:'Metric',t:'50% = can’t tell apart',h:'on the café table',w:'When a trainee’s assisted decision is indistinguishable from a specialist’s, the augmentation worked.'}]},
+   n:'A senior reviews the calls. Because every recommendation carries the clauses it rests on, the review takes seconds, and we publish how often they agree.',
+   notes:[{x:.66,y:.22,c:'Review',t:'a senior checks the work',h:'behind the plant',w:'Senior staff spot-check decisions; the citations make each one quick to verify.'},{x:.5,y:.72,c:'Agreement',t:'measured, not claimed',h:'on the café table',w:'Accuracy is agreement with an independent senior review: a number, not a vibe.'}]},
   {f:'plate-07-your-model', t:'The employee grows', c:'Capability',
    a:'At a potter’s wheel, the golem shapes a tiny clay figure of a person. Shelves of earlier, rougher figures line the wall.',
    n:'This is the point. Case by case, the operator needs less help: they recognise the exceptions, they know when not to trust the system, and they handle harder work than they could in week one.',
@@ -1095,7 +1203,7 @@ const P = [
    notes:[{x:.55,y:.63,c:'Approval',t:'only a person signs',h:'at the pen tip',w:'No determination is final until a human approves it. Golem cannot release one on its own.'},{x:.71,y:.5,c:'Adjust',t:'override anything',h:'in the golem’s hands',w:'The operator can change any recommendation; each change becomes a lesson for the next case.'},{x:.74,y:.86,c:'Audit',t:'every step on the record',h:'on the envelope',w:'The rules applied, the sources cited and who approved it are all logged for audit.'}]},
   {f:'plate-09-goodnight', t:'Goodnight', c:'Private beta',
    a:'At dusk, the golem walks down a cobbled lane with a satchel full of letters, turning back to wave under a pale moon.',
-   n:'Golem is in private beta, working with a few document-heavy operations first. Leave your email below.',
+   n:'Golem is in private beta, working with a few teams first. Leave your email below.',
    notes:[{x:.67,y:.37,c:'Consistency',t:'same rules every case',h:'on its face',w:'The field profile persists, so every operator applies the rules the same way, every time.'},{x:.53,y:.55,c:'Breadth',t:'claims, tax, filings, billing',h:'in the satchel',w:'One pattern across insurance, tax and accounting, immigration and medical billing.'},{x:.86,y:.08,c:'Beta',t:'a few operations first',h:'by the moon',w:'The private beta onboards a handful of teams at a time, so each field gets proper attention.'}]}
 ];
 const $ = s => document.querySelector(s);
@@ -1112,20 +1220,20 @@ const preload = i => { if (i < 0 || i >= P.length || loaded.has(i)) return; load
 /* ---------- product mock-up ---------- */
 const F = (f, t) => `<span data-f="${f}">${t}</span>`;
 const CH = {
-  li: { name: 'Homeowners claim', fmt: 'Claim decision', len: 'first decision', d: [
-    { m: 92, html: `<p class="hd">Recommended: pay, less deductible</p><p>${F('rule', 'Sudden burst pipe is a covered peril under §4.2.')} The loss was reported ${F('flag', '11 days out — inside the 30-day notice window, so late notice is not a bar here.')}</p><p>${F('calc', 'Settle at $8,200 − $500 deductible = $7,700.')} ${F('cite', 'Two near-identical claims (#3188, #3902) were paid on the same read.')}</p><p>${F('esc', 'No escalation: the figure is under the $10k adjuster limit.')} One gap: photos aren’t on file yet — request before release.</p>` },
+  li: { name: 'Homeowners claim', fmt: 'Homeowners claim', len: '~35 min, often wrong', src: ['§4.2 Covered perils', '§7.1 Notice', 'Claim #3188', 'Claim #3902'], case: 'Homeowners policy, water damage. A pipe burst and soaked the kitchen floor. Reported 11 days after the event. $8,200 claimed. Documents: FNOL, one photo, a plumber’s invoice.', d: [
+    { m: 92, html: `<p class="hd">Recommended: pay, less deductible</p><p>${F('rule', 'Sudden burst pipe is a covered peril under §4.2.')} The loss was reported ${F('flag', '11 days out, inside the 30-day notice window, so late notice is not a bar here.')}</p><p>${F('calc', 'Settle at $8,200 - $500 deductible = $7,700.')} ${F('cite', 'Two near-identical claims (#3188, #3902) were paid on the same read.')}</p><p>${F('esc', 'No escalation: the figure is under the $10k adjuster limit.')} One gap: photos aren’t on file yet, so request them before release.</p>` },
     { m: 88, html: `<p class="hd">Alternative: pay after one document</p><p>${F('rule', 'Peril is covered under §4.2;')} ${F('flag', 'notice is timely.')} Before releasing funds, get the plumber’s invoice to confirm it was a sudden burst, not long-term seepage (seepage is excluded).</p><p>${F('calc', 'If confirmed, settle at $7,700 net of the $500 deductible.')} ${F('cite', 'Mirrors how #3902 was handled when cause was unclear.')} ${F('esc', 'Still within limit; no escalation.')}</p>` }] },
-  x: { name: 'Tax return', fmt: 'Return review', len: 'pre-file check', d: [
-    { m: 91, html: `<p class="hd">Recommended: file with home-office deduction</p><p>${F('rule', 'The 300 sq ft workspace qualifies for the simplified method ($5/sq ft).')} ${F('calc', 'Deduction = 300 × $5 = $1,500.')}</p><p>${F('flag', 'Watch the 1099-K: $14,120 reported, $13,400 on the Schedule C — reconcile the $720 before filing.')} ${F('cite', 'Same mismatch pattern as last cycle’s return for this client.')}</p><p>${F('esc', 'Escalate to a CPA only if the client wants the actual-expense method instead.')}</p>` },
+  x: { name: 'Sole-prop return', fmt: 'Schedule C return', len: '~50 min, missed items', src: ['Pub 587 home office', 'IRC §280A', '1099-K match', 'Return FY25'], case: 'Sole proprietor, Schedule C. Home office 300 sq ft. The 1099-K reports $14,120; the books show $13,400. Client wants to file this week.', d: [
+    { m: 91, html: `<p class="hd">Recommended: file with home-office deduction</p><p>${F('rule', 'The 300 sq ft workspace qualifies for the simplified method ($5/sq ft).')} ${F('calc', 'Deduction = 300 × $5 = $1,500.')}</p><p>${F('flag', 'Watch the 1099-K: $14,120 reported, $13,400 on the Schedule C, so reconcile the $720 before filing.')} ${F('cite', 'Same mismatch pattern as last cycle’s return for this client.')}</p><p>${F('esc', 'Escalate to a CPA only if the client wants the actual-expense method instead.')}</p>` },
     { m: 86, html: `<p class="hd">Alternative: hold for one reconciliation</p><p>${F('flag', 'The 1099-K and Schedule C differ by $720.')} Pull the merchant statement and match it before anything is filed.</p><p>${F('rule', 'Home-office claim stands either way;')} ${F('calc', 'simplified method gives $1,500.')} ${F('cite', 'Prior-year return took the same deduction.')} ${F('esc', 'No CPA needed unless the client switches methods.')}</p>` }] },
-  mail: { name: 'Immigration filing', fmt: 'Petition check', len: 'before submission', d: [
+  mail: { name: 'H-1B petition', fmt: 'H-1B petition', len: '~40 min, RFE risk', src: ['8 CFR 214.2(h)', 'LCA ETA-9035', 'Petition #A-2214'], case: 'H-1B petition for a data analyst. Degree: BS in Statistics, directly related. Offer letter and LCA attached; one certification field left blank. Employer asks about timing.', d: [
     { m: 90, html: `<p class="hd">Recommended: ready to submit</p><p>${F('rule', 'I-129 for an H-1B: the role meets the specialty-occupation test;')} the degree is in a directly related field.</p><p>${F('flag', 'Missing item: the signed LCA certification date.')} ${F('calc', 'Filing fee set: $780 base + $600 asylum fee = $1,380.')} ${F('cite', 'Checklist matches the last three approved petitions of this type.')}</p><p>${F('esc', 'Escalate to an attorney if the employer wants premium processing added.')}</p>` },
-    { m: 85, html: `<p class="hd">Alternative: fix one field, then submit</p><p>${F('flag', 'The LCA certification date field is blank — a common RFE trigger.')} Add it, then the packet is complete.</p><p>${F('rule', 'Specialty-occupation test is met;')} ${F('calc', 'fees total $1,380.')} ${F('cite', 'Same structure as petition #A-2214, approved.')} ${F('esc', 'Attorney only for premium processing.')}</p>` }] },
-  blog: { name: 'Medical bill', fmt: 'Claim scrub', len: 'before billing', d: [
-    { m: 89, html: `<p class="hd">Recommended: correct and submit</p><p>${F('flag', 'CPT 99214 billed with an E/M on the same day — modifier 25 is missing and will deny.')} Add it.</p><p>${F('rule', 'ICD-10 E11.9 supports medical necessity for the labs ordered.')} ${F('calc', 'Expected allowed: $214 of $340 charged, per the payer fee schedule.')}</p><p>${F('cite', 'Same payer denied #77213 last month for exactly this missing modifier.')} ${F('esc', 'Escalate only if the payer rejects after the fix.')}</p>` },
-    { m: 84, html: `<p class="hd">Alternative: verify coverage first</p><p>${F('rule', 'Codes are supported by the diagnosis;')} ${F('flag', 'but modifier 25 is still missing — fix before anything goes out.')}</p><p>${F('calc', 'Allowed amount should be about $214.')} ${F('cite', 'Mirrors the #77213 denial pattern.')} ${F('esc', 'Escalate to a coder if the EOB comes back short.')}</p>` }] },
-  nl: { name: 'Underwriting', fmt: 'Submission triage', len: 'accept / refer', d: [
-    { m: 90, html: `<p class="hd">Recommended: quote with one surcharge</p><p>${F('rule', 'Small-business property risk fits the standard appetite;')} construction and occupancy are in-class.</p><p>${F('flag', 'The roof is 22 years old — past the 20-year threshold, so apply the aging-roof surcharge.')} ${F('calc', 'Base $4,100 + 15% surcharge = $4,715.')}</p><p>${F('cite', 'Two bound policies in this class carried the same surcharge.')} ${F('esc', 'Refer to a senior underwriter if TIV exceeds $5M.')}</p>` },
+    { m: 85, html: `<p class="hd">Alternative: fix one field, then submit</p><p>${F('flag', 'The LCA certification date field is blank, a common RFE trigger.')} Add it, then the packet is complete.</p><p>${F('rule', 'Specialty-occupation test is met;')} ${F('calc', 'fees total $1,380.')} ${F('cite', 'Same structure as petition #A-2214, approved.')} ${F('esc', 'Attorney only for premium processing.')}</p>` }] },
+  blog: { name: 'Office visit + labs', fmt: 'Outpatient claim', len: '~20 min, denials', src: ['CPT 99214', 'Modifier 25', 'ICD-10 E11.9', 'Payer L34567'], case: 'Outpatient visit with labs. Office visit 99214 plus an E/M the same day, diagnosis E11.9 (type 2 diabetes). First-pass claim, no modifier on file yet.', d: [
+    { m: 89, html: `<p class="hd">Recommended: correct and submit</p><p>${F('flag', 'CPT 99214 billed with an E/M on the same day, and modifier 25 is missing, so it will deny.')} Add it.</p><p>${F('rule', 'ICD-10 E11.9 supports medical necessity for the labs ordered.')} ${F('calc', 'Expected allowed: $214 of $340 charged, per the payer fee schedule.')}</p><p>${F('cite', 'Same payer denied #77213 last month for exactly this missing modifier.')} ${F('esc', 'Escalate only if the payer rejects after the fix.')}</p>` },
+    { m: 84, html: `<p class="hd">Alternative: verify coverage first</p><p>${F('rule', 'Codes are supported by the diagnosis;')} ${F('flag', 'but modifier 25 is still missing, so fix it before anything goes out.')}</p><p>${F('calc', 'Allowed amount should be about $214.')} ${F('cite', 'Mirrors the #77213 denial pattern.')} ${F('esc', 'Escalate to a coder if the EOB comes back short.')}</p>` }] },
+  nl: { name: 'Property submission', fmt: 'Property submission', len: '~30 min, mixed', src: ['Appetite guide §3', 'Roof-age rule', 'Bound #B-7781'], case: 'New-business property submission. Small retail unit, 22-year-old roof, standard occupancy, total insured value $3.1M. Broker wants a quote today.', d: [
+    { m: 90, html: `<p class="hd">Recommended: quote with one surcharge</p><p>${F('rule', 'Small-business property risk fits the standard appetite;')} construction and occupancy are in-class.</p><p>${F('flag', 'The roof is 22 years old, past the 20-year threshold, so apply the aging-roof surcharge.')} ${F('calc', 'Base $4,100 + 15% surcharge = $4,715.')}</p><p>${F('cite', 'Two bound policies in this class carried the same surcharge.')} ${F('esc', 'Refer to a senior underwriter if TIV exceeds $5M.')}</p>` },
     { m: 86, html: `<p class="hd">Alternative: refer for inspection</p><p>${F('flag', 'The 22-year-old roof is borderline;')} order a quick inspection before quoting rather than surcharging blind.</p><p>${F('rule', 'Risk is otherwise in-appetite;')} ${F('calc', 'base premium $4,100.')} ${F('cite', 'Matches how a similar older-roof risk was handled.')} ${F('esc', 'Senior underwriter if TIV tops $5M.')}</p>` }] }
 };
 let chan = 'li';
@@ -1136,13 +1244,14 @@ function showDraft(i) {
   dcur = i; dtext.innerHTML = DR[i].html; dtext.contentEditable = 'false';
   document.querySelectorAll('.dtab').forEach((b, k) => b.setAttribute('aria-selected', String(k === i)));
   matchv.textContent = DR[i].m; ringv.style.strokeDashoffset = (138.2 * (1 - DR[i].m / 100)).toFixed(1);
-  dstatus.textContent = 'Waiting for the operator’s decision'; dstatus.classList.remove('ok'); $('#dedit').textContent = 'Adjust';
+  dstatus.textContent = 'Maya decides · Golem can’t sign it'; dstatus.classList.remove('ok'); $('#dedit').textContent = 'Adjust';
 }
 document.querySelectorAll('.dtab').forEach(b => b.addEventListener('click', () => showDraft(+b.dataset.d)));
 document.querySelectorAll('.chan').forEach(b => b.addEventListener('click', () => {
   chan = b.dataset.c; const c = CH[chan];
   document.querySelectorAll('.chan').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-  $('#dttl').textContent = `Golem · New draft · ${c.name}`; $('#dfmt').textContent = c.fmt; $('#dlen').textContent = c.len;
+  $('#dttl').textContent = `Golem · Casework · ${c.name}`; $('#dfmt').textContent = c.fmt; $('#dlen').textContent = c.len; $('#dcase').textContent = c.case;
+  $('#dsrc').innerHTML = '<span class="lab">Cited</span>' + c.src.map(s => `<span>${s}</span>`).join('');
   dtext.classList.remove('swap'); void dtext.offsetWidth; dtext.classList.add('swap');
   showDraft(0);
 }));
@@ -1155,7 +1264,7 @@ $('#dedit').addEventListener('click', e => {
 });
 $('#dok').addEventListener('click', () => {
   dtext.contentEditable = 'false'; $('#dedit').textContent = 'Adjust';
-  dstatus.textContent = `Approved by the operator. Logged with every rule and source on the record.`; dstatus.classList.add('ok');
+  dstatus.textContent = 'Approved · logged on the record'; dstatus.classList.add('ok');
 });
 const feats = $('#feats');
 const hl = f => { dtext.classList.toggle('hl', !!f); dtext.querySelectorAll('[data-f]').forEach(s => s.classList.toggle('on', s.dataset.f === f)); };
@@ -1167,7 +1276,7 @@ showDraft(0);
 
 /* ---------- sentence-length chart (illustrative) ---------- */
 (() => {
-  const B = ['<5', '5–15', '15–30', '30–45', '45–60', '60+'];
+  const B = ['<5', '5-15', '15-30', '30-45', '45-60', '60+'];
   const S = [{ n: 'Trainee + Golem', c: 'var(--s1)', v: [22, 40, 24, 9, 3, 2] }, { n: 'Trainee, unassisted', c: 'var(--s2)', v: [3, 14, 28, 26, 18, 11] }];
   const W = 560, H = 250, l = 40, r = 8, t = 10, b = 30, pw = W - l - r, ph = H - t - b, max = 40, gw = pw / B.length, bw = 20, gap = 2;
   const y = v => t + ph - v / max * ph;
@@ -1209,7 +1318,7 @@ showDraft(0);
   };
   const g = m($('#genbody')), y = m($('#minebody')), misses = document.querySelectorAll('#genbody mark').length, cites = document.querySelectorAll('#minebody mark').length;
   const cell = (lab, a, b, unit = '') => `<div><span class="lab">${lab}</span><span class="v"><span>${a}<small>${unit}</small></span><span>${b}<small>${unit}</small></span></span></div>`;
-  $('#dstats').innerHTML = cell('Words', g.words, y.words) + cell('Errors', misses, 0) + cell('Rules cited', 0, cites);
+  $('#dstats').innerHTML = cell('Errors', misses, 0) + cell('Clauses cited', 0, cites) + cell('Settlement', '$8,200', '$7,700');
 })();
 
 /* ---------- hidden notes ---------- */
@@ -1467,31 +1576,6 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 const totop = $('#totop');
 addEventListener('scroll', () => totop.classList.toggle('on', scrollY > innerHeight * .9), { passive: true });
 
-/* blind test */
-const pairs = [
-  {who: 'Claim', last: '#4471', role: 'Water damage, homeowners', real: ['Covered under §4.2 — a sudden burst pipe. Seepage is excluded, and the plumber’s report rules it out.', 'Notice was 11 days, well inside the 30-day window, so the late-notice defence doesn’t apply.', 'Settle at $7,700: the $8,200 claim less the $500 deductible. It’s under my authority limit, so no referral. Two comparable claims were paid the same way.'], ai: ['This is a covered peril: a sudden burst pipe falls under §4.2, and the cause note excludes long-term seepage.', 'The loss was reported in 11 days, inside the 30-day notice window, so timeliness isn’t a bar here.', 'Pay $7,700 — $8,200 minus the $500 deductible. It’s below the $10k limit, so I’m not escalating, and it matches how claims #3188 and #3902 were handled.']},
-  {who: 'Return', last: '2026', role: 'Sole proprietor, Schedule C', real: ['The 300 sq ft home office qualifies; the simplified method gives a $1,500 deduction.', 'There’s a $720 gap between the 1099-K and the Schedule C. I reconciled it against the merchant statement before signing off.', 'No CPA review needed unless the client wants actual-expense treatment. It’s ready to file.'], ai: ['The home office is 300 sq ft, so the simplified method applies: a $1,500 deduction.', 'The 1099-K ($14,120) and the Schedule C ($13,400) differ by $720 — I pulled the merchant statement and matched it before anything was filed.', 'This doesn’t need a CPA unless the client switches to actual expenses. The return is ready.']}
-];
-let pi = 0, guesses = 0, fooled = 0, done = false;
-const pairEl = $('#pair'), res = $('#result'), ruler = $('#ruler'), you = $('#you');
-function renderPair() {
-  const p = pairs[pi]; done = false; const order = Math.random() < .5 ? ['real', 'ai'] : ['ai', 'real'];
-  $('#testh').textContent = 'Which call came from the specialist?';
-  pairEl.innerHTML = order.map((k, i) => `<button type="button" class="post" data-k="${k}"><span class="from"><span class="av">${p.who[0]}${p.last[1] || p.last[0]}</span><span>${p.who} ${p.last}<small>${p.role}</small></span></span>${p[k].map(t => `<p>${t}</p>`).join('')}<span class="lab">Determination ${'AB'[i]}</span><span class="verdictstamp stampmark">${k === 'real' ? 'The specialist decided this' : 'A trainee + Golem decided this'}</span></button>`).join('');
-  res.textContent = 'Make your guess. Answers stay on this page.';
-}
-pairEl.addEventListener('click', e => {
-  const b = e.target.closest('.post'); if (!b || done) return; done = true; guesses++;
-  if (b.dataset.k === 'ai') fooled++;
-  window.buddy && buddy.react('guess', b.dataset.k === 'real');
-  pairEl.querySelectorAll('.post').forEach(el => el.classList.add('shown', el.dataset.k));
-  res.textContent = (b.dataset.k === 'real' ? 'You spotted the specialist. ' : 'That was the trainee, with Golem. ') + `You’ve picked the trainee ${fooled} of ${guesses} time${guesses === 1 ? '' : 's'}. At 50%, reviewers can’t tell them apart.`;
-  const pct = fooled / guesses;
-  ruler.style.setProperty('--p', pct); ruler.classList.add('on'); you.textContent = `you: ${Math.round(pct * 100)}%`;
-  ruler.setAttribute('aria-label', `You picked the trainee ${Math.round(pct * 100)}% of the time; 50% means you can’t tell them apart`);
-});
-$('#again').addEventListener('click', () => { pi = (pi + 1) % pairs.length; renderPair(); });
-renderPair();
 
 const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.rv,.strip').forEach(el => io.observe(el));
@@ -1553,7 +1637,7 @@ const buddy = (() => {
   btn.addEventListener('click', () => setMode(S.mode === 'follow' ? 'rest' : 'follow'));
   if (!fine || reduce) setMode('rest');
 
-  const once = { plates: 'The glass finds the details I left in the plates.', test: 'Read both closely. One call is the trainee’s, with me.' };
+  const once = { plates: 'The glass finds the details I left in the plates.', compare: 'Same case, with me and without. The difference is the misses.' };
   const seen = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting && !S.said[en.target.id]) { S.said[en.target.id] = 1; say(once[en.target.id], 3600); } }), { threshold: .35 });
   Object.keys(once).forEach(id => seen.observe(document.getElementById(id)));
 
@@ -1681,24 +1765,21 @@ window.buddy = buddy;
   }, 2400);
 })();
 
-/* who does what marquees */
-(() => {
-  const fill = (id, items) => { const h = items.map(t => `<span>${t}</span>`).join(''); document.getElementById(id).innerHTML = h + h; };
-  fill('mqyou', ['the case facts', 'your judgment', 'the final call', 'your corrections', 'your signature', 'the client relationship', 'what gets escalated']);
-  fill('mqgolem', ['reads the rulebook', 'extracts the facts', 'applies the clauses', 'flags the misses', 'cites its sources', 'drafts two options', 'learns from every correction']);
-})();
-
 /* use cases with a role filter */
 (() => {
   const U = [
-    { r: 'Insurance', f: 'Claim', t: 'Water-damage homeowners claim', i: 'burst pipe, $8,200 claimed, reported 11 days out, policy active', o: 'Covered under §4.2 and notice is timely — pay $7,700 net of the deductible.' },
+    { r: 'Insurance', f: 'Claim', t: 'Water-damage homeowners claim', i: 'burst pipe, $8,200 claimed, reported 11 days out, policy active', o: 'Covered under §4.2 and notice is timely, so pay $7,700 net of the deductible.' },
     { r: 'Insurance', f: 'Underwriting', t: 'Small-business property submission', i: '22-year-old roof, standard occupancy, TIV $3.1M', o: 'In appetite. Apply the aging-roof surcharge: base $4,100 → $4,715.' },
-    { r: 'Tax & accounting', f: 'Return review', t: 'Sole-proprietor return', i: '300 sq ft home office, 1099-K $14,120 vs Schedule C $13,400', o: 'Take the $1,500 home-office deduction — but reconcile the $720 before filing.' },
+    { r: 'Tax & accounting', f: 'Return review', t: 'Sole-proprietor return', i: '300 sq ft home office, 1099-K $14,120 vs Schedule C $13,400', o: 'Take the $1,500 home-office deduction, but reconcile the $720 before filing.' },
     { r: 'Tax & accounting', f: 'Bookkeeping', t: 'Quarter-end reconciliation', i: '3 uncategorised vendors, 1 duplicate invoice, VAT box off by £240', o: 'Two are COGS, one is marketing. The duplicate invoice is why the VAT box is off.' },
-    { r: 'Immigration', f: 'Petition', t: 'H-1B specialty-occupation check', i: 'role + degree match, LCA certification date blank, premium processing?', o: 'Meets the test. The blank LCA date is a classic RFE trigger — fill it before filing.' },
+    { r: 'Immigration', f: 'Petition', t: 'H-1B specialty-occupation check', i: 'role + degree match, LCA certification date blank, premium processing?', o: 'Meets the test. The blank LCA date is a classic RFE trigger, so fill it before filing.' },
     { r: 'Immigration', f: 'Family filing', t: 'Green-card document review', i: 'I-130, marriage certificate not translated, fees unclear', o: 'Packet is complete bar a certified translation. Fees total $1,760.' },
     { r: 'Medical billing', f: 'Claim scrub', t: 'Office visit billed with labs', i: '99214 + E/M same day, dx E11.9, no modifier on file', o: 'Add modifier 25 or it denies. Expect about $214 allowed.' },
-    { r: 'Medical billing', f: 'Denial appeal', t: 'Appeal a denied claim', i: 'payer denied for medical necessity, labs for a diabetes follow-up', o: 'E11.9 supports the labs — appeal with the payer’s own policy citation, not a rewrite.' }
+    { r: 'Medical billing', f: 'Denial appeal', t: 'Appeal a denied claim', i: 'payer denied for medical necessity, labs for a diabetes follow-up', o: 'E11.9 supports the labs, so appeal with the payer’s own policy citation, not a rewrite.' },
+    { r: 'Lending', f: 'Underwriting', t: 'Small-business loan file', i: '3 yrs returns, DSCR 1.18, one late payment 14 months ago', o: 'Approvable: DSCR clears the 1.15 floor, and the single late sits outside the 12-month window.' },
+    { r: 'Lending', f: 'Exception', t: 'Policy-exception request', i: 'LTV 82% vs 80% cap, strong reserves, 760 FICO', o: 'Eligible for the reserves-based exception, so document 9 months’ reserves and route to a senior.' },
+    { r: 'Contracts', f: 'Review', t: 'Vendor MSA redline', i: 'liability uncapped, auto-renew on 60-day notice, governing law TX', o: 'Two flags: liability is uncapped against policy, and the renewal notice should be 30 days.' },
+    { r: 'Contracts', f: 'Intake', t: 'NDA against the playbook', i: 'mutual NDA, 5-year term, no residuals clause', o: 'Mostly standard. Term is long: the playbook caps mutual NDAs at 3 years.' }
   ];
   const roles = ['Everyone', ...new Set(U.map(u => u.r))];
   const fl = $('#filters'), list = $('#uselist');

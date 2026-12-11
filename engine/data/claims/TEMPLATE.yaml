@@ -24,9 +24,18 @@ policy:
   carrier_form: HO-3 (carrier form number from the filing)   # which form in data/policies/
   effective: 2026-06-01
   limits: {dwelling: 350000, other_structures: 35000, personal_property: 175000, loss_of_use: 70000}
-  deductible: {all_other_perils: 1000, wind_hail: null}       # wind/hail as $ or % of dwelling
+  # acv | rc_holdback (ACV now, depreciation released as work is done) | rc_no_holdback
+  settlement: {dwelling: rc_holdback, other_structures: rc_holdback, personal_property: acv}
+  deductible: {amount: 1000}          # or {percent_of_A: 2} for a wind/hail or hurricane deductible
+  # deductible_applies_to: [A, B, C]  # order the deductible is taken in (default A, B, C)
+  # law_and_ordinance_percent: 25     # Florida default unless rejected in writing (s. 627.7011(2))
   endorsements: []
-  surplus_lines: false
+
+# The adjuster's estimate. depreciation is an amount, or {age, life, max_percent} for straight-line.
+# Set recoverable: false for depreciation that is never paid back.
+estimate:
+  - {coverage: dwelling, item: "Remove and replace flooring, 220 SF", rcv: 4180, depreciation: {age: 6, life: 20}}
+prior_payments: 0
 
 documents:                # what is in the file
   - FNOL
@@ -43,6 +52,7 @@ events:
 
 # Texas flags: surplus_lines, arson_suspected, payment_conditioned, catastrophe_declared, claim_rejected
 # Florida flags: physical_inspection
+# Payout flag: total_loss_dwelling (Florida pays replacement cost with no holdback, s. 627.7011(3)(a))
 flags: {}
 
 # Florida only:

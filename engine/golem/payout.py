@@ -1,0 +1,376 @@
+"""Homeowners claim payout maths: replacement cost, depreciation, actual cash value,
+deductible, limits and holdback.
+
+All money is Decimal, rounded to the cent (half up). Nothing here is left to a model.
+
+The calculation, per occurrence:
+1. Per coverage (A dwelling, B other structures, C personal property, D loss of use,
+   LO law and ordinance), add up the estimate: replacement cost (RCV), depreciation, and
+   actual cash value (ACV = RCV - depreciation).
+2. Decide what is owed now and what is owed once repairs or replacement are done, from the
+   policy's settlement basis for that coverage:
+     acv             pay ACV; nothing more later
+     rc_holdback     pay ACV now; release recoverable depreciation as work is done
+     rc_no_holdback  pay replacement cost now (less non-recoverable depreciation)
+3. Take the deductible once per occurrence, coverage by coverage in the policy's order.
+4. Cap each coverage at its limit.
+
+Run on a claim file with policy and estimate sections:
+    python -m golem.payout data/claims/examples/tx-water-001.yaml
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from dataclasses import dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
+from pathlib import Path
+
+import yaml
+
+CENT = Decimal("0.01")
+COVERAGES = ("A", "B", "C", "D", "LO")
+COVERAGE_NAMES = {
+    "A": "Coverage A (dwelling)",
+    "B": "Coverage B (other structures)",
+    "C": "Coverage C (personal property)",
+    "D": "Coverage D (loss of use)",
+    "LO": "Law and ordinance",
+}
+ALIASES = {"dwelling": "A", "other_structures": "B", "personal_property": "C", "loss_of_use": "D",
+           "law_and_ordinance": "LO"}
+SETTLEMENTS = ("acv", "rc_holdback", "rc_no_holdback")
+
+FL_INITIAL_PAYMENT = "Fla. Stat. s. 627.7011(3)(a)"
+FL_CONTENTS = "Fla. Stat. s. 627.7011(3)(b)"
+FL_LAW_ORDINANCE = "Fla. Stat. s. 627.7011(2)"
+
+
+def money(x) -> Decimal:
+    return Decimal(str(x)).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
+def straight_line_depreciation(rcv, age_years, life_years, max_percent=None) -> Decimal:
+    """Depreciation = RCV x age / useful life, optionally capped at a percentage of RCV."""
+    rcv, age, life = Decimal(str(rcv)), Decimal(str(age_years)), Decimal(str(life_years))
+    if life <= 0:
+        raise ValueError("useful life must be positive")
+    pct = min(age / life, Decimal(1))
+    if max_percent is not None:
+        pct = min(pct, Decimal(str(max_percent)) / 100)
+    return money(rcv * pct)
+
+
+# ---------------------------------------------------------------------------
+# Inputs
+
+
+@dataclass
+class LineItem:
+    coverage: str
+    description: str
+    rcv: Decimal
+    depreciation: Decimal = Decimal(0)
+    recoverable: bool = True  # can the depreciation be recovered once work is done?
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "LineItem":
+        cov = ALIASES.get(d["coverage"], d["coverage"])
+        if cov not in COVERAGES:
+            raise ValueError(f"unknown coverage {d['coverage']!r}")
+        dep = d.get("depreciation", 0)
+        if isinstance(dep, dict):  # {age: 10, life: 20, max_percent: 50}
+            dep = straight_line_depreciation(d["rcv"], dep["age"], dep["life"], dep.get("max_percent"))
+        item = cls(cov, str(d.get("item", "")), money(d["rcv"]), money(dep), bool(d.get("recoverable", True)))
+        if item.depreciation > item.rcv:
+            raise ValueError(f"depreciation is more than the replacement cost: {item.description}")
+        return item
+
+
+@dataclass
+class Policy:
+    limits: dict[str, Decimal]
+    settlement: dict[str, str]
+    deductible: Decimal
+    deductible_note: str
+    deductible_order: tuple[str, ...] = ("A", "B", "C")
+    deductible_before_limit: bool = True
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Policy":
+        limits = {ALIASES.get(k, k): money(v) for k, v in (d.get("limits") or {}).items() if v is not None}
+        settlement = {ALIASES.get(k, k): v for k, v in (d.get("settlement") or {}).items()}
+        for cov, basis in settlement.items():
+            if basis not in SETTLEMENTS:
+                raise ValueError(f"unknown settlement basis {basis!r} for {cov}")
+
+        ded = d.get("deductible") or {}
+        if "percent_of_A" in ded:
+            if "A" not in limits:
+                raise ValueError("a percentage deductible needs a Coverage A limit")
+            pct = Decimal(str(ded["percent_of_A"]))
+            amount = money(limits["A"] * pct / 100)
+            note = f"{pct}% of the Coverage A limit (${limits['A']:,}) = ${amount:,}"
+        else:
+            amount = money(ded.get("amount", 0))
+            note = f"${amount:,}"
+
+        # Law and ordinance limit as a percentage of Coverage A (Florida defaults to 25%).
+        lo_pct = d.get("law_and_ordinance_percent")
+        if lo_pct is not None and "A" in limits:
+            limits["LO"] = money(limits["A"] * Decimal(str(lo_pct)) / 100)
+
+        return cls(
+            limits=limits,
+            settlement=settlement,
+            deductible=amount,
+            deductible_note=note,
+            deductible_order=tuple(ALIASES.get(c, c) for c in d.get("deductible_applies_to", ("A", "B", "C"))),
+            deductible_before_limit=bool(d.get("deductible_before_limit", True)),
+        )
+
+
+# ---------------------------------------------------------------------------
+# Output
+
+
+@dataclass
+class CoverageResult:
+    coverage: str
+    settlement: str
+    rcv: Decimal = Decimal(0)
+    depreciation: Decimal = Decimal(0)
+    nonrecoverable: Decimal = Decimal(0)
+    acv: Decimal = Decimal(0)
+    limit: Decimal | None = None
+    deductible_now: Decimal = Decimal(0)
+    deductible_full: Decimal = Decimal(0)
+    pay_now: Decimal = Decimal(0)
+    pay_full: Decimal = Decimal(0)
+    capped: bool = False
+
+    @property
+    def held_back(self) -> Decimal:
+        return self.pay_full - self.pay_now
+
+
+@dataclass
+class Settlement:
+    coverages: dict[str, CoverageResult]
+    deductible: Decimal
+    deductible_note: str
+    prior_payments: Decimal
+    steps: list[str] = field(default_factory=list)
+    issues: list[str] = field(default_factory=list)
+
+    @property
+    def pay_now(self) -> Decimal:
+        return sum((c.pay_now for c in self.coverages.values()), Decimal(0))
+
+    @property
+    def pay_full(self) -> Decimal:
+        return sum((c.pay_full for c in self.coverages.values()), Decimal(0))
+
+    @property
+    def held_back(self) -> Decimal:
+        return self.pay_full - self.pay_now
+
+    @property
+    def net_now(self) -> Decimal:
+        return max(Decimal(0), self.pay_now - self.prior_payments)
+
+
+# ---------------------------------------------------------------------------
+# The calculation
+
+
+def _apply_deductible(bases: dict[str, Decimal], deductible: Decimal, order) -> dict[str, Decimal]:
+    """Take the deductible once, coverage by coverage in `order`. Returns the amount taken from each."""
+    left = deductible
+    taken = {c: Decimal(0) for c in bases}
+    for c in order:
+        if c in bases and left > 0:
+            t = min(bases[c], left)
+            taken[c] = t
+            left -= t
+    return taken
+
+
+def settle(
+    policy: Policy,
+    items: list[LineItem],
+    state: str | None = None,
+    total_loss_dwelling: bool = False,
+    prior_payments=0,
+) -> Settlement:
+    state = (state or "").upper()
+    res: dict[str, CoverageResult] = {}
+    steps: list[str] = []
+    issues: list[str] = []
+
+    for it in items:
+        c = res.setdefault(it.coverage, CoverageResult(it.coverage, policy.settlement.get(it.coverage, "acv")))
+        c.rcv += it.rcv
+        c.depreciation += it.depreciation
+        if not it.recoverable:
+            c.nonrecoverable += it.depreciation
+    for c in res.values():
+        c.acv = c.rcv - c.depreciation
+        c.limit = policy.limits.get(c.coverage)
+        if c.coverage not in policy.settlement:
+            issues.append(f"No settlement basis given for {COVERAGE_NAMES[c.coverage]}; treated as actual cash value.")
+        if c.limit is None:
+            issues.append(f"No limit given for {COVERAGE_NAMES[c.coverage]}; not capped.")
+
+    # Florida: a total loss of the dwelling is paid at replacement cost with no holdback.
+    if state == "FL" and total_loss_dwelling and "A" in res and res["A"].settlement == "rc_holdback":
+        res["A"].settlement = "rc_no_holdback"
+        steps.append(f"Total loss of the dwelling in Florida: replacement cost is paid with no holdback ({FL_INITIAL_PAYMENT}).")
+
+    now_basis, full_basis = {}, {}
+    for cov, c in res.items():
+        rc_net = c.rcv - c.nonrecoverable  # replacement cost less depreciation that is never paid
+        if c.settlement == "acv":
+            now_basis[cov], full_basis[cov] = c.acv, c.acv
+        elif c.settlement == "rc_holdback":
+            now_basis[cov], full_basis[cov] = c.acv, rc_net
+        else:  # rc_no_holdback
+            now_basis[cov], full_basis[cov] = rc_net, rc_net
+
+    ded_now = _apply_deductible(now_basis, policy.deductible, policy.deductible_order)
+    ded_full = _apply_deductible(full_basis, policy.deductible, policy.deductible_order)
+
+    for cov in COVERAGES:
+        if cov not in res:
+            continue
+        c = res[cov]
+        c.deductible_now, c.deductible_full = money(ded_now[cov]), money(ded_full[cov])
+        for when, basis, ded in (("now", now_basis[cov], ded_now[cov]), ("full", full_basis[cov], ded_full[cov])):
+            if c.limit is None:
+                pay = basis - ded
+            elif policy.deductible_before_limit:
+                pay = min(basis - ded, c.limit)
+            else:
+                pay = min(basis, c.limit) - ded
+            pay = max(Decimal(0), pay)
+            if c.limit is not None and basis - ded > c.limit:
+                c.capped = True
+            setattr(c, f"pay_{when}", money(pay))
+
+        name = COVERAGE_NAMES[cov]
+        steps.append(
+            f"{name}: replacement cost ${c.rcv:,} less depreciation ${c.depreciation:,} "
+            f"= actual cash value ${c.acv:,}."
+        )
+        if c.nonrecoverable:
+            steps.append(f"  ${c.nonrecoverable:,} of the depreciation is non-recoverable and is never paid.")
+        if c.deductible_now:
+            steps.append(f"  Deductible taken here: ${c.deductible_now:,}.")
+        if c.capped:
+            steps.append(f"  Capped at the ${c.limit:,} limit.")
+        if c.settlement == "rc_holdback":
+            steps.append(
+                f"  Settles at replacement cost with holdback: pay ${c.pay_now:,} now; "
+                f"${c.held_back:,} more as repairs or replacement are completed."
+            )
+        elif c.settlement == "rc_no_holdback":
+            steps.append(f"  Settles at replacement cost with no holdback: pay ${c.pay_now:,} now.")
+        else:
+            steps.append(f"  Settles at actual cash value: pay ${c.pay_now:,}.")
+
+    unused = policy.deductible - sum(ded_now.values(), Decimal(0))
+    if unused > 0:
+        steps.append(f"The covered loss is less than the deductible by ${unused:,}, so that part is not paid.")
+
+    # Florida checks
+    if state == "FL":
+        if "C" in res and res["C"].settlement == "rc_holdback":
+            steps.append(
+                f"Personal property at replacement cost with holdback is allowed in Florida only under the "
+                f"receipts process the policyholder was told about before binding ({FL_CONTENTS}2.)."
+            )
+
+    s = Settlement(res, policy.deductible, policy.deductible_note, money(prior_payments), steps, issues)
+    return s
+
+
+def check_initial_payment(s: Settlement, proposed, state: str) -> list[str]:
+    """Florida: on a replacement-cost dwelling claim, the first payment must be at least ACV less deductible."""
+    if state.upper() != "FL" or "A" not in s.coverages:
+        return []
+    a = s.coverages["A"]
+    if a.settlement == "acv":
+        return []
+    minimum = money(max(Decimal(0), a.acv - a.deductible_now))
+    if a.limit is not None:
+        minimum = min(minimum, a.limit)
+    proposed = money(proposed)
+    if proposed < minimum:
+        return [
+            f"The proposed first dwelling payment of ${proposed:,} is below the ${minimum:,} minimum "
+            f"(actual cash value less deductible) required by {FL_INITIAL_PAYMENT}."
+        ]
+    return []
+
+
+# ---------------------------------------------------------------------------
+# Command line
+
+
+def settle_claim_file(path: str | Path) -> tuple[dict, Settlement]:
+    with open(path, encoding="utf-8") as f:
+        claim = yaml.safe_load(f)
+    if "policy" not in claim or "estimate" not in claim:
+        raise ValueError("the claim file needs 'policy' and 'estimate' sections")
+    policy = Policy.from_dict(claim["policy"])
+    items = [LineItem.from_dict(i) for i in claim["estimate"]]
+    s = settle(
+        policy,
+        items,
+        state=claim.get("state"),
+        total_loss_dwelling=bool((claim.get("flags") or {}).get("total_loss_dwelling")),
+        prior_payments=claim.get("prior_payments", 0),
+    )
+    return claim, s
+
+
+def render(claim: dict, s: Settlement) -> str:
+    out = [f"Claim {claim.get('id', '?')} | payout", ""]
+    out.append(f"{'Coverage'.ljust(32)}{'Repl. cost':>13}{'Deprec.':>12}{'ACV':>13}{'Deduct.':>11}{'Pay now':>13}{'Held back':>12}")
+    out.append("-" * 106)
+    for cov in COVERAGES:
+        if cov in s.coverages:
+            c = s.coverages[cov]
+            out.append(
+                f"{COVERAGE_NAMES[cov].ljust(32)}{c.rcv:>13,}{c.depreciation:>12,}{c.acv:>13,}"
+                f"{c.deductible_now:>11,}{c.pay_now:>13,}{c.held_back:>12,}"
+            )
+    out.append("-" * 106)
+    out.append(f"{'Total'.ljust(81)}{s.pay_now:>13,}{s.held_back:>12,}")
+    out.append("")
+    out.append(f"Deductible: {s.deductible_note}")
+    if s.prior_payments:
+        out.append(f"Already paid: ${s.prior_payments:,}. Net payable now: ${s.net_now:,}.")
+    out.append(f"Owed in full once all work is done: ${s.pay_full:,}.")
+    out.append("")
+    out.append("How it adds up:")
+    out += [f"  {line}" for line in s.steps]
+    if s.issues:
+        out.append("")
+        out.append("Check:")
+        out += [f"  ! {line}" for line in s.issues]
+    return "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="Work out the payout for a claim file.")
+    p.add_argument("claim", help="path to a claim YAML file with policy and estimate sections")
+    args = p.parse_args(argv)
+    claim, s = settle_claim_file(args.claim)
+    print(render(claim, s))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

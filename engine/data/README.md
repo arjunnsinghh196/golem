@@ -14,6 +14,7 @@ Statute text the rule files cite. Each file starts with where it came from and w
 | `tx-government-code-662.003.txt` | Texas holidays | Mirror text. Check the official site |
 | `fl-statutes-627.70131.txt` | Florida claim acknowledgement, investigation, pay or deny | Official 2026 text |
 | `fl-statutes-683.01.txt` | Florida legal holidays (reference only; Florida deadlines count calendar days) | Official 2026 text |
+| `fl-statutes-627.7011.txt` | Florida replacement cost: first payment at least ACV less deductible; no holdback on a total loss | Official 2026 text |
 
 **Still to collect for the coverage walk (Achievement 1):**
 - Texas Insurance Code ch. 541 (unfair practices) and the TDI claim rules in 28 TAC ch. 21.
@@ -44,3 +45,10 @@ Carriers file their policy forms with each state. The filings are public.
   them while building**. They only ever go through `golem/eval`. Record the split date here.
 - `examples/` holds demo claims for the deadline tool. Their facts are illustrative and their
   answers are not reviewed.
+
+## review/: the adjuster's check
+
+- `deadline-scenarios.yaml` lists the scenarios. Add more freely; never change one to make the
+  engine pass.
+- `python -m golem.review_sheet` writes `deadline-review.csv`. The adjuster fills in the last two
+  columns. Every "N" becomes a test case before the code is fixed.

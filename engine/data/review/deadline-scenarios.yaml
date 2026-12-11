@@ -1,0 +1,47 @@
+# Deadline scenarios for the reviewing adjuster (Achievement 2: 40+ scenarios, 100% correct).
+# Generate the sheet:  python -m golem.review_sheet
+# Each scenario becomes one row per deadline in review/deadline-review.csv.
+# Add scenarios freely; never change one to make the engine pass.
+
+- {n: 1, state: TX, what: "Acknowledgement lands on a state holiday (19 Jan), the day after MLK Day", events: {notice_received: 2027-01-04}}
+- {n: 2, state: TX, what: "Acknowledgement lands on a Saturday", events: {notice_received: 2027-06-11}}
+- {n: 3, state: TX, what: "Acknowledgement lands on Christmas Day", events: {notice_received: 2027-12-10}}
+- {n: 4, state: TX, what: "Notice on Veterans Day; acknowledgement on the Friday after Thanksgiving", events: {notice_received: 2027-11-11}}
+- {n: 5, state: TX, what: "Surplus lines: 30 business days across Thanksgiving and Christmas", flags: {surplus_lines: true}, events: {notice_received: 2027-11-15}}
+- {n: 6, state: TX, what: "Decision: 15 business days across MLK Day and 19 Jan", events: {all_items_received: 2027-01-08}}
+- {n: 7, state: TX, what: "Decision: 15 business days across Thanksgiving week", events: {all_items_received: 2027-11-22}}
+- {n: 8, state: TX, what: "Decision: 15 business days across 24-26 Dec and New Year", events: {all_items_received: 2027-12-17}}
+- {n: 9, state: TX, what: "Arson suspected: 30 calendar days", flags: {arson_suspected: true}, events: {all_items_received: 2027-01-08}}
+- {n: 10, state: TX, what: "Told claimant more time needed, in time: 45 days from that notice", events: {all_items_received: 2027-01-08, extension_notice_sent: 2027-01-20}}
+- {n: 11, state: TX, what: "Told claimant more time needed, but after the deadline", as_of: 2027-02-10, events: {all_items_received: 2027-01-08, extension_notice_sent: 2027-02-03}}
+- {n: 12, state: TX, what: "Payment: 5 business days across MLK Day and 19 Jan", events: {acceptance_notice_sent: 2027-01-14}}
+- {n: 13, state: TX, what: "Payment across 4 July, which falls on a Sunday in 2027 (we do not move it to Monday)", events: {acceptance_notice_sent: 2027-07-01}}
+- {n: 14, state: TX, what: "Surplus lines payment: 20 business days across Presidents' Day", flags: {surplus_lines: true}, events: {acceptance_notice_sent: 2027-01-14}}
+- {n: 15, state: TX, what: "Payment conditioned on an act by the claimant", flags: {payment_conditioned: true}, events: {acceptance_notice_sent: 2027-01-14, condition_performed: 2027-01-20}}
+- {n: 16, state: TX, what: "Declared catastrophe: acknowledgement plus 15 days", flags: {catastrophe_declared: true}, events: {notice_received: 2027-08-30}}
+- {n: 17, state: TX, what: "Declared catastrophe: decision (business days) plus 15 days", flags: {catastrophe_declared: true}, events: {all_items_received: 2027-08-30}}
+- {n: 18, state: TX, what: "Paid one day after the 60-day penalty point", events: {all_items_received: 2027-01-08, paid: 2027-03-10}}
+- {n: 19, state: TX, what: "Paid in time", events: {all_items_received: 2027-01-08, acceptance_notice_sent: 2027-01-27, paid: 2027-02-01}}
+- {n: 20, state: TX, what: "Claim rejected: no payment deadlines", flags: {claim_rejected: true}, events: {all_items_received: 2027-01-08, decision_sent: 2027-01-25}}
+- {n: 21, state: TX, what: "Acknowledgement in February (Texas Independence Day 2 Mar does not matter for calendar days)", events: {notice_received: 2027-02-18}}
+- {n: 22, state: TX, what: "Decision across San Jacinto Day (21 Apr)", events: {all_items_received: 2027-04-19}}
+- {n: 23, state: TX, what: "Decision across Emancipation Day (19 Jun, a Saturday in 2027)", events: {all_items_received: 2027-06-11}}
+- {n: 24, state: TX, what: "Decision across LBJ Day (27 Aug) and Labor Day", events: {all_items_received: 2027-08-23}}
+- {n: 25, state: FL, what: "Basic: acknowledge in 7 days, pay or deny in 60", events: {notice_received: 2027-01-04}}
+- {n: 26, state: FL, what: "Hurricane season claim, pay or deny falls on 30 Nov", events: {notice_received: 2027-10-01}}
+- {n: 27, state: FL, what: "Proof of loss; physical inspection needed", flags: {physical_inspection: true}, events: {proof_of_loss_received: 2027-01-06}}
+- {n: 28, state: FL, what: "Proof of loss; no physical inspection (desk claim)", events: {proof_of_loss_received: 2027-01-06}}
+- {n: 29, state: FL, what: "Estimate written on a Saturday; copy due the next Saturday", events: {estimate_generated: 2027-01-16}}
+- {n: 30, state: FL, what: "Regulator order gives 30 extra days", oir_extension_days: 30, events: {notice_received: 2027-01-04}}
+- {n: 31, state: FL, what: "Regulator order says 45 days; pay or deny is capped at 30", oir_extension_days: 45, events: {notice_received: 2027-01-04}}
+- {n: 32, state: FL, what: "Mediation 1-11 Feb pauses pay or deny 10 days", mediation: [{start: 2027-02-01, end: 2027-02-11}], events: {notice_received: 2027-01-04}}
+- {n: 33, state: FL, what: "Mediation started 1 Feb and is still going on 20 Feb", as_of: 2027-02-20, mediation: [{start: 2027-02-01}], events: {notice_received: 2027-01-04}}
+- {n: 34, state: FL, what: "Policyholder 3 weeks late with requested information", info_requests: [{sent: 2027-01-20, received_by_policyholder: 2027-01-22, info_received: 2027-02-15}], events: {notice_received: 2027-01-04}}
+- {n: 35, state: FL, what: "Policyholder sends requested information within 10 days: no pause", info_requests: [{sent: 2027-01-20, received_by_policyholder: 2027-01-22, info_received: 2027-01-30}], events: {notice_received: 2027-01-04}}
+- {n: 36, state: FL, what: "Request sent less than 15 days before pay or deny: no pause", as_of: 2027-03-01, info_requests: [{sent: 2027-02-25, received_by_policyholder: 2027-02-26, info_received: 2027-03-20}], events: {notice_received: 2027-01-04}}
+- {n: 37, state: FL, what: "Late information and mediation together", info_requests: [{sent: 2027-01-20, received_by_policyholder: 2027-01-22, info_received: 2027-02-15}], mediation: [{start: 2027-02-22, end: 2027-03-01}], events: {notice_received: 2027-01-04}}
+- {n: 38, state: FL, what: "Notice just before year end", events: {notice_received: 2027-12-20}}
+- {n: 39, state: FL, what: "Request with no date the policyholder received it: no pause counted", info_requests: [{sent: 2027-01-20, info_received: 2027-02-15}], events: {notice_received: 2027-01-04}}
+- {n: 40, state: FL, what: "Hurricane: regulator gives 30 days, then mediation", oir_extension_days: 30, mediation: [{start: 2027-11-15, end: 2027-11-29}], events: {notice_received: 2027-10-04, proof_of_loss_received: 2027-10-08}, flags: {physical_inspection: true}}
+- {n: 41, state: FL, what: "Acknowledged on day 8: one day late", events: {notice_received: 2027-01-04, acknowledged: 2027-01-12}}
+- {n: 42, state: TX, what: "Acknowledged on the due date, a state holiday", events: {notice_received: 2027-01-04, acknowledged: 2027-01-19}}

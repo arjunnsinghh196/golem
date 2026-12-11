@@ -4,23 +4,34 @@ The part of Golem that does the work. Built step by step against `../achievement
 
 ## What works today
 
-**Claim-handling deadlines for Texas and Florida homeowners claims** (Achievement 2).
-
+**1. Claim-handling deadlines** for Texas and Florida homeowners claims (Achievement 2).
 Give it a claim's dates; it tells you every statutory deadline, the safe date to act by, and
 whether each one is met, open, overdue or missed, with the statute section behind each.
 
 ```
-cd engine
 python -m golem.deadlines data/claims/examples/tx-water-001.yaml --as-of 2027-01-20
 python -m golem.deadlines data/claims/examples/fl-wind-001.yaml --as-of 2027-02-05
 ```
 
-On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd characters.
-
-Run the tests (standard library only, no installs beyond PyYAML):
+**2. Payout maths** (Achievement 2). Give it the policy and the estimate; it works out
+replacement cost, depreciation, actual cash value, the deductible, limits, what's payable now and
+what's held back until repairs are done, step by step.
 
 ```
-cd engine
+python -m golem.payout data/claims/examples/tx-water-001.yaml
+```
+
+**3. The adjuster's review sheet.** 42 deadline scenarios aimed at the hard cases (holidays,
+year end, weekends, every variant), one row per deadline, with blank columns to mark right or wrong.
+
+```
+python -m golem.review_sheet      # writes data/review/deadline-review.csv
+```
+
+All commands run from `engine/`. On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd
+characters. Run the tests (standard library plus PyYAML):
+
+```
 python -m unittest discover -s tests -t .
 ```
 
@@ -49,6 +60,9 @@ python -m unittest discover -s tests -t .
 | Florida late-information pause (s. 627.70131(8)(b)) | Does the pause start on day 10 or day 11? | Day 11, the shorter pause |
 | Florida pauses (s. 627.70131(8)) | Do they pause every requirement, or only pay-or-deny? | Every requirement for the due date; the act-by date ignores all pauses |
 | Weekend or holiday due dates | Does the deadline roll forward to the next business day? | The due date stays as counted; act-by steps back |
+| Deductible and limit (payout) | Take the deductible before or after capping at the limit? | Before, following the ISO HO-3 wording "subject to the applicable limit". Set `deductible_before_limit: false` if the form says otherwise |
+| Deductible order (payout) | Which coverage absorbs the deductible first? | A, then B, then C; loss of use and law and ordinance are left out. Set `deductible_applies_to` per form |
+| Texas replacement-cost holdback (payout) | No statute like Florida's | Follows the policy's settlement basis |
 
 ## What's verified, and what isn't
 
@@ -56,8 +70,9 @@ python -m unittest discover -s tests -t .
 - **Texas** rules come from a mirror of the official statutes (texas.public.law, text dated May 2025),
   because the official site is now a JavaScript app that couldn't be fetched. **Check
   statutes.capitol.texas.gov for any 2025 amendments** before showing this to a buyer as definitive.
-- All expected dates in the tests were worked out by hand from the statute and the 2027 calendar.
-  The next step is for the reviewing adjuster to check 40+ date scenarios (Achievement 2).
+- All expected dates and amounts in the tests were worked out by hand.
+- **Next:** the reviewing adjuster marks `data/review/deadline-review.csv` (89 rows from 42
+  scenarios) and checks the payout maths against a few of their own closed files.
 - Not legal advice. This flags deadlines for a licensed adjuster, who stays responsible.
 
 ## Layout
@@ -66,6 +81,8 @@ python -m unittest discover -s tests -t .
 golem/
   calendar.py     business days and Texas holidays
   deadlines.py    the deadline calculator and command line
+  payout.py       replacement cost, depreciation, deductible, limits, holdback
+  review_sheet.py builds the adjuster's review spreadsheet
   rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
   ingest/         (next) policy forms and statutes into clause-addressed text
   retrieve/       (next) which clauses a case fact triggers
@@ -76,5 +93,6 @@ data/
   sources/        statute text the rules cite
   policies/       homeowners policy forms (to collect, see data/README.md)
   claims/         practice claims: TEMPLATE.yaml, examples/
+  review/         deadline scenarios and the generated review sheet
 tests/            unittest suite
 ```

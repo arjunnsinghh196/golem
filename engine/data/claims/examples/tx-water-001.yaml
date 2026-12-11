@@ -18,3 +18,16 @@ events:
   all_items_received: 2027-01-15
 
 flags: {}
+
+policy:
+  limits: {dwelling: 350000, other_structures: 35000, personal_property: 175000, loss_of_use: 70000}
+  settlement: {dwelling: rc_holdback, other_structures: rc_holdback, personal_property: acv}
+  deductible: {amount: 1000}
+
+# Illustrative estimate, not reviewed. Depreciation as {age, life} is straight-line.
+estimate:
+  - {coverage: dwelling, item: "Remove and replace vinyl plank flooring, 220 SF", rcv: 4180, depreciation: {age: 6, life: 20}}
+  - {coverage: dwelling, item: "Detach and reset lower cabinets and toe kick", rcv: 1350}
+  - {coverage: dwelling, item: "Cut out and replace drywall to 2 ft, 48 LF", rcv: 1120}
+  - {coverage: dwelling, item: "Water mitigation: extraction and 3 days drying", rcv: 2650}
+  - {coverage: personal_property, item: "Kitchen area rug", rcv: 400, depreciation: {age: 4, life: 8}}

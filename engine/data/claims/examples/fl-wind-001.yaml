@@ -1,0 +1,32 @@
+# Example for the deadline demo. Facts are illustrative; the answer section is not reviewed yet.
+id: FL-WIND-001
+state: FL
+line: homeowners
+peril: wind
+summary: >
+  Roof shingles and a section of soffit lost in a windstorm; water came into the guest bedroom.
+  The policyholder was slow to send the roofer's report, and the claim went to mediation.
+
+facts:
+  date_of_loss: 2026-12-28
+  cause_as_reported: Wind lifted shingles; rain entered through the damaged roof.
+  amount_claimed: 23400
+
+events:
+  notice_received: 2027-01-04
+  acknowledged: 2027-01-07
+  proof_of_loss_received: 2027-01-11
+  investigation_started: 2027-01-12
+  estimate_generated: 2027-01-29
+
+flags:
+  physical_inspection: true
+
+info_requests:
+  - sent: 2027-01-20
+    received_by_policyholder: 2027-01-22
+    info_received: 2027-02-15
+
+mediation:
+  - start: 2027-02-22
+    end: 2027-03-01

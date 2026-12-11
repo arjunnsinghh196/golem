@@ -1,0 +1,196 @@
+Source: Texas Insurance Code ch. 542, subchapter B (ss. 542.051-542.061), via texas.public.law (republishes statutes.capitol.texas.gov; mirror text dated May 2025), retrieved 11 Dec 2026. The official site is now a JavaScript app that could not be fetched directly. Check it for 2025 session amendments before relying on this text.
+
+=== tx_542.051.htm ===
+In this subchapter:
+(1)
+ “Business day” means a day other than a Saturday, Sunday, or holiday recognized by this state.
+(2)
+ “Claim” means a first-party claim that:
+(A)
+ is made by an insured or policyholder under an insurance policy or contract or by a beneficiary named in the policy or contract; and
+(B)
+ must be paid by the insurer directly to the insured or beneficiary.
+(3)
+ “Claimant” means a person making a claim.
+(4)
+ “Notice of claim” means any written notification provided by a claimant to an insurer that reasonably apprises the insurer of the facts relating to the claim.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.051 – Definitions, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­051 (accessed May 26, 2025).
+
+=== tx_542.052.htm ===
+This subchapter applies to any insurer authorized to engage in business as an insurance company or to provide insurance in this state, including:
+(1)
+ a stock life, health, or accident insurance company;
+(2)
+ a mutual life, health, or accident insurance company;
+(3)
+ a stock fire or casualty insurance company;
+(4)
+ a mutual fire or casualty insurance company;
+(5)
+ a Mexican casualty insurance company;
+(6)
+ a Lloyd’s plan;
+(7)
+ a reciprocal or interinsurance exchange;
+(8)
+ a fraternal benefit society;
+(9)
+ a stipulated premium company;
+(10)
+ a nonprofit legal services corporation;
+(11)
+ a statewide mutual assessment company;
+(12)
+ a local mutual aid association;
+(13)
+ a local mutual burial association;
+(14)
+ an association exempt under Section 887.102 (Exempt Association; Permit);
+(15)
+ a nonprofit hospital, medical, or dental service corporation, including a corporation subject to Chapter 842 (Group Hospital Service Corporations);
+(16)
+ a county mutual insurance company;
+(17)
+ a farm mutual insurance company;
+(18)
+ a risk retention group;
+(19)
+ a purchasing group;
+(20)
+ an eligible surplus lines insurer; and
+(21)
+ except as provided by Section 542.053 (Exception)(b), a guaranty association operating under Chapter 462 (Texas Property and Casualty Insurance Guaranty Association) or 463 (Texas Life and Health Insurance Guaranty Association).
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+Amended by:
+Acts 2007, 80th Leg., R.S., Ch. 730 (H.B. 2636), Sec. 2D.007, eff. April 1, 2009.
+
+Source:
+Section 542.052 – Applicability of Subchapter, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­052 (accessed May 26, 2025).
+
+=== tx_542.053.htm ===
+(a)
+ This subchapter does not apply to:
+(1)
+ workers’ compensation insurance;
+(2)
+ mortgage guaranty insurance;
+(3)
+ title insurance;
+(4)
+ fidelity, surety, or guaranty bonds;
+(5)
+ marine insurance as defined by Section 1807.001 (Definitions); or
+(6)
+ a guaranty association created and operating under Chapter 2602 (Texas Title Insurance Guaranty Association).
+(b)
+ A guaranty association operating under Chapter 462 (Texas Property and Casualty Insurance Guaranty Association) or 463 (Texas Life and Health Insurance Guaranty Association) is not subject to the damage provisions of Section 542.060 (Liability for Violation of Subchapter).
+(c)
+ This subchapter does not apply to a health maintenance organization except as provided by Section 1271.005 (Applicability of Other Law)(c).
+(d)
+ This subchapter does not apply to a claim governed by Subchapter C (Definition), Chapter 1301 (Preferred Provider Benefit Plans).
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+Amended by:
+Acts 2005, 79th Leg., Ch. 728 (H.B. 2018), Sec. 11.009(a), eff. September 1, 2005.
+Acts 2007, 80th Leg., R.S., Ch. 730 (H.B. 2636), Sec. 2D.008, eff. April 1, 2009.
+
+Source:
+Section 542.053 – Exception, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­053 (accessed May 26, 2025).
+
+=== tx_542.054.htm ===
+This subchapter shall be liberally construed to promote the prompt payment of insurance claims.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.054 – Liberal Construction, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­054 (accessed May 26, 2025).
+
+=== tx_542.055.htm ===
+(a)
+ Not later than the 15th day or, if the insurer is an eligible surplus lines insurer, the 30th business day after the date an insurer receives notice of a claim, the insurer shall:
+(1)
+ acknowledge receipt of the claim;
+(2)
+ commence any investigation of the claim; and
+(3)
+ request from the claimant all items, statements, and forms that the insurer reasonably believes, at that time, will be required from the claimant.
+(b)
+ An insurer may make additional requests for information if during the investigation of the claim the additional requests are necessary.
+(c)
+ If the acknowledgment of receipt of a claim is not made in writing, the insurer shall make a record of the date, manner, and content of the acknowledgment.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.055 – Receipt of Notice of Claim, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­055 (accessed May 26, 2025).
+
+=== tx_542.056.htm ===
+(a)
+ Except as provided by Subsection (b) or (d), an insurer shall notify a claimant in writing of the acceptance or rejection of a claim not later than the 15th business day after the date the insurer receives all items, statements, and forms required by the insurer to secure final proof of loss.
+(b)
+ If an insurer has a reasonable basis to believe that a loss resulted from arson, the insurer shall notify the claimant in writing of the acceptance or rejection of the claim not later than the 30th day after the date the insurer receives all items, statements, and forms required by the insurer.
+(c)
+ If the insurer rejects the claim, the notice required by Subsection (a) or (b) must state the reasons for the rejection.
+(d)
+ If the insurer is unable to accept or reject the claim within the period specified by Subsection (a) or (b), the insurer, within that same period, shall notify the claimant of the reasons that the insurer needs additional time. The insurer shall accept or reject the claim not later than the 45th day after the date the insurer notifies a claimant under this subsection.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.056 – Notice of Acceptance or Rejection of Claim, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­056 (accessed May 26, 2025).
+
+=== tx_542.057.htm ===
+(a)
+ Except as otherwise provided by this section, if an insurer notifies a claimant under Section 542.056 (Notice of Acceptance or Rejection of Claim) that the insurer will pay a claim or part of a claim, the insurer shall pay the claim not later than the fifth business day after the date notice is made.
+(b)
+ If payment of the claim or part of the claim is conditioned on the performance of an act by the claimant, the insurer shall pay the claim not later than the fifth business day after the date the act is performed.
+(c)
+ If the insurer is an eligible surplus lines insurer, the insurer shall pay the claim not later than the 20th business day after the notice or the date the act is performed, as applicable.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.057 – Payment of Claim, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­057 (accessed May 26, 2025).
+
+=== tx_542.058.htm ===
+(a)
+ Except as otherwise provided, if an insurer, after receiving all items, statements, and forms reasonably requested and required under Section 542.055 (Receipt of Notice of Claim), delays payment of the claim for a period exceeding the period specified by other applicable statutes or, if other statutes do not specify a period, for more than 60 days, the insurer shall pay damages and other items as provided by Section 542.060 (Liability for Violation of Subchapter).
+(b)
+ Subsection (a) does not apply in a case in which it is found as a result of arbitration or litigation that a claim received by an insurer is invalid and should not be paid by the insurer.
+(c)
+ A life insurer that receives notice of an adverse, bona fide claim to all or part of the proceeds of the policy before the applicable payment deadline under Subsection (a) shall pay the claim or properly file an interpleader action and tender the benefits into the registry of the court not later than the 90th day after the date the insurer receives all items, statements, and forms reasonably requested and required under Section 542.055 (Receipt of Notice of Claim). A life insurer that delays payment of the claim or the filing of an interpleader and tender of policy proceeds for more than 90 days shall pay damages and other items as provided by Section 542.060 (Liability for Violation of Subchapter) until the claim is paid or an interpleader is properly filed.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+Amended by:
+Acts 2009, 81st Leg., R.S., Ch. 833 (S.B. 1812), Sec. 1, eff. June 19, 2009.
+
+Source:
+Section 542.058 – Delay in Payment of Claim, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­058 (accessed May 26, 2025).
+
+=== tx_542.059.htm ===
+(a)
+ A court may grant a request by a guaranty association for an extension of the periods under this subchapter on a showing of good cause and after reasonable notice to policyholders.
+(b)
+ In the event of a weather-related catastrophe or major natural disaster, as defined by the commissioner, the claim-handling deadlines imposed under this subchapter are extended for an additional 15 days.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.059 – Extension of Deadlines, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­059 (accessed May 26, 2025).
+
+=== tx_542.060.htm ===
+(a)
+ Except as provided by Subsection (c), if an insurer that is liable for a claim under an insurance policy is not in compliance with this subchapter, the insurer is liable to pay the holder of the policy or the beneficiary making the claim under the policy, in addition to the amount of the claim, interest on the amount of the claim at the rate of 18 percent a year as damages, together with reasonable and necessary attorney’s fees. Nothing in this subsection prevents the award of prejudgment interest on the amount of the claim, as provided by law.
+(b)
+ If a suit is filed, the attorney’s fees shall be taxed as part of the costs in the case.
+(c)
+ In an action to which Chapter 542A (Certain Consumer Actions Related to Claims for Property Damage) applies, if an insurer that is liable for a claim under an insurance policy is not in compliance with this subchapter, the insurer is liable to pay the holder of the policy, in addition to the amount of the claim, simple interest on the amount of the claim as damages each year at the rate determined on the date of judgment by adding five percent to the interest rate determined under Section 304.003 (Judgment Interest Rate: Interest Rate or Time Price Differential Not in Contract), Finance Code, together with reasonable and necessary attorney’s fees. Nothing in this subsection prevents the award of prejudgment interest on the amount of the claim, as provided by law. Interest awarded under this subsection as damages accrues beginning on the date the claim was required to be paid.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+Amended by:
+Acts 2017, 85th Leg., R.S., Ch. 151 (H.B. 1774), Sec. 2, eff. September 1, 2017.
+
+Source:
+Section 542.060 – Liability for Violation of Subchapter, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­060 (accessed May 26, 2025).
+
+=== tx_542.061.htm ===
+The remedies provided by this subchapter are in addition to any other remedy or procedure provided by law or at common law.
+Added by Acts 2003, 78th Leg., ch. 1274, Sec. 2, eff. April 1, 2005.
+
+Source:
+Section 542.061 – Remedies Not Exclusive, https://statutes.­capitol.­texas.­gov/Docs/IN/htm/IN.­542.­htm#542.­061 (accessed May 26, 2025).

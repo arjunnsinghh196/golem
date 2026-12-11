@@ -1,0 +1,80 @@
+# Golem engine
+
+The part of Golem that does the work. Built step by step against `../achievements.md`.
+
+## What works today
+
+**Claim-handling deadlines for Texas and Florida homeowners claims** (Achievement 2).
+
+Give it a claim's dates; it tells you every statutory deadline, the safe date to act by, and
+whether each one is met, open, overdue or missed, with the statute section behind each.
+
+```
+cd engine
+python -m golem.deadlines data/claims/examples/tx-water-001.yaml --as-of 2027-01-20
+python -m golem.deadlines data/claims/examples/fl-wind-001.yaml --as-of 2027-02-05
+```
+
+On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd characters.
+
+Run the tests (standard library only, no installs beyond PyYAML):
+
+```
+cd engine
+python -m unittest discover -s tests -t .
+```
+
+## How it works
+
+- **The rules are data.** `golem/rules/tx.yaml` and `golem/rules/fl.yaml` hold each deadline:
+  what starts it, how many days, calendar or business days, the variants (surplus lines, arson,
+  conditioned payment), extensions, pauses, and the statute section. Changing a rule means editing
+  YAML with the clause that justifies it, not code.
+- **The law it comes from is in the repo.** `data/sources/` holds the statute text each rule cites,
+  so later steps can quote the exact clause.
+- **Dates are calculated, never guessed.** `golem/calendar.py` counts Texas business days, skipping
+  weekends and the national and state holidays in Tex. Gov't Code s. 662.003, computed for any year.
+- **Two dates for every deadline:**
+  - **Due:** the legal date under our reading of the rule.
+  - **Act by:** the safe date. It recounts business days without holidays, steps back off weekends
+    and holidays, and ignores Florida pauses. No reading of the law gives an earlier date. Urgency
+    ("act now") goes by this date.
+
+## Readings we chose (confirm with counsel)
+
+| Rule | What the law leaves open | What we do |
+|---|---|---|
+| Texas catastrophe extension (s. 542.059(b)) | "15 days": calendar or business? | 15 calendar days, the earlier reading |
+| Texas optional holidays (Gov't Code s. 662.003(c)) | Are they "recognized" holidays? | Counted as business days, which gives earlier deadlines |
+| Florida late-information pause (s. 627.70131(8)(b)) | Does the pause start on day 10 or day 11? | Day 11, the shorter pause |
+| Florida pauses (s. 627.70131(8)) | Do they pause every requirement, or only pay-or-deny? | Every requirement for the due date; the act-by date ignores all pauses |
+| Weekend or holiday due dates | Does the deadline roll forward to the next business day? | The due date stays as counted; act-by steps back |
+
+## What's verified, and what isn't
+
+- **Florida** rules come from the official 2026 Florida Statutes.
+- **Texas** rules come from a mirror of the official statutes (texas.public.law, text dated May 2025),
+  because the official site is now a JavaScript app that couldn't be fetched. **Check
+  statutes.capitol.texas.gov for any 2025 amendments** before showing this to a buyer as definitive.
+- All expected dates in the tests were worked out by hand from the statute and the 2027 calendar.
+  The next step is for the reviewing adjuster to check 40+ date scenarios (Achievement 2).
+- Not legal advice. This flags deadlines for a licensed adjuster, who stays responsible.
+
+## Layout
+
+```
+golem/
+  calendar.py     business days and Texas holidays
+  deadlines.py    the deadline calculator and command line
+  rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
+  ingest/         (next) policy forms and statutes into clause-addressed text
+  retrieve/       (next) which clauses a case fact triggers
+  reason/         (next) coverage walk and recommendation with citations
+  escalate/       (next) when a senior has to decide
+  eval/           (next) Golem vs a plain model on held-out claims
+data/
+  sources/        statute text the rules cite
+  policies/       homeowners policy forms (to collect, see data/README.md)
+  claims/         practice claims: TEMPLATE.yaml, examples/
+tests/            unittest suite
+```

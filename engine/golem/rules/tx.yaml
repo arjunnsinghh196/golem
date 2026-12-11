@@ -1,0 +1,90 @@
+# Texas prompt-payment deadlines for first-party claims.
+# Every number here comes from the statute text in data/sources/tx-insurance-code-542-subch-b.txt.
+# Change a number only with the clause that justifies it.
+
+state: TX
+title: Texas prompt payment of claims
+law: Texas Insurance Code, chapter 542, subchapter B
+source_file: data/sources/tx-insurance-code-542-subch-b.txt
+source_status: >
+  Text from the texas.public.law mirror of statutes.capitol.texas.gov (mirror dated May 2025).
+  Check the official site for 2025 session amendments before relying on it in production.
+
+# "Business day" means a day other than a Saturday, Sunday, or holiday recognized by this state
+# (s. 542.051(1)). Holidays come from Gov't Code s. 662.003 (see golem/calendar.py).
+calendar: tx
+
+applies_to: >
+  First-party claims paid directly to the insured (s. 542.051(2)). Does not apply to workers'
+  compensation, mortgage guaranty, title, fidelity/surety bonds or marine insurance (s. 542.053).
+
+deadlines:
+  - id: tx.acknowledge
+    title: Acknowledge the claim, start the investigation, and request the documents you need
+    trigger: notice_received
+    period: {days: 15, unit: calendar}
+    cite: Tex. Ins. Code s. 542.055(a)
+    done_when: acknowledged
+    variants:
+      - when: surplus_lines
+        period: {days: 30, unit: business}
+        cite: Tex. Ins. Code s. 542.055(a)
+    notes:
+      - If the acknowledgement is not in writing, record its date, manner and content (s. 542.055(c)).
+      - You may make more requests later if the investigation needs them (s. 542.055(b)).
+
+  - id: tx.decide
+    title: Accept or reject the claim in writing
+    trigger: all_items_received
+    period: {days: 15, unit: business}
+    cite: Tex. Ins. Code s. 542.056(a)
+    done_when: decision_sent
+    variants:
+      - when: arson_suspected
+        period: {days: 30, unit: calendar}
+        cite: Tex. Ins. Code s. 542.056(b)
+    # If you can't decide in time, tell the claimant why within the same period;
+    # you then have 45 days from that notice (s. 542.056(d)).
+    extension:
+      trigger: extension_notice_sent
+      period: {days: 45, unit: calendar}
+      cite: Tex. Ins. Code s. 542.056(d)
+    notes:
+      - A rejection must state the reasons (s. 542.056(c)).
+
+  - id: tx.pay
+    title: Pay the accepted claim
+    trigger: acceptance_notice_sent
+    period: {days: 5, unit: business}
+    cite: Tex. Ins. Code s. 542.057(a)
+    done_when: paid
+    skip_if: claim_rejected
+    variants:
+      - when: payment_conditioned
+        trigger: condition_performed
+        cite: Tex. Ins. Code s. 542.057(b)
+      - when: surplus_lines
+        period: {days: 20, unit: business}
+        cite: Tex. Ins. Code s. 542.057(c)
+
+  - id: tx.delay_limit
+    title: Pay before penalty interest and attorney's fees attach
+    kind: exposure
+    trigger: all_items_received
+    period: {days: 60, unit: calendar}
+    cite: Tex. Ins. Code s. 542.058(a), s. 542.060
+    done_when: paid
+    skip_if: claim_rejected
+    notes:
+      - Applies where no other statute sets a shorter period (s. 542.058(a)).
+      - Penalty is 18% a year plus attorney's fees (s. 542.060(a)), or judgment rate plus 5% in actions under ch. 542A (s. 542.060(c)).
+
+# In a weather-related catastrophe or major natural disaster, as defined by the commissioner,
+# the deadlines in this subchapter are extended for an additional 15 days (s. 542.059(b)).
+catastrophe:
+  when: catastrophe_declared
+  add: {days: 15, unit: calendar}
+  cite: Tex. Ins. Code s. 542.059(b)
+  interpretation: >
+    The statute says "15 days" without "business". We add 15 calendar days to every deadline,
+    which is the earlier (safer) reading. Confirm with counsel.

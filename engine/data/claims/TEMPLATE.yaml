@@ -1,0 +1,69 @@
+# Practice claim template.
+# Copy to data/claims/practice/<state>-<peril>-<nnn>.yaml and fill in with the reviewing adjuster.
+# 60 of these make the test set (Achievement 1); 30 are locked away for eval and never used while building.
+#
+# Dates are YYYY-MM-DD. Leave an event out (or blank) if it hasn't happened yet.
+
+id: TX-WATER-000
+state: TX                 # TX or FL
+line: homeowners
+peril: water              # water | wind | hail | theft | fire | other
+summary: >
+  One or two sentences, as the adjuster would describe the file to a colleague.
+
+# --- The facts, as they appear in the documents -------------------------------------------
+facts:
+  date_of_loss: 2027-01-02
+  cause_as_reported: Supply line under the kitchen sink burst.
+  location: kitchen, ground floor
+  amount_claimed: 8200
+  mitigation: Water shut off same day; no dry-out company until day 3.
+  prior_losses: none known
+
+policy:
+  carrier_form: HO-3 (carrier form number from the filing)   # which form in data/policies/
+  effective: 2026-06-01
+  limits: {dwelling: 350000, other_structures: 35000, personal_property: 175000, loss_of_use: 70000}
+  deductible: {all_other_perils: 1000, wind_hail: null}       # wind/hail as $ or % of dwelling
+  endorsements: []
+  surplus_lines: false
+
+documents:                # what is in the file
+  - FNOL
+  - photos (3)
+  - plumber invoice
+
+# --- Claim-handling dates (drive the deadline engine) -------------------------------------
+# Texas events: notice_received, acknowledged, all_items_received, extension_notice_sent,
+#   decision_sent, acceptance_notice_sent, condition_performed, paid
+# Florida events: notice_received, acknowledged, proof_of_loss_received, investigation_started,
+#   inspected, estimate_generated, estimate_sent, paid_or_denied
+events:
+  notice_received: 2027-01-04
+
+# Texas flags: surplus_lines, arson_suspected, payment_conditioned, catastrophe_declared, claim_rejected
+# Florida flags: physical_inspection
+flags: {}
+
+# Florida only:
+# oir_extension_days: 0
+# mediation: [{start: 2027-02-01, end: 2027-02-11}]
+# info_requests: [{sent: 2027-01-20, received_by_policyholder: 2027-01-22, info_received: 2027-02-15}]
+
+# --- The right answer, written by the reviewing adjuster ---------------------------------
+answer:
+  decision: pay_in_part     # pay | pay_in_part | deny | reserve_rights | need_more_info
+  amount: null              # net of deductible, if paying
+  reasoning: >
+    Plain-language reasoning, as you'd explain it to a new adjuster.
+  clauses:                  # every clause the decision rests on: form, section, clause
+    - "HO-3 Section I, Perils Insured Against, A.2.c(6) (exclusion: continuous or repeated seepage)"
+  missing_documents: []     # what you'd still request before deciding
+  escalate: false           # would a senior need to decide this?
+  escalate_reason: null
+  traps: []                 # mistakes a new adjuster is likely to make on this file
+
+review:
+  written_by: ""            # adjuster name
+  reviewed_on: null
+  confidence: high          # high | medium | low: how settled is the right answer?

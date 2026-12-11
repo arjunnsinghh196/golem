@@ -9,3 +9,9 @@ site/logos/
 
 # internal plan, kept local
 plan.md
+implementation-plan.md
+achievements.md
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,20 @@
+# Example for the deadline demo. Facts are illustrative; the answer section is not reviewed yet.
+id: TX-WATER-001
+state: TX
+line: homeowners
+peril: water
+summary: >
+  Supply line under the kitchen sink burst and soaked the kitchen floor. Reported 2 days after
+  the loss. $8,200 claimed with three photos and a plumber's invoice.
+
+facts:
+  date_of_loss: 2027-01-02
+  cause_as_reported: Supply line under the kitchen sink burst.
+  amount_claimed: 8200
+
+events:
+  notice_received: 2027-01-04
+  acknowledged: 2027-01-08
+  all_items_received: 2027-01-15
+
+flags: {}

@@ -1,0 +1,104 @@
+# Florida residential property claim-handling deadlines.
+# Every number here comes from the statute text in data/sources/fl-statutes-627.70131.txt.
+# Change a number only with the clause that justifies it.
+
+state: FL
+title: Florida residential property claim handling
+law: Florida Statutes s. 627.70131
+source_file: data/sources/fl-statutes-627.70131.txt
+source_status: Official 2026 Florida Statutes text, retrieved 11 Dec 2026.
+
+# Every Florida deadline here counts calendar days. The calendar only matters for the
+# conservative "act by" date, which steps back off weekends.
+calendar: weekends
+
+applies_to: >
+  Residential property insurers, including surplus lines insurers providing residential coverage
+  (s. 627.70131(5)(b), (9)). The 60-day pay-or-deny rule also covers small commercial property
+  claims (s. 627.70131(7)(b)), which Golem does not handle yet.
+
+deadlines:
+  - id: fl.acknowledge
+    title: Review and acknowledge the claim communication
+    trigger: notice_received
+    period: {days: 7, unit: calendar}
+    cite: Fla. Stat. s. 627.70131(1)(a)
+    done_when: acknowledged
+    notes:
+      - Applies to every communication about the claim, not only the first notice.
+      - An acknowledgement of a new claim must include the claim forms, instructions and a phone number, unless it says the claim appears not to be covered (s. 627.70131(2)).
+      - If the acknowledgement is not in writing, note it in the claim file with the date (s. 627.70131(1)(a)).
+      - Beyond forms and instructions, this does not apply to claimants represented by counsel (s. 627.70131(1)(c)).
+
+  - id: fl.begin_investigation
+    title: Begin the investigation
+    trigger: proof_of_loss_received
+    period: {days: 7, unit: calendar}
+    cite: Fla. Stat. s. 627.70131(3)(a)
+    done_when: investigation_started
+
+  - id: fl.inspect
+    title: Physically inspect the property
+    trigger: proof_of_loss_received
+    period: {days: 30, unit: calendar}
+    cite: Fla. Stat. s. 627.70131(3)(b)
+    done_when: inspected
+    only_if: physical_inspection
+    notes:
+      - The adjuster must give the policyholder a document with their name and state adjuster license number (s. 627.70131(3)(b)).
+
+  - id: fl.send_estimate
+    title: Send the policyholder a copy of the detailed estimate
+    trigger: estimate_generated
+    period: {days: 7, unit: calendar}
+    cite: Fla. Stat. s. 627.70131(3)(e)
+    done_when: estimate_sent
+    notes:
+      - A preliminary or partial estimate must carry the required statement in 12-point bold capitals (s. 627.70131(6)(a)).
+
+  - id: fl.pay_or_deny
+    title: Pay or deny the claim, with a written explanation
+    trigger: notice_received
+    period: {days: 60, unit: calendar}
+    cite: Fla. Stat. s. 627.70131(7)(a)
+    done_when: paid_or_denied
+    notes:
+      - Applies to initial, reopened and supplemental claims; each starts its own 60 days.
+      - Explain in writing the basis in the policy for the payment or denial (s. 627.70131(7)(a)).
+      - If paying less than the insurer's detailed estimate, explain the difference in writing (s. 627.70131(7)(a)).
+      - Late payment bears interest from the date the insurer received notice (s. 627.70131(7)(a)).
+
+# The Office of Insurance Regulation can order extra time after a declared emergency, a reportable
+# data breach or an IT issue, but never more than 30 extra days to pay or deny (s. 627.70131(5)(a)1.).
+office_extension:
+  field: oir_extension_days
+  max_days:
+    fl.pay_or_deny: 30
+  cite: Fla. Stat. s. 627.70131(5)(a)1.
+
+# The requirements of this section are tolled (s. 627.70131(8)):
+#  (a) during mediation or contractual ADR, until it ends;
+#  (b) when the policyholder doesn't provide requested material information within 10 days
+#      after receiving the request, until the insurer receives it. Only for requests sent at
+#      least 15 days before the pay-or-deny deadline.
+tolling:
+  cite: Fla. Stat. s. 627.70131(8)
+  info_request:
+    grace_days: 10
+    min_days_before_pay_or_deny: 15
+    deadline_id: fl.pay_or_deny
+
+# Required statements, kept here for the letter-drafting step.
+required_language:
+  partial_estimate:
+    cite: Fla. Stat. s. 627.70131(6)(a)
+    text: >-
+      THIS ESTIMATE REPRESENTS OUR CURRENT EVALUATION OF THE COVERED DAMAGES TO YOUR INSURED
+      PROPERTY AND MAY BE REVISED AS WE CONTINUE TO EVALUATE YOUR CLAIM. IF YOU HAVE QUESTIONS,
+      CONCERNS, OR ADDITIONAL INFORMATION REGARDING YOUR CLAIM, WE ENCOURAGE YOU TO CONTACT US.
+  partial_payment:
+    cite: Fla. Stat. s. 627.70131(6)(b)
+    text: >-
+      WE ARE CONTINUING TO EVALUATE YOUR CLAIM INVOLVING YOUR INSURED PROPERTY AND MAY ISSUE
+      ADDITIONAL PAYMENTS. IF YOU HAVE QUESTIONS, CONCERNS, OR ADDITIONAL INFORMATION REGARDING
+      YOUR CLAIM, WE ENCOURAGE YOU TO CONTACT US.

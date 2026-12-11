@@ -8,8 +8,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from golem.reason.coverage import CAUSES, walk_claim_file
-from golem.reason.facts import (FACTS, ExtractionError, check, extract, load_documents, quote_found,
-                                request, schema)
+import os
+from unittest import mock
+
+from golem.reason.facts import (FACTS, ExtractionError, GroqError, check, extract, groq_request, groq_schema,
+                                load_documents, provider_name, quote_found, request, schema)
 
 ENGINE = Path(__file__).resolve().parent.parent
 ROOF = ENGINE / "data" / "claims" / "examples" / "tx-roof-tfpa-001.yaml"
@@ -101,17 +104,17 @@ class Quotes(unittest.TestCase):
 class Responses(unittest.TestCase):
     def test_refusal(self):
         with self.assertRaises(ExtractionError):
-            extract(ROOF_DOCS, FakeClient(stop_reason="refusal"))
+            extract(ROOF_DOCS, FakeClient(stop_reason="refusal"), "anthropic")
 
     def test_cut_off(self):
         with self.assertRaises(ExtractionError):
-            extract(ROOF_DOCS, FakeClient(ROOF_ANSWER, stop_reason="max_tokens"))
+            extract(ROOF_DOCS, FakeClient(ROOF_ANSWER, stop_reason="max_tokens"), "anthropic")
 
 
 class EndToEnd(unittest.TestCase):
     def test_storm_claim_that_is_really_a_worn_roof(self):
         client = FakeClient(ROOF_ANSWER)
-        w, ex = walk_claim_file(ROOF, from_documents=True, client=client)
+        w, ex = walk_claim_file(ROOF, from_documents=True, client=client, provider="anthropic")
         self.assertEqual(len(client.calls), 1)
         self.assertEqual(ex.rejected, [])
         self.assertEqual(ex.values()["cause"], "roof_wear")
@@ -122,8 +125,88 @@ class EndToEnd(unittest.TestCase):
         # The rain claim's file already says cause: rain and wind_opening: true.
         path = ENGINE / "data" / "claims" / "examples" / "tx-rain-tfpa-001.yaml"
         wrong = blank() | {"cause": fact("roof_wear", "02-field-inspection.txt", "about 12 years old")}
-        w, _ = walk_claim_file(path, from_documents=True, client=FakeClient(wrong))
+        w, _ = walk_claim_file(path, from_documents=True, client=FakeClient(wrong), provider="anthropic")
         self.assertEqual(w.verdict, "covered")
+
+
+class FakeGroq:
+    """Stands in for the HTTP call: records request bodies, replies with canned responses."""
+    def __init__(self, *replies):
+        self.replies, self.calls = list(replies), []
+
+    def __call__(self, body):
+        self.calls.append(body)
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def groq_reply(answer, finish="stop"):
+    return {"choices": [{"finish_reason": finish, "message": {"content": json.dumps(answer)}}]}
+
+
+class Groq(unittest.TestCase):
+    def test_request_shape(self):
+        r = groq_request(ROOF_DOCS)
+        self.assertEqual(r["model"], "openai/gpt-oss-120b")
+        fmt = r["response_format"]
+        self.assertEqual(fmt["type"], "json_schema")
+        self.assertTrue(fmt["json_schema"]["strict"])
+        self.assertEqual(r["messages"][0]["role"], "system")
+        self.assertIn('<document name="02-field-inspection.txt">', r["messages"][1]["content"])
+
+    def test_schema_uses_nullable_types_not_anyof(self):
+        s = groq_schema(schema())
+        self.assertNotIn("anyOf", json.dumps(s))
+        cause = s["properties"]["cause"]["properties"]["value"]
+        self.assertEqual(cause["type"], ["string", "null"])
+        self.assertIn(None, cause["enum"])
+        self.assertEqual(s["properties"]["sudden"]["properties"]["value"]["type"], ["boolean", "null"])
+        self.assertEqual(s["properties"]["damaged"]["properties"]["value"]["type"], ["array", "null"])
+
+    def test_end_to_end_with_groq(self):
+        post = FakeGroq(groq_reply(ROOF_ANSWER))
+        w, ex = walk_claim_file(ROOF, from_documents=True, client=post, provider="groq")
+        self.assertEqual(len(post.calls), 1)
+        self.assertEqual(ex.values()["cause"], "roof_wear")
+        self.assertEqual(w.verdict, "not_covered")
+
+    def test_quote_check_applies_to_groq_too(self):
+        bad = blank() | {"mold": fact(True, "02-field-inspection.txt", "Mold covers the attic")}
+        ex = extract(ROOF_DOCS, FakeGroq(groq_reply(bad)), "groq")
+        self.assertNotIn("mold", ex.facts)
+
+    def test_schema_rejected_retries_best_effort(self):
+        post = FakeGroq(GroqError(400, "schema not supported"), groq_reply(ROOF_ANSWER))
+        extract(ROOF_DOCS, post, "groq")
+        self.assertEqual([c["response_format"]["json_schema"]["strict"] for c in post.calls], [True, False])
+
+    def test_other_errors_are_not_retried(self):
+        with self.assertRaises(GroqError):
+            extract(ROOF_DOCS, FakeGroq(GroqError(401, "invalid key")), "groq")
+
+    def test_cut_off_and_bad_json(self):
+        with self.assertRaises(ExtractionError):
+            extract(ROOF_DOCS, FakeGroq(groq_reply(ROOF_ANSWER, finish="length")), "groq")
+        bad = {"choices": [{"finish_reason": "stop", "message": {"content": "not json"}}]}
+        with self.assertRaises(ExtractionError):
+            extract(ROOF_DOCS, FakeGroq(bad), "groq")
+
+
+class ProviderChoice(unittest.TestCase):
+    def test_only_a_groq_key_means_groq(self):
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "x"}, clear=True):
+            self.assertEqual(provider_name(), "groq")
+
+    def test_explicit_choice_wins(self):
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "x", "GOLEM_LLM": "anthropic"}, clear=True):
+            self.assertEqual(provider_name(), "anthropic")
+            self.assertEqual(provider_name("groq"), "groq")
+
+    def test_unknown_provider(self):
+        with self.assertRaises(SystemExit):
+            provider_name("openai")
 
 
 if __name__ == "__main__":

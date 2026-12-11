@@ -46,16 +46,24 @@ word-for-word quote. Code checks every quote is really in that document and drop
 quote isn't; where documents disagree, it says so. Facts typed into the claim file override
 what it reads, so an adjuster's correction always wins.
 
+Two providers, same quote check either way:
+
+- **Groq** (open models, default `openai/gpt-oss-120b`): set `GROQ_API_KEY`. No extra package.
+  Change the model with `GOLEM_GROQ_MODEL`; it needs strict JSON-schema support on Groq.
+- **Anthropic** (Claude Opus 5.5): `pip install anthropic`, then `ant auth login` or set
+  `ANTHROPIC_API_KEY`.
+
+Pick with `--provider=groq` or `--provider=anthropic`, or `GOLEM_LLM`. With neither, Golem uses
+Groq when only `GROQ_API_KEY` is set.
+
 ```
-pip install anthropic
-ant auth login            # or set ANTHROPIC_API_KEY
-python -m golem.reason.facts data/claims/examples/tx-roof-tfpa-001.yaml
-python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --from-documents
+python -m golem.reason.facts data/claims/examples/tx-roof-tfpa-001.yaml --provider=groq
+python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --from-documents --provider=groq
 ```
 
-Uses Claude Opus 5.5 with structured output. The documents go to the Anthropic API, so use
-practice claims only until a data agreement covers real files. The tests use a stand-in for
-the model; the live model's accuracy is measured on practice claims (Achievement 3).
+The documents go to the provider's API, so use practice claims only until a data agreement covers
+real files. The tests use stand-ins for both providers; live accuracy is measured on practice
+claims (Achievement 3).
 
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test

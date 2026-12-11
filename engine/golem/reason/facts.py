@@ -5,18 +5,26 @@ Code then checks every quote is really in that document. A fact whose quote can'
 dropped, so the walk asks for it instead of relying on something the documents don't say.
 Where the documents disagree, the model reports it and the fact is left for the adjuster.
 
-    python -m golem.reason.facts data/claims/examples/tx-roof-tfpa-001.yaml
+    python -m golem.reason.facts data/claims/examples/tx-roof-tfpa-001.yaml [--provider=groq]
 
-Needs the Anthropic SDK (`pip install anthropic`) and credentials (`ant auth login`, or set
-ANTHROPIC_API_KEY). Documents are sent to the Anthropic API: use practice claims only until a
-data agreement covers real files.
+Two providers:
+  groq       open model on Groq (default openai/gpt-oss-120b; GOLEM_GROQ_MODEL to change).
+             Needs GROQ_API_KEY. No extra package.
+  anthropic  Claude Opus 5.5. Needs `pip install anthropic` and `ant auth login` or ANTHROPIC_API_KEY.
+Chosen by --provider=, else GOLEM_LLM, else Groq when only GROQ_API_KEY is set.
+
+The documents are sent to that provider: use practice claims only until a data agreement covers
+real files.
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
+import urllib.error
+import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -175,13 +183,108 @@ class ExtractionError(RuntimeError):
     pass
 
 
-def extract(documents: dict[str, str], client=None) -> Extraction:
+# --- Providers -------------------------------------------------------------------------------
+# Anthropic (Claude Opus 5.5) or Groq (open models). Either way the answer goes through the same
+# quote check, so a weaker model can miss facts but can't slip in facts the documents don't hold.
+
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "openai/gpt-oss-120b"     # supports strict JSON-schema output on Groq
+
+
+def provider_name(provider: str | None = None) -> str:
+    """Explicit choice, else GOLEM_LLM, else Groq when only a Groq key is set, else Anthropic."""
+    p = (provider or os.environ.get("GOLEM_LLM") or "").lower()
+    if not p:
+        p = "groq" if os.environ.get("GROQ_API_KEY") and not os.environ.get("ANTHROPIC_API_KEY") else "anthropic"
+    if p not in ("anthropic", "groq"):
+        raise SystemExit(f"Unknown provider {p!r}: use anthropic or groq")
+    return p
+
+
+def groq_schema(node):
+    """Rewrite {"anyOf": [T, null]} as a nullable type, the form strict mode documents."""
+    if isinstance(node, list):
+        return [groq_schema(n) for n in node]
+    if not isinstance(node, dict):
+        return node
+    any_of = node.get("anyOf")
+    if any_of and len(any_of) == 2 and {"type": "null"} in any_of:
+        t = dict(next(x for x in any_of if x != {"type": "null"}))
+        if "enum" in t:
+            t = {"type": ["string", "null"], "enum": t["enum"] + [None]}
+        else:
+            t["type"] = [t["type"], "null"]
+        return {k: groq_schema(v) for k, v in t.items()} | {k: v for k, v in node.items() if k != "anyOf"}
+    return {k: groq_schema(v) for k, v in node.items()}
+
+
+def groq_request(documents: dict[str, str], strict: bool = True) -> dict:
+    docs = "\n\n".join(f'<document name="{n}">\n{t}\n</document>' for n, t in documents.items())
+    return {
+        "model": os.environ.get("GOLEM_GROQ_MODEL", GROQ_MODEL),
+        "messages": [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": docs + "\n\nRecord the facts from these documents."},
+        ],
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "claim_facts", "strict": strict, "schema": groq_schema(schema())}},
+        "reasoning_effort": "high",
+        "max_completion_tokens": 16000,
+        "temperature": 0,
+    }
+
+
+def groq_post(body: dict) -> dict:
+    """POST to Groq's chat completions endpoint with GROQ_API_KEY. Standard library only."""
+    key = os.environ.get("GROQ_API_KEY")
+    if not key:
+        raise SystemExit("Set GROQ_API_KEY to read documents with Groq (or GOLEM_LLM=anthropic).")
+    req = urllib.request.Request(GROQ_URL, data=json.dumps(body).encode(), method="POST", headers={
+        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "golem-engine"})
+    try:
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", "replace")[:500]
+        raise GroqError(e.code, detail) from None
+    except urllib.error.URLError as e:
+        raise ExtractionError(f"Couldn't reach Groq: {e.reason}") from None
+
+
+class GroqError(ExtractionError):
+    def __init__(self, status: int, detail: str):
+        super().__init__(f"Groq returned HTTP {status}: {detail}")
+        self.status = status
+
+
+def _extract_groq(documents: dict[str, str], post) -> dict:
+    try:
+        data = post(groq_request(documents, strict=True))
+    except GroqError as e:
+        if e.status != 400:
+            raise
+        # The model may not take this schema strictly: retry best-effort; the quote check still applies.
+        data = post(groq_request(documents, strict=False))
+    choice = (data.get("choices") or [{}])[0]
+    if choice.get("finish_reason") == "length":
+        raise ExtractionError("The response was cut off before it finished.")
+    text = (choice.get("message") or {}).get("content")
+    if not text:
+        raise ExtractionError(f"No answer in the response (finish reason {choice.get('finish_reason')}).")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        raise ExtractionError("The answer wasn't valid JSON.") from None
+
+
+def _extract_anthropic(documents: dict[str, str], client) -> dict:
     if client is None:
         try:
             import anthropic  # imported here so the rest of the engine runs without the SDK
         except ModuleNotFoundError:
-            raise SystemExit("Reading documents needs the Anthropic SDK: pip install anthropic, "
-                             "then sign in with: ant auth login   (or set ANTHROPIC_API_KEY)")
+            raise SystemExit("Reading documents with Claude needs the Anthropic SDK: pip install anthropic, "
+                             "then sign in with: ant auth login   (or set ANTHROPIC_API_KEY). "
+                             "Or use Groq: set GROQ_API_KEY.")
         client = anthropic.Anthropic()
     response = client.beta.messages.create(**request(documents))
     if response.stop_reason == "refusal":
@@ -191,16 +294,26 @@ def extract(documents: dict[str, str], client=None) -> Extraction:
     text = next((b.text for b in response.content if b.type == "text"), None)
     if text is None:
         raise ExtractionError(f"No answer in the response (stop reason {response.stop_reason}).")
-    return check(json.loads(text), documents)
+    return json.loads(text)
 
 
-def extract_claim_file(path: str | Path, client=None) -> tuple[dict, Extraction]:
+def extract(documents: dict[str, str], client=None, provider: str | None = None) -> Extraction:
+    """client: an Anthropic client, or for Groq a function that posts a request body and
+    returns the JSON response (tests pass stand-ins for both)."""
+    if provider_name(provider) == "groq":
+        raw = _extract_groq(documents, client or groq_post)
+    else:
+        raw = _extract_anthropic(documents, client)
+    return check(raw, documents)
+
+
+def extract_claim_file(path: str | Path, client=None, provider: str | None = None) -> tuple[dict, Extraction]:
     path = Path(path)
     claim = yaml.safe_load(path.read_text(encoding="utf-8"))
     folder = claim.get("documents_dir")
     if not folder:
         raise SystemExit(f"{path}: needs documents_dir, a folder of .txt documents next to it")
-    return claim, extract(load_documents(path.parent / folder), client)
+    return claim, extract(load_documents(path.parent / folder), client, provider)
 
 
 def render(ex: Extraction) -> str:
@@ -220,10 +333,12 @@ def render(ex: Extraction) -> str:
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
+    provider = next((a.split("=", 1)[1] for a in argv if a.startswith("--provider=")), None)
+    args = [a for a in argv if not a.startswith("--provider=")]
+    if len(args) != 1:
         print(__doc__)
         return 2
-    _, ex = extract_claim_file(argv[0])
+    _, ex = extract_claim_file(args[0], provider=provider)
     print(render(ex))
     return 0
 

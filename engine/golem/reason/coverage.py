@@ -12,7 +12,7 @@ doesn't have become questions; facts that only matter for an exclusion become ch
 before paying.
 
     python -m golem.reason.coverage data/claims/examples/tx-rain-tfpa-001.yaml
-    python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --from-documents
+    python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --from-documents [--provider=groq]
 """
 
 from __future__ import annotations
@@ -290,7 +290,7 @@ def render(w: Walk) -> str:
     return "\n".join(out)
 
 
-def walk_claim_file(path: str | Path, from_documents: bool = False, client=None):
+def walk_claim_file(path: str | Path, from_documents: bool = False, client=None, provider: str | None = None):
     """Walk a claim file. With from_documents, facts come from its documents first; facts typed
     into the claim file override them (an adjuster's correction wins)."""
     c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
@@ -301,7 +301,7 @@ def walk_claim_file(path: str | Path, from_documents: bool = False, client=None)
     extraction = None
     if from_documents:
         from golem.reason.facts import extract_claim_file
-        _, extraction = extract_claim_file(path, client)
+        _, extraction = extract_claim_file(path, client, provider)
         facts = {**extraction.values(), **{k: v for k, v in facts.items() if v is not None}}
     return walk(facts, form, c.get("id", "")), extraction
 
@@ -309,11 +309,12 @@ def walk_claim_file(path: str | Path, from_documents: bool = False, client=None)
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     from_documents = "--from-documents" in argv
-    args = [a for a in argv if a != "--from-documents"]
+    provider = next((a.split("=", 1)[1] for a in argv if a.startswith("--provider=")), None)
+    args = [a for a in argv if a != "--from-documents" and not a.startswith("--provider=")]
     if len(args) != 1:
         print(__doc__)
         return 2
-    w, extraction = walk_claim_file(args[0], from_documents)
+    w, extraction = walk_claim_file(args[0], from_documents, provider=provider)
     if extraction is not None:
         from golem.reason.facts import render as render_facts
         print(render_facts(extraction), end="\n\n")

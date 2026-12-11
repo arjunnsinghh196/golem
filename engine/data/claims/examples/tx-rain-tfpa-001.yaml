@@ -7,6 +7,8 @@ summary: >
   Spring storm tore shingles and decking off the back slope; rain came through the hole and
   soaked the bedroom ceiling and a mattress. Insured with the Texas FAIR Plan.
 
+documents_dir: tx-rain-tfpa-001   # the documents the facts are read from
+
 facts:
   date_of_loss: 2027-04-18
   cause_as_reported: Wind ripped part of the roof off and rain came in.

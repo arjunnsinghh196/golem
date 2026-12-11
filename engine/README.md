@@ -40,14 +40,31 @@ python -m golem.reason.coverage data/claims/examples/tx-rain-tfpa-001.yaml   # c
 python -m golem.reason.coverage data/claims/examples/tx-leak-tfpa-001.yaml   # the trap: no plumbing peril
 ```
 
+**5. Facts from documents.** Reads the claim's documents (first notice of loss, inspection
+notes) and fills in the facts the coverage walk needs, each with the document it came from and a
+word-for-word quote. Code checks every quote is really in that document and drops any fact whose
+quote isn't; where documents disagree, it says so. Facts typed into the claim file override
+what it reads, so an adjuster's correction always wins.
+
+```
+pip install anthropic
+ant auth login            # or set ANTHROPIC_API_KEY
+python -m golem.reason.facts data/claims/examples/tx-roof-tfpa-001.yaml
+python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --from-documents
+```
+
+Uses Claude Opus 5.5 with structured output. The documents go to the Anthropic API, so use
+practice claims only until a data agreement covers real files. The tests use a stand-in for
+the model; the live model's accuracy is measured on practice claims (Achievement 3).
+
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
-checks every clause it cites exists in the parsed form. For now the claim's facts (`cause`,
-`wind_opening`, `vacant_days` and so on) are filled in by hand; reading them from the file's
-documents is the next step.
+checks every clause it cites exists in the parsed form. The claim's facts (`cause`,
+`wind_opening`, `vacant_days` and so on) are typed in, or read from the documents (below).
 
 All commands run from `engine/`. On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd
-characters. Run the tests (standard library plus PyYAML):
+characters. Run the tests (standard library plus PyYAML; the Anthropic SDK is needed only to
+read documents live):
 
 ```
 python -m unittest discover -s tests -t .
@@ -108,7 +125,7 @@ golem/
     forms/        one coverage map per policy form, citing its clause addresses
   ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
   retrieve/       (next) which clauses a case fact triggers
-  reason/         coverage.py: the coverage walk (next: facts from documents, recommendation)
+  reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
   escalate/       (next) when a senior has to decide
   eval/           (next) Golem vs a plain model on held-out claims
 data/

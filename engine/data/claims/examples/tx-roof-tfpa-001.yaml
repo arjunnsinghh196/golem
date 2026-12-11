@@ -1,0 +1,20 @@
+# Example for fact extraction. Facts are illustrative; the answer section is not reviewed yet.
+# The policyholder says "storm"; the inspection says worn roof and rusted flashing.
+id: TX-ROOF-TFPA-001
+state: TX
+line: homeowners
+peril: wind
+summary: >
+  Policyholder reports storm damage and a leaking living room ceiling. Inspector finds a 24-year-old
+  roof, rusted chimney flashing and long-term staining.
+
+documents_dir: tx-roof-tfpa-001   # the documents the facts are read from
+
+facts:
+  date_of_loss: 2027-05-03
+
+policy:
+  form: tfpa-ho-2024-10
+
+events:
+  notice_received: 2027-05-06

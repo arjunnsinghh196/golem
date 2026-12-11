@@ -11,6 +11,8 @@ peril: water              # water | wind | hail | theft | fire | other
 summary: >
   One or two sentences, as the adjuster would describe the file to a colleague.
 
+documents_dir: TX-WATER-000   # folder of .txt documents next to this file (read by golem.reason.facts)
+
 # --- The facts, as they appear in the documents -------------------------------------------
 facts:
   date_of_loss: 2027-01-02

@@ -1,0 +1,232 @@
+"""Read a claim's documents and pull out the facts the coverage walk needs.
+
+The model fills each fact with a value, the document it came from and a word-for-word quote.
+Code then checks every quote is really in that document. A fact whose quote can't be found is
+dropped, so the walk asks for it instead of relying on something the documents don't say.
+Where the documents disagree, the model reports it and the fact is left for the adjuster.
+
+    python -m golem.reason.facts data/claims/examples/tx-roof-tfpa-001.yaml
+
+Needs the Anthropic SDK (`pip install anthropic`) and credentials (`ant auth login`, or set
+ANTHROPIC_API_KEY). Documents are sent to the Anthropic API: use practice claims only until a
+data agreement covers real files.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from golem.reason.coverage import CAUSES
+
+MODEL = "claude-opus-5-5"
+
+# Every fact the coverage walk can use: (name, JSON type of the value, what it means).
+FACTS = [
+    ("cause", {"enum": sorted(CAUSES)},
+     "What physically caused the damage. 'rain' = rain got in; 'roof_wear' = wear, age or "
+     "deterioration of the roof; 'wind'/'hail' = direct wind or hail damage."),
+    ("sudden", {"type": "boolean"}, "True if one abrupt event; false if it developed over time."),
+    ("wind_opening", {"type": "boolean"},
+     "For rain: true if wind or hail first made an opening in the roof or a wall that the rain came through."),
+    ("damaged", {"type": "array", "items": {"enum": ["dwelling", "other_structures", "personal_property"]}},
+     "What was damaged."),
+    ("vacant_days", {"type": "integer"}, "Days in a row the home was vacant before the loss; 0 if lived in."),
+    ("intentional", {"type": "boolean"}, "True if an insured or resident caused it on purpose."),
+    ("mold", {"type": "boolean"}, "True if mold is present."),
+    ("asbestos", {"type": "boolean"}, "True if asbestos is in the damaged materials."),
+    ("code_upgrade", {"type": "boolean"}, "True if the building code requires upgrades as part of the repair."),
+    ("smoke_industrial", {"type": "boolean"}, "True if smoke came from industrial or agricultural operations."),
+    ("vehicle_of_occupant", {"type": "boolean"}, "True if a damaging vehicle was owned or driven by a resident."),
+    ("by_resident", {"type": "boolean"}, "For vandalism: true if done by the insured, a tenant or a long-stay guest."),
+    ("ensuing", {"type": "array", "items": {"enum": ["fire", "smoke", "explosion", "theft"]}},
+     "Losses that followed the first one."),
+]
+
+SYSTEM = """You read the documents in a homeowners insurance claim file and record facts for a \
+licensed adjuster's coverage review. Accuracy matters more than completeness: the adjuster will \
+act on what you record.
+
+For each fact:
+- Record a value only when a document states it or an inspection directly shows it. Otherwise \
+use null for the value, quote and document.
+- quote must be copied word for word from the document named in "document": one sentence or \
+phrase, no paraphrase, no ellipsis. Code rejects any quote it can't find.
+- Prefer what an inspector, adjuster or expert observed over what the policyholder reported. \
+The policyholder's account is evidence too, but it is not a finding.
+- If documents disagree on a fact in a way that changes its value, still give the value the \
+inspection supports, and describe the disagreement in "conflicts" with both quotes.
+
+The cause is what physically let the damage happen, not the label someone gave it. A leak \
+through a worn or deteriorated roof is "roof_wear", even if the policyholder calls it storm \
+damage."""
+
+
+def schema() -> dict:
+    def nullable(t: dict) -> dict:
+        return {"anyOf": [t, {"type": "null"}]}
+
+    props = {}
+    for name, typ, desc in FACTS:
+        props[name] = {
+            "type": "object",
+            "description": desc,
+            "properties": {
+                "value": nullable(typ),
+                "document": nullable({"type": "string"}),
+                "quote": nullable({"type": "string"}),
+            },
+            "required": ["value", "document", "quote"],
+            "additionalProperties": False,
+        }
+    conflict = {
+        "type": "object",
+        "properties": {
+            "fact": {"enum": [n for n, _, _ in FACTS]},
+            "what": {"type": "string"},
+            "quotes": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["fact", "what", "quotes"],
+        "additionalProperties": False,
+    }
+    props["conflicts"] = {"type": "array", "items": conflict}
+    return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
+
+
+@dataclass
+class Fact:
+    name: str
+    value: object
+    document: str
+    quote: str
+
+
+@dataclass
+class Extraction:
+    facts: dict[str, Fact] = field(default_factory=dict)
+    rejected: list[str] = field(default_factory=list)   # facts dropped: quote not found
+    conflicts: list[dict] = field(default_factory=list)
+
+    def values(self) -> dict:
+        return {k: f.value for k, f in self.facts.items()}
+
+
+def _norm(s: str) -> str:
+    s = s.replace("“", '"').replace("”", '"').replace("’", "'").replace("‘", "'")
+    return re.sub(r"\s+", " ", s).strip().lower()
+
+
+def quote_found(quote: str, text: str) -> bool:
+    q = _norm(quote).strip(" \"'.,;:")
+    return len(q) >= 8 and q in _norm(text)
+
+
+def load_documents(folder: Path) -> dict[str, str]:
+    docs = {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.txt"))}
+    if not docs:
+        raise ValueError(f"No .txt documents in {folder}")
+    return docs
+
+
+def request(documents: dict[str, str]) -> dict:
+    """The Messages API request (kept separate so tests can check it without calling the API)."""
+    content = [{"type": "text", "text": f'<document name="{name}">\n{text}\n</document>'}
+               for name, text in documents.items()]
+    content.append({"type": "text", "text": "Record the facts from these documents."})
+    return {
+        "model": MODEL,
+        "max_tokens": 16000,
+        "system": SYSTEM,
+        "messages": [{"role": "user", "content": content}],
+        "output_config": {"effort": "high", "format": {"type": "json_schema", "schema": schema()}},
+        # If the model declines, the API retries on a fallback model in the same call.
+        "betas": ["server-side-fallback-2026-07-01"],
+        "fallbacks": "default",
+    }
+
+
+def check(raw: dict, documents: dict[str, str]) -> Extraction:
+    """Keep only facts whose quote is in the named document; conflicted facts go to the adjuster."""
+    ex = Extraction(conflicts=list(raw.get("conflicts") or []))
+    conflicted = {c["fact"] for c in ex.conflicts}
+    for name, _, _ in FACTS:
+        f = raw.get(name) or {}
+        value = f.get("value")
+        if value is None or value == []:
+            continue
+        doc, quote = f.get("document"), f.get("quote") or ""
+        if doc not in documents or not quote_found(quote, documents[doc]):
+            ex.rejected.append(f"{name}: quote not found in {doc or 'any document'}: {quote!r}")
+            continue
+        if name in conflicted and name != "cause":
+            # The walk shouldn't decide on a disputed fact; the adjuster settles it.
+            ex.rejected.append(f"{name}: documents disagree (see conflicts)")
+            continue
+        ex.facts[name] = Fact(name, value, doc, quote)
+    return ex
+
+
+class ExtractionError(RuntimeError):
+    pass
+
+
+def extract(documents: dict[str, str], client=None) -> Extraction:
+    if client is None:
+        try:
+            import anthropic  # imported here so the rest of the engine runs without the SDK
+        except ModuleNotFoundError:
+            raise SystemExit("Reading documents needs the Anthropic SDK: pip install anthropic, "
+                             "then sign in with: ant auth login   (or set ANTHROPIC_API_KEY)")
+        client = anthropic.Anthropic()
+    response = client.beta.messages.create(**request(documents))
+    if response.stop_reason == "refusal":
+        raise ExtractionError("The model declined to read these documents.")
+    if response.stop_reason == "max_tokens":
+        raise ExtractionError("The response was cut off before it finished.")
+    text = next((b.text for b in response.content if b.type == "text"), None)
+    if text is None:
+        raise ExtractionError(f"No answer in the response (stop reason {response.stop_reason}).")
+    return check(json.loads(text), documents)
+
+
+def extract_claim_file(path: str | Path, client=None) -> tuple[dict, Extraction]:
+    path = Path(path)
+    claim = yaml.safe_load(path.read_text(encoding="utf-8"))
+    folder = claim.get("documents_dir")
+    if not folder:
+        raise SystemExit(f"{path}: needs documents_dir, a folder of .txt documents next to it")
+    return claim, extract(load_documents(path.parent / folder), client)
+
+
+def render(ex: Extraction) -> str:
+    out = ["Facts from the documents:"]
+    for f in ex.facts.values():
+        out.append(f"  {f.name} = {f.value}")
+        out.append(f'      {f.document}: "{f.quote}"')
+    if ex.conflicts:
+        out += ["", "Documents disagree:"]
+        for c in ex.conflicts:
+            out.append(f"  {c['fact']}: {c['what']}")
+            out += [f'      "{q}"' for q in c["quotes"]]
+    if ex.rejected:
+        out += ["", "Not used:"] + [f"  {r}" for r in ex.rejected]
+    return "\n".join(out)
+
+
+def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) != 1:
+        print(__doc__)
+        return 2
+    _, ex = extract_claim_file(argv[0])
+    print(render(ex))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

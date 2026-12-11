@@ -12,6 +12,7 @@ doesn't have become questions; facts that only matter for an exclusion become ch
 before paying.
 
     python -m golem.reason.coverage data/claims/examples/tx-rain-tfpa-001.yaml
+    python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --from-documents
 """
 
 from __future__ import annotations
@@ -289,20 +290,34 @@ def render(w: Walk) -> str:
     return "\n".join(out)
 
 
-def walk_claim_file(path: str | Path) -> Walk:
+def walk_claim_file(path: str | Path, from_documents: bool = False, client=None):
+    """Walk a claim file. With from_documents, facts come from its documents first; facts typed
+    into the claim file override them (an adjuster's correction wins)."""
     c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     form = (c.get("policy") or {}).get("form")
     if not form:
         raise SystemExit(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
-    return walk(c.get("facts") or {}, form, c.get("id", ""))
+    facts = c.get("facts") or {}
+    extraction = None
+    if from_documents:
+        from golem.reason.facts import extract_claim_file
+        _, extraction = extract_claim_file(path, client)
+        facts = {**extraction.values(), **{k: v for k, v in facts.items() if v is not None}}
+    return walk(facts, form, c.get("id", "")), extraction
 
 
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
-    if len(argv) != 1:
+    from_documents = "--from-documents" in argv
+    args = [a for a in argv if a != "--from-documents"]
+    if len(args) != 1:
         print(__doc__)
         return 2
-    print(render(walk_claim_file(argv[0])))
+    w, extraction = walk_claim_file(args[0], from_documents)
+    if extraction is not None:
+        from golem.reason.facts import render as render_facts
+        print(render_facts(extraction), end="\n\n")
+    print(render(w))
     return 0
 
 

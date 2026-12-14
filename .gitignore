@@ -25,3 +25,6 @@ engine/data/policies/**/*.clauses.json
 
 # Audit logs are claim decisions: they stay local, never in git.
 engine/data/audit/
+
+# Uploaded claim documents (read through the workbench) stay local, never in git.
+engine/data/claims/uploads/

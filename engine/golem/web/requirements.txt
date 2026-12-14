@@ -1,0 +1,9 @@
+# Dependencies for the workbench web layer (golem/web) only. The rest of the engine runs on the
+# standard library plus PyYAML, so install these only when running the API or its tests.
+#
+#     pip install -r golem/web/requirements.txt
+#
+fastapi==0.168.0
+uvicorn[standard]==0.57.0
+python-multipart==0.0.34   # for file uploads (milestone 3)
+httpx==0.29.0              # test client only (fastapi.testclient)

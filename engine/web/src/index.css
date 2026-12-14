@@ -1,0 +1,73 @@
+/* Golem product — two visual worlds.
+   Brand world: warmth, cream, ink, terracotta, sketch.
+   Product world: structure, clarity, evidence.
+   Calm, intelligent, dependable. No gradients, no glow, no floating bubbles. */
+:root {
+  /* Surfaces: cream and off-white, never an all-dark UI */
+  --bg: #efe9dc;          /* warm cream page */
+  --surface: #fffdf7;     /* off-white card */
+  --surface-2: #f6f1e5;   /* subtle inset */
+  --surface-3: #efe7d6;   /* quieter inset */
+
+  /* Ink: dark, warm, for text and navigation */
+  --ink: #23302b;
+  --ink-soft: #5c665f;
+  --ink-faint: #8d948b;
+  --nav: #1f2a25;         /* deep ink-green nav */
+  --nav-soft: #cfd8d1;
+
+  --line: #e3dcca;        /* warm hairline */
+  --line-strong: #d6cdb6;
+
+  /* Brand clay (the wordmark dot), matching the landing page */
+  --clay: #a4532d;
+
+  /* Type: same families as the landing page */
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Newsreader", Georgia, serif;
+  --wordmark: "Bricolage Grotesque", var(--sans);
+
+  /* Terracotta: important actions and AI-generated elements */
+  --terra: #c15f3c;
+  --terra-ink: #a44c2d;
+  --terra-soft: #f6e3d8;
+  --terra-line: #e8c6b4;
+
+  /* Leaf green: verified and completed states */
+  --leaf: #46855a;
+  --leaf-ink: #356644;
+  --leaf-soft: #e4efe2;
+  --leaf-line: #c6ddc4;
+
+  /* Amber: at-risk, confirm-before-paying */
+  --amber: #b07d1a;
+  --amber-soft: #f4e9cd;
+  --amber-line: #e7d4a0;
+
+  /* Slate-teal: neutral "needs more" / info, kept warm */
+  --slate: #4a6b6e;
+  --slate-soft: #e4ecec;
+
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 2px rgba(35, 48, 43, 0.05), 0 2px 10px rgba(35, 48, 43, 0.05);
+  --shadow-lift: 0 2px 4px rgba(35, 48, 43, 0.06), 0 8px 24px rgba(35, 48, 43, 0.08);
+
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+/* Big page titles in the landing page's serif, for brand warmth */
+.queue__head h1, .worksheet__head h1 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
+code, .clause, .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace; }
+ul, ol { margin: 0; }
+button { font: inherit; cursor: pointer; color: inherit; }
+a { color: var(--terra-ink); }

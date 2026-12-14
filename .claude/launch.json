@@ -2,18 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "golem-site",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8790", "--directory", "site"],
-      "port": 8790,
-      "autoPort": false
-    },
-    {
-      "name": "golem-verify",
-      "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8802", "--directory", "site"],
-      "port": 8802,
-      "autoPort": true
+      "name": "workbench-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "engine/web", "run", "dev"],
+      "port": 5173
     }
   ]
 }

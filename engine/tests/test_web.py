@@ -1,0 +1,163 @@
+"""Tests for the workbench API (golem/web). No model is called: the facts are the ones typed into
+the example claim files, so these run offline. The audit log is redirected to a temp file."""
+
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from fastapi.testclient import TestClient
+
+from golem.reason.facts import Extraction, Fact
+from golem.web.app import app
+
+RAIN = "TX-RAIN-TFPA-001"   # the handoff's covered example (wind made the opening)
+ROOF = "TX-ROOF-TFPA-001"   # needs facts until documents are read
+
+
+class WebApiTest(unittest.TestCase):
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self._log = Path(self._tmp.name) / "decisions.jsonl"
+        self._prev = os.environ.get("GOLEM_AUDIT_LOG")
+        os.environ["GOLEM_AUDIT_LOG"] = str(self._log)
+        self.client = TestClient(app)
+
+    def tearDown(self):
+        if self._prev is None:
+            os.environ.pop("GOLEM_AUDIT_LOG", None)
+        else:
+            os.environ["GOLEM_AUDIT_LOG"] = self._prev
+        self._tmp.cleanup()
+
+    # -- reads ---------------------------------------------------------------
+
+    def test_health(self):
+        r = self.client.get("/api/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["ok"])
+
+    def test_list_claims_includes_examples(self):
+        r = self.client.get("/api/claims")
+        self.assertEqual(r.status_code, 200)
+        ids = {c["id"] for c in r.json()["claims"]}
+        self.assertIn(RAIN, ids)
+        rain = next(c for c in r.json()["claims"] if c["id"] == RAIN)
+        self.assertEqual(rain["state"], "TX")
+        self.assertEqual(rain["form"], "tfpa-ho-2024-10")
+
+    def test_get_claim_worksheet(self):
+        r = self.client.get(f"/api/claim/{RAIN}")
+        self.assertEqual(r.status_code, 200)
+        wf = r.json()
+        self.assertEqual(wf["claim_id"], RAIN)
+        self.assertEqual(wf["state"], "TX")
+        self.assertIsNotNone(wf["coverage"])
+        self.assertEqual(wf["coverage"]["verdict"], "covered")
+        # Every step is shaped the way the UI expects.
+        self.assertTrue(all({"question", "answer", "clause", "quote", "outcome"} <= set(s)
+                            for s in wf["coverage"]["steps"]))
+        self.assertEqual(wf["recommendation"]["decision"], "pay")
+        self.assertIsInstance(wf["triage"], list)
+
+    def test_get_claim_payout_is_strings(self):
+        wf = self.client.get(f"/api/claim/{RAIN}").json()
+        self.assertIsNotNone(wf["payout"])
+        # Money crosses as strings so the cents are exact.
+        self.assertIsInstance(wf["payout"]["net_now"], str)
+        self.assertTrue(wf["payout"]["coverages"])
+
+    def test_queue(self):
+        r = self.client.get("/api/queue?as_of=2027-04-25")
+        self.assertEqual(r.status_code, 200)
+        q = r.json()
+        self.assertEqual(q["total"], len(q["rows"]))
+        self.assertTrue(q["total"] >= 1)
+        self.assertIn("needs_attention", q)
+        self.assertIn("covered", q["verdicts"])
+        rain = next(row for row in q["rows"] if row["id"] == RAIN)
+        self.assertEqual(rain["verdict"], "covered")
+        self.assertEqual(rain["decision"], "pay")
+        self.assertEqual(rain["net_now"], "1944.00")
+        self.assertEqual(rain["deadlines"]["overdue"], 0)
+
+    def test_unknown_claim_404(self):
+        self.assertEqual(self.client.get("/api/claim/not-a-claim").status_code, 404)
+
+    def test_bad_as_of_422(self):
+        self.assertEqual(self.client.get(f"/api/claim/{RAIN}?as_of=nonsense").status_code, 422)
+
+    def test_letters(self):
+        r = self.client.get(f"/api/claim/{RAIN}/letters")
+        self.assertEqual(r.status_code, 200)
+        body = r.json()
+        self.assertIn("DRAFT", body["missing_documents"])
+        self.assertIn("DRAFT", body["coverage"])
+
+    # -- decisions and the audit trail --------------------------------------
+
+    def test_approve_then_audit(self):
+        r = self.client.post(f"/api/claim/{RAIN}/decision",
+                             json={"decision": "pay", "actor": "maya", "reason": "agrees"})
+        self.assertEqual(r.status_code, 200)
+        entry = r.json()
+        self.assertEqual(entry["action"], "approve")   # matches Golem's "pay"
+        self.assertFalse(entry["is_correction"])
+
+        a = self.client.get(f"/api/claim/{RAIN}/audit").json()
+        self.assertEqual(len(a["entries"]), 1)
+        self.assertTrue(a["chain_intact"])
+        self.assertEqual(a["corrections"], 0)
+
+    def test_edit_is_a_correction(self):
+        self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "pay", "actor": "maya"})
+        r = self.client.post(f"/api/claim/{RAIN}/decision",
+                             json={"decision": "deny", "actor": "sam", "reason": "needs more proof"})
+        self.assertEqual(r.json()["action"], "edit")
+        self.assertTrue(r.json()["is_correction"])
+
+        a = self.client.get("/api/audit").json()
+        self.assertEqual(len(a["entries"]), 2)
+        self.assertEqual(a["corrections"], 1)
+        self.assertTrue(a["chain_intact"])
+
+    def test_invalid_decision_422(self):
+        r = self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "maybe"})
+        self.assertEqual(r.status_code, 422)
+
+    # -- read documents (upload -> facts -> walk) ---------------------------
+
+    def _post_docs(self, claim_id, files, extraction):
+        uploads = Path(self._tmp.name) / "uploads"
+        with mock.patch("golem.reason.facts.extract", return_value=extraction), \
+             mock.patch("golem.web.app.UPLOADS_DIR", uploads):
+            return self.client.post(f"/api/claim/{claim_id}/read-documents", files=files)
+
+    def test_read_documents_updates_coverage(self):
+        # Reading the roof documents supplies the cause; roof wear is not sudden, so: not covered.
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "02-inspection.txt",
+                                             "shingles about 24 years old")})
+        files = [("files", ("01-fnol.txt", b"storm damaged the roof", "text/plain")),
+                 ("files", ("02-inspection.txt", b"shingles about 24 years old", "text/plain"))]
+        r = self._post_docs(ROOF, files, ex)
+        self.assertEqual(r.status_code, 200)
+        wf = r.json()
+        self.assertIsNotNone(wf["facts"])
+        self.assertTrue(any(f["name"] == "cause" for f in wf["facts"]["facts"]))
+        self.assertEqual(wf["coverage"]["verdict"], "not_covered")
+        self.assertEqual(wf["recommendation"]["decision"], "deny")
+
+    def test_read_documents_rejects_binary(self):
+        files = [("files", ("scan.pdf", b"\xff\xfe\x00\x01binary", "application/pdf"))]
+        r = self._post_docs(ROOF, files, Extraction())
+        self.assertEqual(r.status_code, 422)
+
+    def test_read_documents_needs_form(self):
+        files = [("files", ("note.txt", b"some text", "text/plain"))]
+        r = self._post_docs("TX-WATER-001", files, Extraction())
+        self.assertEqual(r.status_code, 422)
+
+
+if __name__ == "__main__":
+    unittest.main()

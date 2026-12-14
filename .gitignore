@@ -22,3 +22,6 @@ __pycache__/
 engine/data/policies/**/*.pdf
 engine/data/policies/**/*.txt
 engine/data/policies/**/*.clauses.json
+
+# Audit logs are claim decisions: they stay local, never in git.
+engine/data/audit/

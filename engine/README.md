@@ -67,8 +67,51 @@ python -m golem.reason.coverage data/claims/examples/tx-roof-tfpa-001.yaml --fro
 ```
 
 The documents go to the provider's API, so use practice claims only until a data agreement covers
-real files. The tests use stand-ins for both providers; live accuracy is measured on practice
-claims (Achievement 3).
+real files. The tests use stand-ins for both providers. It has been run live on Groq (14 Dec) on
+the two TFPA examples and read both correctly: the rain claim comes back covered (wind made the
+opening), the roof claim comes back roof wear with the mould and the storm-vs-wear conflict flagged.
+Groq's free tier allows only 8,000 tokens a minute and each document call is ~7k, so a rate-limit
+(HTTP 429) is waited out and retried. Broader accuracy is measured on practice claims (Achievement 3).
+
+**6. Eval: Golem vs the plain-prompt baseline** (Achievement 3, plan.md s.5). The question that
+decides whether there's a product: does Golem beat the same model with the same documents and a
+plain prompt? For every scored practice claim (one with an `answer` section, see
+`data/claims/TEMPLATE.yaml`) this runs both and reports four numbers for each — decision agreement,
+citation accuracy, escalation recall and false-escalation rate — against the gate in plan.md s.5.
+
+```
+python -m golem.eval data/claims/examples --provider=groq
+```
+
+Built and tested with stand-ins. Both sides call the model once per claim, so a real run needs
+`GROQ_API_KEY` and, past a few claims, a paid Groq tier. The numbers only mean something on
+adjuster-reviewed claims; the two example claims carry provisional, unreviewed answers so the
+command has something to score.
+
+**7. Work a file end to end** (Achievement 4, the demo spine). Composes the pieces above for one
+claim — facts → coverage walk → deadlines → payout — into a single adjuster worksheet, with a
+"needs attention now" list at the top (urgent or missed deadlines, open questions, confirm-before-
+paying flags). With `--letters` it also drafts the two letters an adjuster sends: a
+missing-documents request and a coverage letter, each citing the clauses behind it. The letters are
+drafts with placeholders for the firm and the adjuster — they name no real insurer and are for a
+licensed adjuster to review and sign.
+
+```
+python -m golem.workfile data/claims/examples/tx-rain-tfpa-001.yaml --as-of 2027-04-25 --letters
+python -m golem.workfile data/claims/examples/tx-roof-tfpa-001.yaml --from-documents --provider=groq --letters
+```
+
+**8. The decision trail** (Achievement 4's audit log; Achievement 9's correction data). Records
+what Golem recommended and what the adjuster did with it — an approval, or a correction with the
+reason — to an append-only log. The log is a hash chain: each line carries the SHA-256 of the line
+before it, so altering, inserting or removing any past line breaks the chain and `--show` reports
+it. Corrections (where the adjuster overruled Golem) are the training signal for Achievement 9. The
+log is gitignored: claim decisions stay local.
+
+```
+python -m golem.audit data/claims/examples/tx-rain-tfpa-001.yaml --decision pay --by maya --reason "agrees with the walk"
+python -m golem.audit --show --log data/audit/decisions.jsonl
+```
 
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
@@ -140,7 +183,9 @@ golem/
   retrieve/       (next) which clauses a case fact triggers
   reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
   escalate/       (next) when a senior has to decide
-  eval/           (next) Golem vs a plain model on held-out claims
+  eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims
+  workfile.py     work a claim end to end: one worksheet + the two draft letters
+  audit.py        append-only, hash-chained log of decisions and corrections
 data/
   sources/        statute text the rules cite
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)

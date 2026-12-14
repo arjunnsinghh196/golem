@@ -547,6 +547,33 @@
 .login__foot { text-align: center; font-size: 13px; color: var(--ink-soft); margin: 18px 0 0; }
 .login__foot a { font-weight: 600; }
 
+/* ---- App footer ----------------------------------------------------- */
+.appfoot {
+  margin-top: auto;                 /* always close the page, even when short */
+  border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.appfoot__inner {
+  max-width: 1240px; margin: 0 auto; padding: 0 28px;
+  display: flex; align-items: flex-end; gap: 24px; min-height: 120px;
+}
+.appfoot__mascot {
+  width: 108px; height: auto; align-self: flex-end;
+  margin: -74px 0 0;                /* stand up out of the band, filling the empty end */
+  filter: drop-shadow(0 6px 12px rgba(35, 48, 43, 0.12));
+  animation: bob 5s ease-in-out infinite;
+}
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.appfoot__body { flex: 1; min-width: 0; padding: 20px 0; }
+.wmk--sm { font-size: 22px; }
+.appfoot__tag { color: var(--ink-soft); font-size: 13.5px; margin: 8px 0 6px; max-width: 54ch; line-height: 1.5; }
+.appfoot__copy { color: var(--ink-faint); font-size: 12.5px; margin: 0; }
+.appfoot__copy a { color: var(--ink-soft); font-weight: 600; }
+.appfoot__copy a:hover { color: var(--terra-ink); }
+.appfoot__status { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-faint); font-size: 12px; padding: 20px 0; white-space: nowrap; align-self: flex-end; }
+.appfoot__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--leaf); }
+@media (prefers-reduced-motion: reduce) { .appfoot__mascot { animation: none; } }
+
 /* ---- Responsive ----------------------------------------------------- */
 @media (max-width: 1040px) {
   .queue__body { grid-template-columns: 1fr; }
@@ -561,4 +588,7 @@
 @media (max-width: 560px) {
   .stats { grid-template-columns: 1fr; }
   .queue__head { align-items: flex-start; }
+  .appfoot__inner { flex-wrap: wrap; gap: 12px 18px; padding: 0 18px; }
+  .appfoot__mascot { width: 84px; margin-top: -58px; }
+  .appfoot__status { padding: 0 0 18px; }
 }

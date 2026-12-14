@@ -88,6 +88,27 @@ export default function App() {
           !error && <Loading title="Loading the queue…" />
         )}
       </main>
+
+      <footer className="appfoot">
+        <div className="appfoot__inner">
+          <img className="appfoot__mascot" src="/golem-mascot.webp"
+               alt="" width="280" height="522" />
+          <div className="appfoot__body">
+            <span className="wmk wmk--sm" aria-hidden>
+              g
+              <svg className="odot" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" /><rect x="18" y="8" width="2.6" height="14" rx="1.3" /></svg>
+              lem
+            </span>
+            <p className="appfoot__tag">The claims workbench — every file worked end to end, each answer citing its clause.</p>
+            <p className="appfoot__copy">
+              © 2026 Golem · Practice environment ·{' '}
+              <a href="#" onClick={(e) => e.preventDefault()}>Privacy</a> ·{' '}
+              <a href="#" onClick={(e) => e.preventDefault()}>Terms</a>
+            </p>
+          </div>
+          <span className="appfoot__status"><span className="appfoot__dot" /> Practice claims only</span>
+        </div>
+      </footer>
     </div>
   )
 }

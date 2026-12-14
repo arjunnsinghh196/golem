@@ -45,7 +45,9 @@ right rail of distributions/charts — but **every figure is derived from the re
 (SLA/at-risk/priority/stage from the engine's coverage verdict, deadline counts, open questions and
 documents); no invented people, aging dates or history. A warm watercolor sky (`public/bg-sky.webp`,
 matching the marketing site's day scene) sits full-bleed behind the app at 30% opacity (`.app__bg`);
-opaque cards sit on top so tables read crisply. Gentle entrances, hover lift and a soft
+opaque cards sit on top so tables read crisply. A full-width footer closes the page, with the
+golem mascot (`public/golem-mascot.webp`, from the marketing site) standing up out of it. Gentle
+entrances, hover lift, a soft mascot bob and a soft
 badge pulse add life (all disabled under `prefers-reduced-motion`). No gradients, no glow, no
 floating bubbles. (Design decision recorded in Claude's project memory.)
 
@@ -53,7 +55,7 @@ floating bubbles. (Design decision recorded in Claude's project memory.)
 
 ```
 src/
-  App.tsx            shell: login gate, queue <-> worksheet, loading/empty states, sketch background
+  App.tsx            shell: login gate, queue <-> worksheet, loading/empty states, background, footer
   api.ts             fetch helpers for the API
   types.ts           the shapes the API returns
   format.ts          money/date/fact display helpers
@@ -67,6 +69,7 @@ src/
     chips.tsx         verdict / decision status chips
     icons.tsx         inline stroke icons for the product chrome
 public/bg-sky.webp   the watercolor sky background (site day-scene style, 30%)
+public/golem-mascot.webp  the clay golem mascot (from the site), standing in the footer
 ```
 
 ## API (from `../golem/web/app.py`)

@@ -39,27 +39,34 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
 
 The two-worlds brand: cream/off-white surfaces, dark ink text, **terracotta** for actions and
 AI-generated elements, **leaf green** for verified/covered states. The wordmark and type match the
-landing page (Bricolage Grotesque wordmark, Newsreader titles, Geist body). Watercolor golem
-sketches (`public/sketches/`, shown at 50%) carry the loading and empty states. No gradients, no
-glow, no floating bubbles. (Design decision recorded in Claude's project memory.)
+landing page (Bricolage Grotesque wordmark, Newsreader titles, Geist body). The layout follows a
+CANOPY-style supervisor dashboard — KPI cards, filter tabs, a queue table, an at-risk panel and a
+right rail of distributions/charts — but **every figure is derived from the real practice claims**
+(SLA/at-risk/priority/stage from the engine's coverage verdict, deadline counts, open questions and
+documents); no invented people, aging dates or history. A warm watercolor sky (`public/bg-sky.webp`,
+matching the marketing site's day scene) sits full-bleed behind the app at 30% opacity (`.app__bg`);
+opaque cards sit on top so tables read crisply. Gentle entrances, hover lift and a soft
+badge pulse add life (all disabled under `prefers-reduced-motion`). No gradients, no glow, no
+floating bubbles. (Design decision recorded in Claude's project memory.)
 
 ## Layout
 
 ```
 src/
-  App.tsx            shell: queue <-> worksheet, loading/empty states
+  App.tsx            shell: login gate, queue <-> worksheet, loading/empty states, sketch background
   api.ts             fetch helpers for the API
   types.ts           the shapes the API returns
   format.ts          money/date/fact display helpers
   components/
-    TopNav.tsx        pill nav + the g-dot-lem wordmark
-    Queue.tsx         the claims-queue dashboard
+    TopNav.tsx        pill nav + wordmark + search, notifications, settings, account menus
+    Login.tsx         brand sign-in gate (demo: any details continue; no auth backend yet)
+    Queue.tsx         the CANOPY-style dashboard (KPIs, tabs, table, at-risk, rail charts)
     Worksheet.tsx     the end-to-end worksheet
     UploadPanel.tsx   upload documents -> facts -> re-run coverage
     Citation.tsx      a clause address + the form's quoted words
     chips.tsx         verdict / decision status chips
-    Sketch.tsx        the golem sketch loading/empty states
-public/sketches/     the watercolor golem sketches (PNG; webp is a later cleanup)
+    icons.tsx         inline stroke icons for the product chrome
+public/bg-sky.webp   the watercolor sky background (site day-scene style, 30%)
 ```
 
 ## API (from `../golem/web/app.py`)

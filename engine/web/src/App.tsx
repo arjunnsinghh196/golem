@@ -1,25 +1,44 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { getClaim, getQueue } from './api'
-import type { QueueResponse, WorkFile } from './types'
+import type { QueueResponse, QueueRow, WorkFile } from './types'
 import TopNav from './components/TopNav'
+import type { Note } from './components/TopNav'
 import Queue from './components/Queue'
 import Worksheet from './components/Worksheet'
-import Sketch from './components/Sketch'
+import Login from './components/Login'
+import { longDate } from './format'
 import './App.css'
 
 // A fixed "as of" date so the demo's deadline countdowns are stable (the examples are dated 2027).
 const AS_OF = '2027-04-25'
 
+// The needs-attention claims, turned into notifications for the bell.
+function toNotes(rows: QueueRow[]): Note[] {
+  const notes: Note[] = []
+  for (const r of rows) {
+    const od = r.deadlines.overdue + r.deadlines.missed
+    if (od > 0) notes.push({ id: r.id, text: `${od} deadline${od === 1 ? '' : 's'} overdue`, tone: 'terra' })
+    else if (r.deadlines.urgent > 0) notes.push({ id: r.id, text: `${r.deadlines.urgent} deadline${r.deadlines.urgent === 1 ? '' : 's'} to act on now`, tone: 'amber' })
+    else if (r.open_questions > 0) notes.push({ id: r.id, text: `${r.open_questions} open question${r.open_questions === 1 ? '' : 's'}`, tone: 'slate' })
+    else if (!r.has_documents) notes.push({ id: r.id, text: 'missing documents', tone: 'slate' })
+  }
+  return notes
+}
+
 export default function App() {
+  const [authed, setAuthed] = useState(false)
   const [queue, setQueue] = useState<QueueResponse | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [wf, setWf] = useState<WorkFile | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+  const [attentionOnly, setAttentionOnly] = useState(false)
 
   useEffect(() => {
+    if (!authed) return
     getQueue(AS_OF).then(setQueue).catch((e) => setError(String(e.message ?? e)))
-  }, [])
+  }, [authed])
 
   useEffect(() => {
     if (!openId) return
@@ -32,30 +51,63 @@ export default function App() {
       .finally(() => setLoading(false))
   }, [openId])
 
+  const notes = useMemo(() => (queue ? toNotes(queue.rows) : []), [queue])
+
   const home = () => { setOpenId(null); setWf(null); setError(null) }
+  const open = (id: string) => { setSearch(''); setOpenId(id) }
+  const signOut = () => { setAuthed(false); setQueue(null); home() }
+
+  if (!authed) return <Login onSignIn={() => setAuthed(true)} />
 
   return (
     <div className="app">
-      <TopNav onHome={home} />
+      {/* Watercolor sky behind the app (site day-scene style), full-bleed at 30%. */}
+      <div className="app__bg" aria-hidden />
+      <TopNav
+        onHome={home}
+        search={search} onSearch={setSearch}
+        notes={notes} onOpenClaim={open}
+        attentionOnly={attentionOnly} onAttentionOnly={setAttentionOnly}
+        asOfLabel={longDate(AS_OF)} onSignOut={signOut}
+      />
       <main className="app__main">
         {error && <div className="banner banner--error">{error}</div>}
 
         {openId ? (
           loading || !wf ? (
-            <Sketch image="sketch-loading.png" working title="Working the file…"
-                    note="Reading the policy, counting the deadlines, doing the maths." />
+            <Loading title="Working the file…"
+                     note="Reading the policy, counting the deadlines, doing the maths." />
           ) : (
             <Worksheet wf={wf} onBack={home} onUpdate={setWf} />
           )
         ) : queue ? (
           queue.total === 0
-            ? <Sketch image="sketch-empty-queue.png" title="No claims yet"
-                      note="Practice claims will appear here once they're added." />
-            : <Queue data={queue} onOpen={setOpenId} />
+            ? <Empty title="No claims yet" note="Practice claims will appear here once they're added." />
+            : <Queue data={queue} onOpen={open} search={search} attentionOnly={attentionOnly} />
         ) : (
-          !error && <Sketch image="sketch-loading.png" working title="Loading the queue…" />
+          !error && <Loading title="Loading the queue…" />
         )}
       </main>
+    </div>
+  )
+}
+
+function Loading({ title, note }: { title: string; note?: string }) {
+  return (
+    <div className="state">
+      <span className="spinner" aria-hidden />
+      <h2 className="state__title">{title}</h2>
+      {note && <p className="state__note">{note}</p>}
+    </div>
+  )
+}
+
+function Empty({ title, note }: { title: string; note?: string }) {
+  return (
+    <div className="state">
+      <span className="state__mark" aria-hidden />
+      <h2 className="state__title">{title}</h2>
+      {note && <p className="state__note">{note}</p>}
     </div>
   )
 }

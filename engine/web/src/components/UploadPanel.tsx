@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { readDocuments } from '../api'
 import type { WorkFile } from '../types'
+import { IconUpload } from './icons'
 
 interface Props {
   claimId: string
@@ -70,8 +71,8 @@ export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Prop
 
       {busy ? (
         <div className="upload__busy">
-          <img className="upload__sketch" src="/sketches/sketch-loading.png" alt="" />
-          <p><span className="sketch__pulse" aria-hidden /> Reading the documents, checking every quote…</p>
+          <span className="spinner" aria-hidden />
+          <p>Reading the documents, checking every quote…</p>
         </div>
       ) : (
         <>
@@ -85,7 +86,7 @@ export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Prop
             tabIndex={0}
             onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
           >
-            <img className="dropzone__sketch" src="/sketches/sketch-empty-docs.png" alt="" />
+            <span className="dropzone__icon" aria-hidden><IconUpload width={28} height={28} /></span>
             <p className="dropzone__text">
               <strong>Drop documents here</strong> or click to choose
             </p>

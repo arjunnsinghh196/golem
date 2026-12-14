@@ -1155,7 +1155,7 @@ footer .copy{margin:12px 0 0;font:500 12px var(--mono);letter-spacing:.08em;text
       <p>Golem is in private beta, working with a few teams first.</p>
       <form id="f" class="betaform" aria-label="Request beta access">
         <div class="field wide"><label for="email">Work email</label><input type="email" id="email" name="email" required placeholder="you@company.com" autocomplete="email" spellcheck="false" autocapitalize="off"></div>
-        <div class="field"><label for="role">Your role</label><select id="role" name="role" required><option value="" disabled selected>Choose one…</option><option>Owner / principal</option><option>Claims manager</option><option>Field adjuster</option><option>Desk / inside adjuster</option><option>Other</option></select></div>
+        <div class="field"><label for="role">Your role</label><select id="role" name="role" required><option value="" disabled selected>Choose one…</option><option>Owner / Principal</option><option>Claims manager</option><option>Field adjuster</option><option>Desk / inside adjuster</option><option>Other</option></select></div>
         <div class="field"><label for="firmtype">Firm type</label><select id="firmtype" name="firmtype" required><option value="" disabled selected>Choose one…</option><option>Independent adjusting firm</option><option>TPA</option><option>Carrier</option><option>MGA</option><option>Other</option></select></div>
         <div class="field"><label for="adjusters">Adjusters on the team</label><input type="number" id="adjusters" name="adjusters" min="0" step="1" inputmode="numeric" placeholder="e.g. 12"></div>
         <div class="field"><label for="claims">Claims per month</label><input type="number" id="claims" name="claims" min="0" step="1" inputmode="numeric" placeholder="e.g. 400"></div>
@@ -1603,11 +1603,11 @@ const FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeZOyczX2NpInQMM6ppQt
    then paste its entry ID below (leave '' and the field is collected in the UI but not sent). */
 const FORM_FIELDS = {
   email:     'entry.1378724034',
-  role:      '', // TODO: entry ID for "Your role"
-  firmtype:  '', // TODO: entry ID for "Firm type"
-  adjusters: '', // TODO: entry ID for "Adjusters on the team"
-  claims:    '', // TODO: entry ID for "Claims per month"
-  states:    ''  // TODO: entry ID for "States you handle"
+  role:      'entry.919175972',  // "Your role"
+  firmtype:  'entry.1925486363', // "Firm type"
+  adjusters: 'entry.56487875',   // "Adjusters On the Team"
+  claims:    'entry.103833749',  // "Claims Per Month"
+  states:    'entry.1324498504'  // "States You Handle"
 };
 document.getElementById('f').addEventListener('submit', async e => {
   e.preventDefault();

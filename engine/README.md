@@ -113,6 +113,24 @@ python -m golem.audit data/claims/examples/tx-rain-tfpa-001.yaml --decision pay 
 python -m golem.audit --show --log data/audit/decisions.jsonl
 ```
 
+**9. The workbench** (Achievement 4, the demo). A thin web app over everything above. `golem/web/`
+is a FastAPI layer that reshapes what the engine already produces — it decides nothing — and
+`engine/web/` is the React/Vite front end. It shows a claims queue worked from the practice claims,
+the end-to-end worksheet (facts with checked quotes, the coverage walk with clickable clause
+citations, deadlines, payout), and lets you upload a claim's documents to read the facts and re-run
+coverage. It wears the Golem brand identity: cream/ink/terracotta/leaf, the landing page's wordmark
+and type, watercolor golem sketches for the loading and empty states.
+
+```
+pip install -r golem/web/requirements.txt    # once
+python -m uvicorn golem.web.app:app           # the API, on http://127.0.0.1:8000
+# then, in another shell, from engine/web:
+npm install && npm run dev                    # the UI, on http://localhost:5173 (proxies /api to :8000)
+```
+
+Documents you upload go to the model provider, so use practice claims only. Uploaded documents and
+the audit log stay local (gitignored). See `engine/web/README.md` for the endpoints and layout.
+
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
 checks every clause it cites exists in the parsed form. The claim's facts (`cause`,
@@ -120,7 +138,7 @@ checks every clause it cites exists in the parsed form. The claim's facts (`caus
 
 All commands run from `engine/`. On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd
 characters. Run the tests (standard library plus PyYAML; the Anthropic SDK is needed only to
-read documents live):
+read documents live; the workbench tests also need the web deps, `golem/web/requirements.txt`):
 
 ```
 python -m unittest discover -s tests -t .
@@ -186,6 +204,7 @@ golem/
   eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims
   workfile.py     work a claim end to end: one worksheet + the two draft letters
   audit.py        append-only, hash-chained log of decisions and corrections
+  web/            the workbench API: FastAPI over the engine (app.py), JSON serialization (serialize.py)
 data/
   sources/        statute text the rules cite
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
@@ -193,3 +212,5 @@ data/
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite
 ```
+
+The React/Vite front end lives one level up, in `engine/web/` (its own `README.md`).

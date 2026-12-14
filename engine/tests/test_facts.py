@@ -2,8 +2,11 @@
 against practice claims; these tests check everything around it: the request, the quote check,
 disagreements, refusals and the hand-off to the coverage walk."""
 
+import io
 import json
 import unittest
+import urllib.error
+from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,8 +14,9 @@ from golem.reason.coverage import CAUSES, walk_claim_file
 import os
 from unittest import mock
 
-from golem.reason.facts import (FACTS, ExtractionError, GroqError, check, extract, groq_request, groq_schema,
-                                load_documents, provider_name, quote_found, request, schema)
+from golem.reason.facts import (FACTS, ExtractionError, GroqError, _retry_after_seconds, check, extract,
+                                groq_post, groq_request, groq_schema, load_documents, provider_name,
+                                quote_found, request, schema)
 
 ENGINE = Path(__file__).resolve().parent.parent
 ROOF = ENGINE / "data" / "claims" / "examples" / "tx-roof-tfpa-001.yaml"
@@ -192,6 +196,66 @@ class Groq(unittest.TestCase):
         bad = {"choices": [{"finish_reason": "stop", "message": {"content": "not json"}}]}
         with self.assertRaises(ExtractionError):
             extract(ROOF_DOCS, FakeGroq(bad), "groq")
+
+
+def _http_error(code, detail, retry_after=None):
+    hdrs = Message()
+    if retry_after is not None:
+        hdrs["Retry-After"] = str(retry_after)
+    return urllib.error.HTTPError("https://groq", code, "err", hdrs, io.BytesIO(detail.encode()))
+
+
+class _OkResponse:
+    def __init__(self, data): self._data = data
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def read(self): return self._data
+
+
+class GroqRetry(unittest.TestCase):
+    def _urlopen(self, sequence):
+        it = iter(sequence)
+        def fake(req, timeout=None):
+            x = next(it)
+            if isinstance(x, Exception):
+                raise x
+            return _OkResponse(x)
+        return fake
+
+    def test_rate_limit_is_waited_out_then_succeeds(self):
+        err = _http_error(429, '{"error":{"message":"...try again in 3s..."}}')
+        ok = json.dumps(groq_reply(ROOF_ANSWER)).encode()
+        slept = []
+        seq = self._urlopen([err, ok])
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "x"}, clear=True), \
+             mock.patch("urllib.request.urlopen", seq):
+            data = groq_post(groq_request(ROOF_DOCS), sleep=slept.append)
+        self.assertEqual(data["choices"][0]["finish_reason"], "stop")
+        self.assertEqual(slept, [4.0])  # 3s from the message, plus one
+
+    def test_rate_limit_gives_up_after_the_cap(self):
+        errs = [_http_error(429, "slow down", retry_after=1) for _ in range(99)]
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "x"}, clear=True), \
+             mock.patch("urllib.request.urlopen", self._urlopen(errs)):
+            with self.assertRaises(GroqError) as cm:
+                groq_post(groq_request(ROOF_DOCS), sleep=lambda s: None)
+        self.assertEqual(cm.exception.status, 429)
+
+    def test_non_429_is_not_retried(self):
+        slept = []
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "x"}, clear=True), \
+             mock.patch("urllib.request.urlopen", self._urlopen([_http_error(500, "boom")])):
+            with self.assertRaises(GroqError):
+                groq_post(groq_request(ROOF_DOCS), sleep=slept.append)
+        self.assertEqual(slept, [])
+
+    def test_retry_after_header_beats_the_message(self):
+        e = _http_error(429, "try again in 3s", retry_after=10)
+        self.assertEqual(_retry_after_seconds(e, "try again in 3s", 0), 11.0)
+
+    def test_retry_after_falls_back_to_backoff(self):
+        e = _http_error(429, "no hints here")
+        self.assertEqual(_retry_after_seconds(e, "no hints here", 3), 8.0)  # 2**3
 
 
 class ProviderChoice(unittest.TestCase):

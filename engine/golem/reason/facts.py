@@ -23,6 +23,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -234,21 +235,47 @@ def groq_request(documents: dict[str, str], strict: bool = True) -> dict:
     }
 
 
-def groq_post(body: dict) -> dict:
-    """POST to Groq's chat completions endpoint with GROQ_API_KEY. Standard library only."""
+GROQ_MAX_RETRIES = 5
+GROQ_MAX_WAIT = 65.0  # never wait longer than this for one retry
+
+
+def _retry_after_seconds(e: urllib.error.HTTPError, detail: str, attempt: int) -> float:
+    """How long to wait before retrying a 429, from the Retry-After header, else the
+    'try again in Ns' message Groq returns, else exponential backoff."""
+    header = e.headers.get("Retry-After") if e.headers else None
+    if header:
+        try:
+            return min(float(header) + 1, GROQ_MAX_WAIT)
+        except ValueError:
+            pass
+    m = re.search(r"try again in ([0-9.]+)s", detail)
+    if m:
+        return min(float(m.group(1)) + 1, GROQ_MAX_WAIT)
+    return min(2.0 ** attempt, GROQ_MAX_WAIT)
+
+
+def groq_post(body: dict, sleep=time.sleep) -> dict:
+    """POST to Groq's chat completions endpoint with GROQ_API_KEY. Standard library only.
+    A 429 (free-tier rate limit) is waited out and retried, honouring Retry-After."""
     key = os.environ.get("GROQ_API_KEY")
     if not key:
         raise SystemExit("Set GROQ_API_KEY to read documents with Groq (or GOLEM_LLM=anthropic).")
     req = urllib.request.Request(GROQ_URL, data=json.dumps(body).encode(), method="POST", headers={
         "Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "golem-engine"})
-    try:
-        with urllib.request.urlopen(req, timeout=180) as r:
-            return json.loads(r.read())
-    except urllib.error.HTTPError as e:
-        detail = e.read().decode("utf-8", "replace")[:500]
-        raise GroqError(e.code, detail) from None
-    except urllib.error.URLError as e:
-        raise ExtractionError(f"Couldn't reach Groq: {e.reason}") from None
+    for attempt in range(GROQ_MAX_RETRIES + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode("utf-8", "replace")[:500]
+            e.close()
+            if e.code == 429 and attempt < GROQ_MAX_RETRIES:
+                sleep(_retry_after_seconds(e, detail, attempt))
+                continue
+            raise GroqError(e.code, detail) from None
+        except urllib.error.URLError as e:
+            raise ExtractionError(f"Couldn't reach Groq: {e.reason}") from None
+    raise GroqError(429, "rate limit: retries exhausted")  # unreachable, for type-checkers
 
 
 class GroqError(ExtractionError):

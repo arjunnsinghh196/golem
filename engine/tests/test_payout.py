@@ -4,7 +4,7 @@ before changing the expected value."""
 import unittest
 from decimal import Decimal as D
 
-from golem.payout import LineItem, Policy, check_initial_payment, settle, straight_line_depreciation
+from golem.payout import LineItem, Policy, check_initial_payment, render, settle, straight_line_depreciation
 
 
 def policy(**kw):
@@ -157,6 +157,40 @@ class BadInput(unittest.TestCase):
     def test_unknown_settlement(self):
         with self.assertRaises(ValueError):
             policy(settlement={"A": "replacement"})
+
+
+class CoverageLabels(unittest.TestCase):
+    def test_default_labels_are_iso(self):
+        p = policy()
+        self.assertEqual(p.coverage_labels["C"], "Coverage C (personal property)")
+
+    def test_form_relabels_personal_property(self):
+        # The TFPA form calls personal property "Coverage B", not the ISO "Coverage C".
+        p = policy(form="tfpa-ho-2024-10")
+        self.assertEqual(p.coverage_labels["C"], "Coverage B (personal property)")
+        self.assertEqual(p.coverage_labels["B"], "Coverage A (other structures)")
+        self.assertEqual(p.coverage_labels["A"], "Coverage A (dwelling)")
+
+    def test_label_shows_in_the_rendered_table(self):
+        s = settle(policy(form="tfpa-ho-2024-10", settlement={"C": "acv"}), [item("C", 900, 270)])
+        out = render({"id": "T"}, s)
+        self.assertIn("Coverage B (personal property)", out)
+        self.assertNotIn("Coverage C", out)
+
+    def test_inline_override_wins_and_accepts_aliases(self):
+        p = policy(form="tfpa-ho-2024-10", coverage_labels={"personal_property": "Contents"})
+        self.assertEqual(p.coverage_labels["C"], "Contents")
+
+    def test_labels_do_not_change_the_maths(self):
+        items = [item("A", 10000, 2500), item("C", 900, 270)]
+        plain = settle(policy(), items)
+        labelled = settle(policy(form="tfpa-ho-2024-10"), items)
+        self.assertEqual(plain.pay_now, labelled.pay_now)
+        self.assertEqual(plain.pay_full, labelled.pay_full)
+
+    def test_unknown_coverage_label_raises(self):
+        with self.assertRaises(ValueError):
+            policy(coverage_labels={"Z": "nope"})
 
 
 if __name__ == "__main__":

@@ -13,6 +13,14 @@ property:
   other_structures: I.coverage.coverage-a-dwelling.2
   personal_property: I.coverage.coverage-b-personal-property.1.a
 
+# How this form labels coverages, for display in the payout table. The maths still runs on
+# the ISO letters (personal property is 'C' internally); these only change the names shown.
+# TFPA folds other structures into Coverage A, and calls personal property Coverage B.
+coverage_labels:
+  dwelling: Coverage A (dwelling)
+  other_structures: Coverage A (other structures)
+  personal_property: Coverage B (personal property)
+
 perils:
   - id: fire_lightning
     name: Fire and Lightning

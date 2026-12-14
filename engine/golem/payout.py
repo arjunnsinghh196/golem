@@ -42,6 +42,22 @@ ALIASES = {"dwelling": "A", "other_structures": "B", "personal_property": "C", "
            "law_and_ordinance": "LO"}
 SETTLEMENTS = ("acv", "rc_holdback", "rc_no_holdback")
 
+FORM_RULES = Path(__file__).resolve().parent / "rules" / "forms"
+
+
+def _form_coverage_labels(form_id: str) -> dict[str, str]:
+    """A form may relabel coverages for display: the TFPA form, for one, calls personal
+    property 'Coverage B', not the ISO 'Coverage C' this module uses internally. Returns
+    ISO-letter -> the form's label; empty if the form is unknown or renames nothing. The
+    maths never changes, only the names shown to the adjuster."""
+    path = FORM_RULES / f"{form_id}.yaml"
+    if not path.exists():
+        return {}
+    m = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw = m.get("coverage_labels") or {}
+    return {ALIASES.get(k, k): str(v) for k, v in raw.items()}
+
+
 FL_INITIAL_PAYMENT = "Fla. Stat. s. 627.7011(3)(a)"
 FL_CONTENTS = "Fla. Stat. s. 627.7011(3)(b)"
 FL_LAW_ORDINANCE = "Fla. Stat. s. 627.7011(2)"
@@ -96,6 +112,7 @@ class Policy:
     deductible_note: str
     deductible_order: tuple[str, ...] = ("A", "B", "C")
     deductible_before_limit: bool = True
+    coverage_labels: dict[str, str] = field(default_factory=lambda: dict(COVERAGE_NAMES))
 
     @classmethod
     def from_dict(cls, d: dict) -> "Policy":
@@ -121,6 +138,15 @@ class Policy:
         if lo_pct is not None and "A" in limits:
             limits["LO"] = money(limits["A"] * Decimal(str(lo_pct)) / 100)
 
+        # Display labels: ISO names, then the form's own renames, then any inline override.
+        labels = dict(COVERAGE_NAMES)
+        if d.get("form"):
+            labels.update(_form_coverage_labels(d["form"]))
+        labels.update({ALIASES.get(k, k): str(v) for k, v in (d.get("coverage_labels") or {}).items()})
+        for k in labels:
+            if k not in COVERAGES:
+                raise ValueError(f"coverage_labels names an unknown coverage {k!r}")
+
         return cls(
             limits=limits,
             settlement=settlement,
@@ -128,6 +154,7 @@ class Policy:
             deductible_note=note,
             deductible_order=tuple(ALIASES.get(c, c) for c in d.get("deductible_applies_to", ("A", "B", "C"))),
             deductible_before_limit=bool(d.get("deductible_before_limit", True)),
+            coverage_labels=labels,
         )
 
 
@@ -163,6 +190,7 @@ class Settlement:
     prior_payments: Decimal
     steps: list[str] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
+    coverage_labels: dict[str, str] = field(default_factory=lambda: dict(COVERAGE_NAMES))
 
     @property
     def pay_now(self) -> Decimal:
@@ -219,9 +247,9 @@ def settle(
         c.acv = c.rcv - c.depreciation
         c.limit = policy.limits.get(c.coverage)
         if c.coverage not in policy.settlement:
-            issues.append(f"No settlement basis given for {COVERAGE_NAMES[c.coverage]}; treated as actual cash value.")
+            issues.append(f"No settlement basis given for {policy.coverage_labels[c.coverage]}; treated as actual cash value.")
         if c.limit is None:
-            issues.append(f"No limit given for {COVERAGE_NAMES[c.coverage]}; not capped.")
+            issues.append(f"No limit given for {policy.coverage_labels[c.coverage]}; not capped.")
 
     # Florida: a total loss of the dwelling is paid at replacement cost with no holdback.
     if state == "FL" and total_loss_dwelling and "A" in res and res["A"].settlement == "rc_holdback":
@@ -258,7 +286,7 @@ def settle(
                 c.capped = True
             setattr(c, f"pay_{when}", money(pay))
 
-        name = COVERAGE_NAMES[cov]
+        name = policy.coverage_labels[cov]
         steps.append(
             f"{name}: replacement cost ${c.rcv:,} less depreciation ${c.depreciation:,} "
             f"= actual cash value ${c.acv:,}."
@@ -291,7 +319,8 @@ def settle(
                 f"receipts process the policyholder was told about before binding ({FL_CONTENTS}2.)."
             )
 
-    s = Settlement(res, policy.deductible, policy.deductible_note, money(prior_payments), steps, issues)
+    s = Settlement(res, policy.deductible, policy.deductible_note, money(prior_payments), steps, issues,
+                   coverage_labels=policy.coverage_labels)
     return s
 
 
@@ -343,7 +372,7 @@ def render(claim: dict, s: Settlement) -> str:
         if cov in s.coverages:
             c = s.coverages[cov]
             out.append(
-                f"{COVERAGE_NAMES[cov].ljust(32)}{c.rcv:>13,}{c.depreciation:>12,}{c.acv:>13,}"
+                f"{s.coverage_labels[cov].ljust(32)}{c.rcv:>13,}{c.depreciation:>12,}{c.acv:>13,}"
                 f"{c.deductible_now:>11,}{c.pay_now:>13,}{c.held_back:>12,}"
             )
     out.append("-" * 106)

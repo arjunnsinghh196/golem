@@ -15,10 +15,15 @@ python -m golem.deadlines data/claims/examples/fl-wind-001.yaml --as-of 2027-02-
 
 **2. Payout maths** (Achievement 2). Give it the policy and the estimate; it works out
 replacement cost, depreciation, actual cash value, the deductible, limits, what's payable now and
-what's held back until repairs are done, step by step.
+what's held back until repairs are done, step by step. The maths runs on ISO coverage letters
+(A dwelling, B other structures, C personal property, D loss of use), but a form can rename them
+for display: the TFPA form, for one, calls personal property "Coverage B", so its table says so
+while the sums are unchanged. A form sets this with `coverage_labels` in its map; a claim file can
+override with `policy.coverage_labels`.
 
 ```
-python -m golem.payout data/claims/examples/tx-water-001.yaml
+python -m golem.payout data/claims/examples/tx-water-001.yaml      # ISO names
+python -m golem.payout data/claims/examples/tx-rain-tfpa-001.yaml  # TFPA names (Coverage B = contents)
 ```
 
 **3. The adjuster's review sheet.** 42 deadline scenarios aimed at the hard cases (holidays,

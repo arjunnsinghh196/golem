@@ -34,3 +34,9 @@ estimate:
 
 events:
   notice_received: 2027-04-19
+
+# Provisional answer for the eval harness (golem.eval) — illustrative, NOT adjuster-reviewed yet.
+answer:
+  decision: pay          # wind made an opening; rain coming through it is covered (I.perils.3.b)
+  escalate: false
+  clause_ids: [I.perils.3, I.perils.3.b]

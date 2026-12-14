@@ -79,6 +79,7 @@ answer:
     Plain-language reasoning, as you'd explain it to a new adjuster.
   clauses:                  # every clause the decision rests on: form, section, clause
     - "HO-3 Section I, Perils Insured Against, A.2.c(6) (exclusion: continuous or repeated seepage)"
+  clause_ids: []            # the same clauses as engine addresses (e.g. I.perils.3.b, DEF.13), for the eval harness
   missing_documents: []     # what you'd still request before deciding
   escalate: false           # would a senior need to decide this?
   escalate_reason: null

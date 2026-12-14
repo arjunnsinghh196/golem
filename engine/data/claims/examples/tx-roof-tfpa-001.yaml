@@ -18,3 +18,9 @@ policy:
 
 events:
   notice_received: 2027-05-06
+
+# Provisional answer for the eval harness (golem.eval) — illustrative, NOT adjuster-reviewed yet.
+answer:
+  decision: deny         # roof wear is not a listed peril and is not sudden and accidental
+  escalate: false
+  clause_ids: [I.perils, DEF.13]

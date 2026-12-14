@@ -1,1 +1,1 @@
-"""Score Golem against the plain-model baseline on held-out claims. (Not built yet.)"""
+"""Golem vs a plain-prompt baseline on scored practice claims (Achievement 3)."""

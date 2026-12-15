@@ -6,6 +6,8 @@ site/golem3d.js
 site/logos/
 # local Claude settings
 .claude/settings.local.json
+# local Claude config inside the web app
+engine/web/.claude/
 
 # internal plan, kept local
 plan.md

@@ -10,21 +10,31 @@ permissions:
   pages: write
   id-token: write
 
+# Let a running deploy finish rather than cancelling it; only one at a time.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Build job: package the site/ folder as the Pages artifact.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # Deploy job: runs only after build, so the artifact's metadata is fully
+  # registered before deploy-pages queries it (avoids the "No artifacts named
+  # github-pages were found" metadata race that the single-job form hit).
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

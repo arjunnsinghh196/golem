@@ -26,6 +26,8 @@ body::after {
   position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background: url(/night-scene.webp) right top / cover no-repeat;
   opacity: 0.5;
+  /* warm the grey-blue night sky into the page's deep brown (keeps the moon golden) */
+  filter: sepia(0.55) saturate(1.5) hue-rotate(-14deg) brightness(0.92);
 }
 
 /* ---- A little life: gentle entrances, hover depth, a soft badge pulse. -------- */

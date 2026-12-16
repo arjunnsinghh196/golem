@@ -40,8 +40,8 @@ li{margin:6px 0}
 .odot circle{fill:var(--clay)}.odot rect{fill:#fbf3e2}
 :root[data-theme="dark"] .odot circle{fill:#e0895c}:root[data-theme="dark"] .odot rect{fill:#2a1f16}
 /* hand-painted watercolor day/night sketch — the same page scene as the home page */
-.nightscene{position:fixed;inset:0;z-index:-2;display:none;pointer-events:none;opacity:.8;background:url(img/night-scene.webp) right top/cover no-repeat}
-.dayscene{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none;opacity:.5;background:url(img/day-scene.png) right top/cover no-repeat}
+.nightscene{position:fixed;inset:0;z-index:-2;display:none;pointer-events:none;opacity:.5;background:url(img/night-scene.webp) right top/cover no-repeat;filter:sepia(.55) saturate(1.5) hue-rotate(-14deg) brightness(.92)}
+.dayscene{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none;opacity:.5;background:url(img/day-scene.webp) right top/cover no-repeat}
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) .nightscene{display:block}
   :root:not([data-theme="light"]) .dayscene{display:none}

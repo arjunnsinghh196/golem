@@ -107,9 +107,9 @@ p{text-wrap:pretty}
 .js .hero .ln:nth-child(2){animation-delay:.1s}.js .hero .sub{animation-delay:.22s}.js .hero .ctas{animation-delay:.32s}.js .hero .proof{animation-delay:.42s}.js .hero .comingnext{animation-delay:.52s}
 @keyframes rise{from{opacity:0;translate:0 22px}to{opacity:1;translate:0 0}}
 /* hand-painted watercolor night sky: the dark-mode page background */
-.nightscene{position:fixed;inset:0;z-index:-2;display:none;pointer-events:none;opacity:.5;background:url(img/night-scene.webp) right top/cover no-repeat}
+.nightscene{position:fixed;inset:0;z-index:-2;display:none;pointer-events:none;opacity:.5;background:url(img/night-scene.webp) right top/cover no-repeat;filter:sepia(.55) saturate(1.5) hue-rotate(-14deg) brightness(.92)}
 /* hand-painted watercolor day sky: the light-mode page background (shown by default, hidden in dark) */
-.dayscene{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none;opacity:.5;background:url(img/day-scene.png) right top/cover no-repeat}
+.dayscene{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none;opacity:.5;background:url(img/day-scene.webp) right top/cover no-repeat}
 /* soft legibility wash behind the hero text so type never gets lost over the scene (light default) */
 .herowash{position:absolute;left:50%;top:-100px;width:min(1180px,132%);height:calc(100% + 140px);transform:translateX(-50%);z-index:-1;pointer-events:none;background:radial-gradient(58% 54% at 50% 44%,rgba(245,236,214,.5),rgba(245,236,214,.16) 48%,transparent 72%)}
 

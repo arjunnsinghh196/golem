@@ -118,8 +118,9 @@ is a FastAPI layer that reshapes what the engine already produces — it decides
 `engine/web/` is the React/Vite front end. It shows a claims queue worked from the practice claims,
 the end-to-end worksheet (facts with checked quotes, the coverage walk with clickable clause
 citations, deadlines, payout), and lets you upload a claim's documents to read the facts and re-run
-coverage. It wears the Golem brand identity: cream/ink/terracotta/leaf, the landing page's wordmark
-and type, watercolor golem sketches for the loading and empty states.
+coverage. Its visual system matches the marketing and product pages: dark cocoa surfaces, cream
+text, clay accents, and subdued watercolor behind the work area. Loading and empty states use CSS
+icons and a spinner; the compact footer uses the same solid cocoa surface.
 
 ```
 pip install -r golem/web/requirements.txt    # once

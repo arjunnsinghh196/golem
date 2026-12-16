@@ -98,6 +98,41 @@ export interface Recommendation {
   clauses: string[]
 }
 
+export type AdjusterDecision = 'pay' | 'pay_in_part' | 'deny' | 'reserve_rights' | 'need_more_info'
+
+export interface DecisionInput {
+  decision: AdjusterDecision
+  actor: string
+  amount: string | null
+  reason: string
+  as_of?: string | null
+}
+
+export interface DecisionResult {
+  seq: number
+  at: string
+  claim_id: string
+  actor: string
+  action: 'approve' | 'edit'
+  is_correction: boolean
+  recommended: { decision: string; amount: string | null; clauses: string[] }
+  final: { decision: string; amount: string | null }
+  reason: string
+}
+
+export interface AuditLog {
+  claim_id: string
+  entries: DecisionResult[]
+  corrections: number
+  chain_intact: boolean
+  problems: string[]
+}
+
+export interface Letters {
+  missing_documents: string
+  coverage: string
+}
+
 export interface WorkFile {
   claim_id: string
   state: string

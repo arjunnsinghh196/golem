@@ -1,17 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconBell, IconSearch, IconSettings, IconCheck } from './icons'
 
-// The product-world chrome: the wordmark, the pill nav (only Claims is live; the rest read as
-// "soon"), and the right-hand cluster — a working search, a notifications bell fed by the real
-// needs-attention claims, a settings popover, and the avatar menu.
+// Product chrome for the practice claims workspace: navigation, claim search, attention notices,
+// view settings, and the local demo account menu.
 
-const NAV = [
-  { key: 'overview', label: 'Overview', soon: true },
-  { key: 'work', label: 'Work Queue', soon: true },
-  { key: 'policies', label: 'Policies', soon: true },
-  { key: 'quotes', label: 'Quotes', soon: true },
-  { key: 'claims', label: 'Claims', soon: false },
-]
+const NAV = [{ key: 'claims', label: 'Claims' }]
 
 export interface Note { id: string; text: string; tone: 'terra' | 'amber' | 'slate' }
 
@@ -64,16 +57,7 @@ export default function TopNav(p: Props) {
       </button>
 
       <nav className="topnav__pills" aria-label="Sections">
-        {NAV.map((n) => (
-          <span
-            key={n.key}
-            className={`pill${!n.soon ? ' pill--active' : ''}${n.soon ? ' pill--soon' : ''}`}
-            title={n.soon ? 'Coming soon' : undefined}
-          >
-            {n.label}
-            {n.soon && <span className="pill__soon">soon</span>}
-          </span>
-        ))}
+        {NAV.map((n) => <span key={n.key} className="pill pill--active" aria-current="page">{n.label}</span>)}
       </nav>
 
       <div className="topnav__right" ref={rootRef}>
@@ -143,12 +127,12 @@ export default function TopNav(p: Props) {
         {/* Avatar */}
         <div className="iconmenu">
           <button type="button" className="topnav__avatar" aria-label="Your account"
-                  aria-expanded={menu === 'avatar'} onClick={() => toggle('avatar')}>AD</button>
+                  aria-expanded={menu === 'avatar'} onClick={() => toggle('avatar')}>P</button>
           {menu === 'avatar' && (
             <div className="pop pop--menu pop--right" role="dialog" aria-label="Account">
               <div className="pop__who">
-                <span className="topnav__avatar topnav__avatar--sm" aria-hidden>AD</span>
-                <div><strong>Adjuster Demo</strong><span className="pop__meta">Supervisor</span></div>
+                <span className="topnav__avatar topnav__avatar--sm" aria-hidden>P</span>
+                <div><strong>Practice user</strong><span className="pop__meta">Local demo workspace</span></div>
               </div>
               <button type="button" className="pop__item"><IconCheck /> Practice workspace</button>
               <button type="button" className="pop__item pop__item--sep" onClick={p.onSignOut}>Sign out</button>

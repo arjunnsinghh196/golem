@@ -3,6 +3,8 @@ import type { Coverage, Deadline, Extraction, Payout, WorkFile } from '../types'
 import { factValue, longDate, money } from '../format'
 import Citation from './Citation'
 import { DecisionChip } from './chips'
+import DecisionPanel from './DecisionPanel'
+import LettersPanel from './LettersPanel'
 import UploadPanel from './UploadPanel'
 
 const OUTCOME_MARK: Record<string, string> = { ok: '✓', fails: '✕', unknown: '?', note: '·' }
@@ -258,6 +260,9 @@ export default function Worksheet({ wf, onBack, onUpdate }: WorksheetProps) {
           <PayoutTable p={wf.payout} />
         </Section>
       )}
+
+      {wf.coverage && <DecisionPanel key={`${wf.claim_id}:${wf.recommendation.decision}:${wf.recommendation.amount ?? ''}`} wf={wf} />}
+      {wf.coverage && <LettersPanel claimId={wf.claim_id} asOf={wf.as_of} />}
 
       {wf.notes.length > 0 && (
         <Section title="Not in this file">

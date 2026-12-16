@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { QueueResponse, QueueRow } from '../types'
-import { money } from '../format'
+import { longDate, money } from '../format'
 import { VerdictChip } from './chips'
-import { IconInbox, IconAlert, IconClock, IconDollar, IconChevron, IconShield } from './icons'
+import { IconInbox, IconAlert, IconClock, IconDollar, IconShield } from './icons'
 
 /* ------------------------------------------------------------------ *
  * Everything here is derived from the real practice claims. Stage and
@@ -220,28 +220,28 @@ export default function Queue({ data, onOpen, search, attentionOnly }: Props) {
   return (
     <div className="queue">
       <div className="queue__head">
-        <h1>Claims Queue</h1>
-        <div className="queue__controls">
-          <button type="button" className="ctrl" title="Supervisor view">
-            <span className="ctrl__k">Supervisor:</span> View <IconChevron width={14} height={14} />
-          </button>
-          <button type="button" className="ctrl" title="Practice data is a fixed snapshot">
-            <span className="ctrl__k">Date range:</span> Last 30 days <IconChevron width={14} height={14} />
-          </button>
+        <div className="queue__title">
+          <p className="queue__eyebrow">Property claims · practice workspace</p>
+          <h1>Claims workbench</h1>
+          <p className="queue__intro">Review the file, check the cited rules, and record the adjuster’s decision.</p>
+        </div>
+        <div className="queue__context">
+          <span className="context-chip">TX · FL deadline rules</span>
+          <span className="context-date">Snapshot as of {longDate(data.as_of)}</span>
         </div>
       </div>
 
       <div className="stats">
         <StatCard icon={<IconInbox />} label="Total Claims in Queue" value={data.total}
                   note={`${data.total} practice claim${data.total === 1 ? '' : 's'}`} />
-        <StatCard icon={<IconAlert />} label="SLA Breached" value={nBreached} tone="terra"
+        <StatCard icon={<IconAlert />} label="Deadlines Past Due" value={nBreached} tone="terra"
                   note="files past a deadline"
                   chip={totalOverdue ? { text: `${totalOverdue} overdue`, tone: 'terra' } : undefined} />
-        <StatCard icon={<IconClock />} label="SLA at Risk" value={nAtRisk} tone="amber"
-                  note="act-now or open questions"
+        <StatCard icon={<IconClock />} label="Deadlines to Review" value={nAtRisk} tone="amber"
+                  note="act-by dates or open questions"
                   chip={totalQuestions ? { text: `${totalQuestions} questions`, tone: 'amber' } : undefined} />
-        <StatCard icon={<IconDollar />} label="Payable Now" value={money(String(payable))} tone="leaf"
-                  note={`across ${nPayable} covered file${nPayable === 1 ? '' : 's'}`} />
+        <StatCard icon={<IconDollar />} label="Engine Estimate" value={money(String(payable))} tone="leaf"
+                  note={`net now across ${nPayable} practice file${nPayable === 1 ? '' : 's'} · not a payment`} />
       </div>
 
       <div className="queue__body">
@@ -285,7 +285,7 @@ export default function Queue({ data, onOpen, search, attentionOnly }: Props) {
                       <input type="checkbox" aria-label="Select all" checked={allChecked} onChange={toggleAll} />
                     </th>
                     <th>Claim</th><th>Priority</th><th>Coverage</th><th>Stage</th>
-                    <th>Exposure</th><th>Action</th>
+                    <th>Engine estimate</th><th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -384,13 +384,13 @@ export default function Queue({ data, onOpen, search, attentionOnly }: Props) {
             </div>
           </div>
 
-          {/* SLA Status Distribution */}
+          {/* Deadline status distribution */}
           <div className="rail-card">
-            <h3>SLA status distribution</h3>
+            <h3>Deadline status</h3>
             <div className="slastat">
-              <div><span className="slastat__n slastat__n--terra">{nBreached}</span><span className="slastat__k">Breached</span></div>
-              <div><span className="slastat__n slastat__n--amber">{nAtRisk}</span><span className="slastat__k">At risk</span></div>
-              <div><span className="slastat__n slastat__n--leaf">{nOnTrack}</span><span className="slastat__k">On track</span></div>
+              <div><span className="slastat__n slastat__n--terra">{nBreached}</span><span className="slastat__k">Past due</span></div>
+              <div><span className="slastat__n slastat__n--amber">{nAtRisk}</span><span className="slastat__k">Needs review</span></div>
+              <div><span className="slastat__n slastat__n--leaf">{nOnTrack}</span><span className="slastat__k">No current flags</span></div>
             </div>
           </div>
 

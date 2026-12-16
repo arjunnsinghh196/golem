@@ -34,22 +34,16 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
   the deadlines table, and the payout maths.
 - **Read documents** — upload a claim's `.txt` documents (first notice of loss, inspection notes);
   the fact reader pulls the facts, checks every quote, and the coverage walk re-runs.
+- **Decide and audit** — choose the recommended or alternative path, record an approval or a
+  correction with its reason, and verify the hash-chained audit log.
+- **Letters** — load and review the missing-documents and coverage drafts before completing and
+  signing them.
 
 ## Identity
 
-The two-worlds brand: cream/off-white surfaces, dark ink text, **terracotta** for actions and
-AI-generated elements, **leaf green** for verified/covered states. The wordmark and type match the
-landing page (Bricolage Grotesque wordmark, Newsreader titles, Geist body). The layout follows a
-CANOPY-style supervisor dashboard — KPI cards, filter tabs, a queue table, an at-risk panel and a
-right rail of distributions/charts — but **every figure is derived from the real practice claims**
-(SLA/at-risk/priority/stage from the engine's coverage verdict, deadline counts, open questions and
-documents); no invented people, aging dates or history. A warm watercolor sky (`public/bg-sky.webp`,
-matching the marketing site's day scene) sits full-bleed behind the app at 30% opacity (`.app__bg`);
-opaque cards sit on top so tables read crisply. A full-width footer closes the page, with the
-golem mascot (`public/golem-mascot.webp`, from the marketing site) standing up out of it. Gentle
-entrances, hover lift, a soft mascot bob and a soft
-badge pulse add life (all disabled under `prefers-reduced-motion`). No gradients, no glow, no
-floating bubbles. (Design decision recorded in Claude's project memory.)
+The marketing homepage, product page, and engine app share a cocoa, cream, and clay visual system. The two site pages default to dark mode while respecting a saved theme choice. Their watercolor scenes stay subdued behind the content; the engine sky image is at 12% opacity. Solid cocoa surfaces, cream text, and clay accents carry across the prototype notice and footer. The engine footer follows the product page's compact brand, product-label, and status treatment.
+
+The queue and worksheet remain solid, high-contrast work surfaces. Dashboard figures come from the practice claims (SLA, at-risk, priority, stage, deadline counts, open questions, and documents); there are no invented people or history. Gentle entrances and hover motion respect prefers-reduced-motion.
 
 ## Layout
 
@@ -64,12 +58,14 @@ src/
     Login.tsx         brand sign-in gate (demo: any details continue; no auth backend yet)
     Queue.tsx         the CANOPY-style dashboard (KPIs, tabs, table, at-risk, rail charts)
     Worksheet.tsx     the end-to-end worksheet
+    DecisionPanel.tsx choose/record an option and verify the audit chain
+    LettersPanel.tsx  load and review the missing-docs and coverage drafts
     UploadPanel.tsx   upload documents -> facts -> re-run coverage
     Citation.tsx      a clause address + the form's quoted words
     chips.tsx         verdict / decision status chips
     icons.tsx         inline stroke icons for the product chrome
-public/bg-sky.webp   the watercolor sky background (site day-scene style, 30%)
-public/golem-mascot.webp  the clay golem mascot (from the site), standing in the footer
+public/bg-sky.webp   the subdued watercolor sky background (12% opacity)
+public/golem-mascot.webp  the clay golem image asset retained from the earlier footer design
 ```
 
 ## API (from `../golem/web/app.py`)

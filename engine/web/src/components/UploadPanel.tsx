@@ -123,7 +123,7 @@ export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Prop
             <button type="button" className="btn btn--ghost" onClick={() => { setOpen(false); setFiles([]); setError(null) }}>
               Cancel
             </button>
-            <span className="upload__note">Documents go to the model provider. Practice claims only.</span>
+            <span className="upload__note">Practice text only. Files go to the selected model provider and are saved locally.</span>
           </div>
         </>
       )}

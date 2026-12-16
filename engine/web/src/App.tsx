@@ -61,7 +61,7 @@ export default function App() {
 
   return (
     <div className="app">
-      {/* Watercolor sky behind the app (site day-scene style), full-bleed at 30%. */}
+      {/* Same watercolor night scene as the site (dark mode), full-bleed at 50%. */}
       <div className="app__bg" aria-hidden />
       <TopNav
         onHome={home}
@@ -70,7 +70,12 @@ export default function App() {
         attentionOnly={attentionOnly} onAttentionOnly={setAttentionOnly}
         asOfLabel={longDate(AS_OF)} onSignOut={signOut}
       />
-      <main className="app__main">
+      <aside className="prototype-banner" aria-label="Prototype data notice">
+        <span className="prototype-banner__mark" aria-hidden="true">i</span>
+        <p><strong>Practice workspace.</strong> This local prototype uses synthetic claims. Do not upload real policyholder documents; document text is sent to the selected model provider for extraction.</p>
+        <span className="prototype-banner__scope">Coverage map: TX FAIR Plan</span>
+      </aside>
+      <main id="main" className="app__main">
         {error && <div className="banner banner--error">{error}</div>}
 
         {openId ? (

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works · Golem</title>
+<meta name="description" content="How Golem learns a field: it looks up the rules that apply, writes its recommendation from them with the clause cited, does the maths itself, and stops when it isn't sure.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<script>try{const t=localStorage.getItem('golem-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+  :root{--s1:#c0602f;--s2:#2f73a8}
+  main{max-width:1000px}
+  .lead{color:#3d362d;max-width:66ch;margin:0 0 4px}
+  .mono{font-family:var(--mono)}
+  .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  /* Underline flourish, drawn static (no scroll JS on this page) */
+  .ul{position:relative;white-space:nowrap}
+  .ul svg{position:absolute;left:-3%;width:106%;bottom:-.16em;height:.32em;overflow:visible;pointer-events:none}
+  .ul path{fill:none;stroke:var(--clay);stroke-width:3;stroke-linecap:round}
+  /* Pipeline */
+  .pipeline{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative}
+  .pipeline::before{content:"";position:absolute;left:6%;right:6%;top:46px;border-top:1.5px dashed #2b272140;z-index:0}
+  .pipeline li{position:relative;z-index:1;padding:18px;font-size:14px;line-height:1.55;background:#fffaf0cc;border:1px solid #2b27211f;border-radius:9px;box-shadow:0 1px 2px #3a2a1410}
+  .pipeline li:nth-child(odd){rotate:-.6deg}.pipeline li:nth-child(even){rotate:.5deg}
+  .pipeline .n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2b2721;color:#f7efdc;font:500 11.5px var(--mono);margin-bottom:12px}
+  .pipeline h3{font:500 20px var(--serif);margin:0 0 8px}
+  .pipeline p{margin:0 0 12px;color:#4a4237}
+  .pipeline code{font:500 11.5px var(--mono);color:var(--clay);background:#a4532d12;padding:3px 7px;border-radius:4px}
+  /* Chart + metric */
+  .techgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,30px);margin-top:clamp(24px,3.5vw,36px)}
+  .chartcard,.metric{padding:clamp(20px,3vw,28px);background:#fffaf0cc;border:1px solid #2b27211f;border-radius:10px;box-shadow:0 1px 2px #3a2a1410}
+  .chartcard h3{font:500 24px var(--serif);margin:0 0 4px}
+  .subh{margin:0 0 14px;font-size:14px;color:#6c604f}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 10px;padding:0;list-style:none;font-size:13.5px;color:#2b2721}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+  .chartwrap{position:relative}
+  .chartwrap svg{display:block;width:100%;height:auto;overflow:visible}
+  .chartwrap .grid line{stroke:#2b27211a}
+  .chartwrap .axis text{font:400 11px var(--mono);fill:#6c604f}
+  .chartwrap .bar{transition:opacity .15s}
+  .chartwrap.hov .bar{opacity:.35}.chartwrap.hov .bar.on{opacity:1}
+  .tip{position:absolute;pointer-events:none;background:#2b2721;color:#f7efdc;font-size:12.5px;line-height:1.35;padding:7px 10px;border-radius:7px;white-space:nowrap;translate:-50% calc(-100% - 10px);opacity:0;transition:opacity .12s}
+  .tip.on{opacity:1}
+  .tip b{font:500 12.5px var(--mono)}
+  .metric .eyebrow{margin-bottom:6px}
+  .metric h3{font:500 24px var(--serif);margin:0 0 4px}
+  .big{display:block;font:400 clamp(56px,7vw,84px)/1 var(--serif);letter-spacing:-.03em;color:var(--green);margin:14px 0 10px}
+  .metric p{margin:0 0 12px;font-size:15px;color:#4a4237}
+  .formula{display:block;margin:14px 0 16px;padding:12px 14px;border-radius:8px;background:#2b27210a;box-shadow:inset 0 0 0 1px #2b27211a;font:400 13px/1.6 var(--mono);color:#2b2721}
+  .scale3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:12.5px;color:#6c604f}
+  .scale3 b{display:block;font:500 15px var(--mono);color:#2b2721}
+  /* Why now */
+  .whynow{margin-top:clamp(36px,5vw,54px);padding-top:clamp(26px,4vw,38px);border-top:1px solid #2b27211f}
+  .whynow h2{margin-top:0}
+  .whynow p{color:#3d362d;max-width:70ch}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:34px 0 0}
+  /* The content card stays light in both themes, so keep its pills dark-on-paper. */
+  .card .pill.light{color:#2b2721;border-color:#2b272140;background:#fffaf0aa}
+  .card .pill.light:hover{background:#fffaf0}
+  .card .pill.dark{background:#2b2721;color:#f7efdc}
+  .card .pill.dark:hover{background:#463d32}
+  @media(max-width:820px){.pipeline{grid-template-columns:1fr 1fr}.pipeline::before{display:none}.techgrid{grid-template-columns:1fr}}
+  @media(max-width:520px){.pipeline{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="nightscene" aria-hidden="true"></div>
+<div class="dayscene" aria-hidden="true"></div>
+<header class="top"><a class="brand" href="index.html" aria-label="Golem home"><span class="wmk">g<svg class="odot" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/><rect x="18" y="8" width="2.6" height="14" rx="1.3"/></svg>lem</span></a>
+<nav aria-label="Site"><a href="product.html">Product</a><a href="faq.html">FAQ</a><a href="team.html">Team</a><a class="pill dark sm" href="index.html#join">Join the beta</a></nav></header>
+<main><div class="card">
+<span class="eyebrow">Under the hood</span>
+<h1>How Golem learns a <span class="ul">field<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 6C60 11 130 2 197 7"/></svg></span></h1>
+<p class="lead">Here’s what’s actually going on. Golem looks up the rules that apply, writes its recommendation straight from them with the clause cited, and does the maths itself. When the rules don’t give a clear answer, it stops and asks a human instead of guessing. It isn’t fine-tuned on your data; your rulebook sits outside the model, where you can read it and change it.</p>
+
+<ol class="pipeline">
+  <li><span class="n">01</span><h3>Parse</h3><p>Documents are split into clause-addressed chunks (section, effective date, jurisdiction), then embedded into a per-customer index. No training on your data; the rules stay external.</p><code>parse → embed</code></li>
+  <li><span class="n">02</span><h3>Index</h3><p>A retriever maps each case fact to the clauses it triggers. Thresholds, fee schedules and deadlines become typed checks the model must satisfy, not prose it can paraphrase away.</p><code>rules_index</code></li>
+  <li><span class="n">03</span><h3>Ground</h3><p>On a case, Golem retrieves the governing clauses and drafts a recommendation with inline citations. Every figure is recomputed in code, never copied; any claim without a source is dropped.</p><code>retrieve → cite</code></li>
+  <li><span class="n">04</span><h3>Verify</h3><p>A second pass re-checks each citation against the facts and the arithmetic. Below a confidence threshold, or when rules conflict, Golem abstains and escalates instead of guessing.</p><code>verify + abstain</code></li>
+  <li><span class="n">05</span><h3>Learn</h3><p>Senior corrections are logged as <span class="mono">(case, decision, fix)</span> triples, replayed in evals on held-out cases, and used to tune retrieval and prompts. Per-operator competency is tracked alongside.</p><code>eval + feedback</code></li>
+</ol>
+
+<div class="techgrid">
+  <figure class="chartcard" style="margin:0">
+    <h3 id="charth">Time to a correct decision</h3>
+    <p class="subh">Share of cases closed within each time range. Illustrative data: a three-week trainee with Golem against the same trainee unassisted.</p>
+    <ul class="legend"><li><i style="background:var(--s1)"></i>Trainee + Golem · median 12 min</li><li><i style="background:var(--s2)"></i>Trainee, unassisted · median 34 min</li></ul>
+    <div class="chartwrap" id="chart"><div class="tip" id="tip" role="status"></div></div>
+    <table class="sr" id="charttable"><caption>Share of cases by time to a correct decision, illustrative</caption></table>
+  </figure>
+  <div class="metric">
+    <span class="eyebrow">The one number</span>
+    <h3>Agreement with senior review</h3>
+    <span class="big">≈ 97%</span>
+    <p>How often a Golem-assisted decision matches an independent senior review of the same case. Below that bar, we don’t ship.</p>
+    <code class="formula">agreement = matches / cases_reviewed</code>
+    <div class="scale3"><div><b>~80%</b>a junior alone</div><div><b>97%</b>our bar</div><div><b>100%</b>a senior</div></div>
+  </div>
+</div>
+
+<section class="whynow" aria-labelledby="whyh">
+  <span class="eyebrow">Why now</span>
+  <h2 id="whyh">For the first time, the rulebook is <span class="ul">machine-readable<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 7C55 3 130 11 197 5"/></svg></span>.</h2>
+  <p>AI can finally read a field’s regulations and precedent, reason over them, cite the clause behind every call, and stop when it isn’t sure, reliably enough to sit in front of a real decision. Meanwhile the cost of expert labor only climbs. The expertise gap is widening at the exact moment the tool to close it arrives.</p>
+</section>
+
+<div class="cta">
+  <a class="pill dark" href="index.html#join">Request a walkthrough</a>
+  <a class="pill light" href="product.html">Explore the product</a>
+</div>
+</div></main>
+<p class="foot">© 2026 Golem · <a href="index.html">Home</a> · <a href="product.html">Product</a> · <a href="faq.html">FAQ</a> · <a href="team.html">Team</a></p>
+<script>
+const $ = (s) => document.querySelector(s);
+/* ---------- time-to-decision chart (illustrative) ---------- */
+(() => {
+  const B = ['<5', '5-15', '15-30', '30-45', '45-60', '60+'];
+  const S = [{ n: 'Trainee + Golem', c: 'var(--s1)', v: [22, 40, 24, 9, 3, 2] }, { n: 'Trainee, unassisted', c: 'var(--s2)', v: [3, 14, 28, 26, 18, 11] }];
+  const W = 560, H = 250, l = 40, r = 8, t = 10, b = 30, pw = W - l - r, ph = H - t - b, max = 40, gw = pw / B.length, bw = 20, gap = 2;
+  const y = v => t + ph - v / max * ph;
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="charth"><g class="grid">`;
+  for (let v = 0; v <= max; v += 10) s += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}"/>`;
+  s += '</g><g class="axis">';
+  for (let v = 0; v <= max; v += 10) s += `<text x="${l - 8}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`;
+  B.forEach((lb, i) => s += `<text x="${l + gw * i + gw / 2}" y="${H - 8}" text-anchor="middle">${lb}</text>`);
+  s += '</g>';
+  B.forEach((lb, i) => S.forEach((se, k) => {
+    const x = l + gw * i + gw / 2 - bw - gap / 2 + k * (bw + gap), v = se.v[i], yy = y(v), h = t + ph - yy, rr = Math.min(4, h);
+    s += `<path class="bar" data-i="${i}" data-k="${k}" fill="${se.c}" d="M${x},${t + ph}V${yy + rr}Q${x},${yy} ${x + rr},${yy}H${x + bw - rr}Q${x + bw},${yy} ${x + bw},${yy + rr}V${t + ph}Z"/>`;
+    s += `<rect class="hit" data-i="${i}" data-k="${k}" x="${x - 1}" y="${t}" width="${bw + 2}" height="${ph}" fill="transparent"/>`;
+  }));
+  s += '</svg>';
+  const wrap = $('#chart'), tip = $('#tip');
+  wrap.insertAdjacentHTML('afterbegin', s);
+  const svg = wrap.querySelector('svg');
+  svg.addEventListener('pointermove', e => {
+    const h = e.target.closest('.hit');
+    if (!h) { wrap.classList.remove('hov'); tip.classList.remove('on'); return; }
+    const i = +h.dataset.i, k = +h.dataset.k;
+    wrap.classList.add('hov'); wrap.querySelectorAll('.bar').forEach(p => p.classList.toggle('on', +p.dataset.i === i && +p.dataset.k === k));
+    const rb = h.getBoundingClientRect(), rw = wrap.getBoundingClientRect(), bar = wrap.querySelector(`.bar[data-i="${i}"][data-k="${k}"]`).getBoundingClientRect();
+    tip.innerHTML = `${S[k].n}<br>${B[i]} min: <b>${S[k].v[i]}%</b>`;
+    tip.style.left = (rb.left - rw.left + rb.width / 2) + 'px'; tip.style.top = (bar.top - rw.top) + 'px'; tip.classList.add('on');
+  });
+  svg.addEventListener('pointerleave', () => { wrap.classList.remove('hov'); tip.classList.remove('on'); });
+  $('#charttable').insertAdjacentHTML('beforeend', `<tr><th>Minutes to a correct decision</th>${S.map(x => `<th>${x.n}</th>`).join('')}</tr>` + B.map((lb, i) => `<tr><td>${lb}</td>${S.map(x => `<td>${x.v[i]}%</td>`).join('')}</tr>`).join(''));
+})();
+</script>
+</body>
+</html>

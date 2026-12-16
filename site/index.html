@@ -87,12 +87,12 @@ p{text-wrap:pretty}
 .pill.light:hover{background:#fffaf0}
 .pill:active{transform:scale(.98)}
 .mast nav .pill{padding:0 18px}
-.themebtn{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:90;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fffaf0;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,box-shadow .15s;box-shadow:0 8px 20px -8px #3a2a1466}
+.themebtn{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fffaf0;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s}
 .themebtn:hover{background:#fffaf0}
 .themebtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .themebtn .sun{display:none}
 .isdark .themebtn .sun{display:block}.isdark .themebtn .moon{display:none}
-.isdark .themebtn{background:#30241b;border-color:#5a4635;box-shadow:0 8px 22px -8px #000a}
+.isdark .themebtn{background:#30241b;border-color:#5a4635}
 
 /* hero tagline */
 .hero{position:relative;max-width:980px;margin:0 auto;padding:clamp(44px,7vw,92px) 24px 0;text-align:center}
@@ -778,13 +778,15 @@ body::after{opacity:.08}
 .flow li+li::before{border-color:#d77c52}
 :root[data-theme="dark"] .flow::before{background:radial-gradient(120% 90% at 50% 48%,rgba(18,12,7,.5),rgba(18,12,7,.22) 55%,transparent 82%)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flow::before{background:radial-gradient(120% 90% at 50% 48%,rgba(18,12,7,.5),rgba(18,12,7,.22) 55%,transparent 82%)}}
-footer.site-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:none;margin:40px 0 0;padding:24px max(24px,calc((100vw - 1180px)/2));color:#cdb999;background:#30241b;border-top:1px solid #5a4635;text-align:left;font:400 12px/1.5 var(--sans)}
+footer.site-foot{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;max-width:1180px;margin:56px auto 0;padding:24px 24px 40px;color:var(--muted);text-align:left;font:400 12px/1.5 var(--sans)}
 .site-foot .divider,.site-foot .sig,.site-foot .copy{display:none}
-.site-foot__brand{color:#f1e6d2!important;font:700 18px/1 "Bricolage Grotesque",var(--sans);letter-spacing:-.04em;text-decoration:none}
+.site-foot__mascot{flex:none;height:104px;width:auto;align-self:flex-end;margin:-36px -4px -6px 12px;filter:drop-shadow(0 10px 16px rgba(20,12,6,.3))}
+.site-foot__brand{color:var(--ink)!important;font:700 18px/1 "Bricolage Grotesque",var(--sans);letter-spacing:-.04em;text-decoration:none}
+.site-foot>span{color:var(--muted)}
 .site-foot nav{display:flex;gap:16px;flex-wrap:wrap}
-.site-foot nav a{color:#cdb999;text-decoration:none}
-.site-foot nav a:hover{color:#e7926a}
-@media(max-width:700px){.flow{grid-template-columns:1fr;padding:28px 24px}.flow li+li::before{display:none}footer.site-foot{flex-wrap:wrap;padding:22px 20px}.site-foot>span{order:3;width:100%}}
+.site-foot nav a{color:var(--muted);text-decoration:none}
+.site-foot nav a:hover{color:var(--clay)}
+@media(max-width:700px){.flow{grid-template-columns:1fr;padding:28px 24px}.flow li+li::before{display:none}footer.site-foot{flex-wrap:wrap;padding:22px 20px}.site-foot>span{order:3;width:100%}.site-foot__mascot{display:none}}
 /* Static presentation — all reveal-on-scroll and scroll-linked motion is off,
    so every section is shown in its final state (consistent with product + engine) */
 html{scroll-behavior:auto}
@@ -1218,6 +1220,7 @@ html{scroll-behavior:auto}
   <a class="site-foot__brand" href="index.html">Golem</a>
   <span>Claims workbench · practice environment</span>
   <nav aria-label="Footer"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="#join">Contact</a></nav>
+  <img class="site-foot__mascot" src="img/golem-idle.webp" alt="" width="280" height="522">
 </footer>
 
 <a class="totop" id="totop" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></a>

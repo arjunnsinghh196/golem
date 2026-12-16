@@ -310,6 +310,7 @@ export default function Queue({ data, onOpen, search, attentionOnly }: Props) {
                         </td>
                         <td onClick={() => onOpen(r.id)}>
                           <VerdictChip verdict={r.verdict} />
+                          {r.escalate && <span className="escalate-tag" title="A senior must decide this file">Escalate</span>}
                           {r.peril && <span className="cell-peril">{r.peril}</span>}
                         </td>
                         <td onClick={() => onOpen(r.id)}><span className="stage">{stage(r)}</span></td>

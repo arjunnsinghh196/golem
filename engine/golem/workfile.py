@@ -121,13 +121,10 @@ def _rule(ch: str = "=") -> str:
 
 
 def triage(wf: WorkFile) -> list[str]:
-    """The short 'what needs attention now' list at the top of the sheet."""
+    """The short 'what needs attention now' list at the top of the sheet: the operational to-dos.
+    Who-decides (escalate / review) is a separate call — see wf.escalation and the WHO DECIDES
+    block — so the two don't double-report the same signal."""
     out: list[str] = []
-    e = wf.escalation
-    if e is not None and e.escalate:
-        out.append("[^] ESCALATE TO A SENIOR: a senior must decide this file.")
-    elif e is not None and e.review:
-        out.append("[>] SENIOR REVIEW ADVISED before this goes out.")
     for d in wf.urgent_deadlines:
         if d.status == "missed":
             out.append(f"[!] MISSED: {d.title} (was due {d.due:%d %b}).")
@@ -139,12 +136,6 @@ def triage(wf: WorkFile) -> list[str]:
         out.append(f"[?] Need before deciding: {q}")
     for c in wf.confirm_before_paying:
         out.append(f"[~] Confirm before paying: {c}")
-    # Escalation signals the lines above don't already carry (conflicts, authority, splits, payout).
-    if e is not None:
-        shown = {"missing_facts", "confirm_before_paying", "missed_deadline"}
-        for t in e.triggers:
-            if t.code not in shown:
-                out.append(f"[^] {t.detail}" if t.severity == esc.MUST else f"[~] {t.detail}")
     if not out:
         out.append("Nothing flagged for immediate action.")
     return out

@@ -472,6 +472,39 @@ body::after {
 .triage__item--confirm { background: var(--amber-soft); color: var(--amber); }
 .triage__item--calm { background: var(--surface-2); color: var(--ink-soft); }
 
+/* Escalation — who decides (golem/escalate) */
+.escalation {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 16px 20px;
+}
+.escalation--escalate { border-left: 4px solid var(--terra); }
+.escalation--review { border-left: 4px solid var(--amber); }
+.escalation__head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.escalation__head strong { font-size: 14px; color: var(--ink); }
+.escalation__badge {
+  flex: none; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.escalation--escalate .escalation__badge { background: var(--terra-soft); color: var(--terra-ink); border: 1px solid var(--terra-line); }
+.escalation--review .escalation__badge { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); }
+.escalation__list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.escalation__item { display: flex; gap: 10px; font-size: 14px; color: var(--ink-soft); align-items: baseline; }
+.escalation__sev {
+  flex: none; width: 48px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.04em; padding-top: 1px;
+}
+.escalation__item--must .escalation__sev { color: var(--terra-ink); }
+.escalation__item--should .escalation__sev { color: var(--amber); }
+.escalation__clauses { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: 8px; }
+
+/* Escalate tag on a queue row */
+.escalate-tag {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  background: var(--terra-soft); color: var(--terra-ink); border: 1px solid var(--terra-line);
+  vertical-align: middle;
+}
+
 /* Citations */
 .citation { margin-top: 6px; }
 .clause {

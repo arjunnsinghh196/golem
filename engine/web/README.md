@@ -21,7 +21,8 @@ npm install
 npm run dev                                     # http://localhost:5173
 ```
 
-Vite proxies `/api` to `http://127.0.0.1:8000`, so the browser talks to one origin. Reading a
+Vite proxies `/api` to `http://127.0.0.1:8000`, so the browser talks to one origin (set `GOLEM_API`
+to point at a backend on another port — e.g. to run a second instance alongside a running one). Reading a
 claim's documents live needs a model key (`GROQ_API_KEY`, or Anthropic); everything else runs
 offline from the practice claims. Build with `npm run build` (runs `tsc` then Vite).
 
@@ -34,6 +35,10 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
   the deadlines table, and the payout maths.
 - **Read documents** — upload a claim's `.txt` documents (first notice of loss, inspection notes);
   the fact reader pulls the facts, checks every quote, and the coverage walk re-runs.
+- **Who decides** — an escalation banner on the worksheet (and an *Escalate* tag on the queue row)
+  when a senior must decide the file (missing facts, documents disagree, a deadline blown, an amount
+  over authority) or should review it (an exclusion to confirm, a split loss, a payout issue). It
+  reads the `escalation` field the API returns (`golem/escalate`).
 - **Decide and audit** — choose the recommended or alternative path, record an approval or a
   correction with its reason, and verify the hash-chained audit log.
 - **Letters** — load and review the missing-documents and coverage drafts before completing and
@@ -65,6 +70,7 @@ src/
     Queue.tsx         the CANOPY-style dashboard (KPIs, tabs, table, at-risk, rail charts)
     Worksheet.tsx     the end-to-end worksheet
     DecisionPanel.tsx choose/record an option and verify the audit chain
+    (Worksheet.tsx also renders the escalation "Who decides" banner)
     LettersPanel.tsx  load and review the missing-docs and coverage drafts
     UploadPanel.tsx   upload documents -> facts -> re-run coverage
     Citation.tsx      a clause address + the form's quoted words

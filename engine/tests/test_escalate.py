@@ -129,7 +129,8 @@ class FromWorkFile(unittest.TestCase):
     def test_rain_without_opening_asks_and_escalates(self):
         wf = self._wf(NEEDS_FACTS)
         self.assertTrue(wf.escalation.escalate)
-        self.assertTrue(any("ESCALATE" in line for line in triage(wf)))
+        # Escalation is its own call, not a triage line; triage keeps the operational to-do.
+        self.assertTrue(any("opening" in line for line in triage(wf)))
 
 
 if __name__ == "__main__":

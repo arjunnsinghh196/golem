@@ -96,6 +96,23 @@ export interface Recommendation {
   decision: string
   amount: string | null
   clauses: string[]
+  escalate?: boolean
+}
+
+export type EscalationLevel = 'escalate' | 'review' | 'none'
+
+export interface EscalationTrigger {
+  code: string
+  severity: 'must' | 'should'
+  detail: string
+  clauses: string[]
+}
+
+export interface Escalation {
+  level: EscalationLevel
+  escalate: boolean
+  review: boolean
+  triggers: EscalationTrigger[]
 }
 
 export type AdjusterDecision = 'pay' | 'pay_in_part' | 'deny' | 'reserve_rights' | 'need_more_info'
@@ -144,6 +161,7 @@ export interface WorkFile {
   coverage: Coverage | null
   deadlines: Deadline[]
   payout: Payout | null
+  escalation: Escalation | null
   notes: string[]
   recommendation: Recommendation
 }
@@ -179,6 +197,7 @@ export interface QueueRow {
   net_now: string | null
   deadlines: DeadlineCounts
   open_questions: number
+  escalate: boolean
   has_documents: boolean
 }
 

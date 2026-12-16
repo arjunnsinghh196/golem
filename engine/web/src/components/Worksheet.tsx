@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { Coverage, Deadline, Extraction, Payout, WorkFile } from '../types'
+import type { Coverage, Deadline, Escalation, Extraction, Payout, WorkFile } from '../types'
 import { factValue, longDate, money } from '../format'
 import Citation from './Citation'
 import { DecisionChip } from './chips'
@@ -17,6 +17,34 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
         {subtitle && <span className="section__subtitle">{subtitle}</span>}
       </header>
       {children}
+    </section>
+  )
+}
+
+function EscalationBanner({ e }: { e: Escalation }) {
+  if (!e.review) return null
+  const must = e.level === 'escalate'
+  return (
+    <section className={`escalation escalation--${e.level}`} role="note" aria-label="Who decides">
+      <div className="escalation__head">
+        <span className="escalation__badge">{must ? 'Escalate' : 'Senior review'}</span>
+        <strong>{must ? 'A senior must decide this file.' : 'A senior should review this file before it goes out.'}</strong>
+      </div>
+      <ul className="escalation__list">
+        {e.triggers.map((t, i) => (
+          <li key={i} className={`escalation__item escalation__item--${t.severity}`}>
+            <span className="escalation__sev" aria-hidden>{t.severity === 'must' ? 'Must' : 'Should'}</span>
+            <span>
+              {t.detail}
+              {t.clauses.length > 0 && (
+                <span className="escalation__clauses">
+                  {t.clauses.map((c) => <code key={c} className="clause">{c}</code>)}
+                </span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }
@@ -229,6 +257,8 @@ export default function Worksheet({ wf, onBack, onUpdate }: WorksheetProps) {
           {rec && <span className="rec">Recommends <DecisionChip decision={rec} /></span>}
         </div>
       </header>
+
+      {wf.escalation && <EscalationBanner e={wf.escalation} />}
 
       <Triage items={wf.triage} />
 

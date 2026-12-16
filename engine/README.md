@@ -118,8 +118,9 @@ is a FastAPI layer that reshapes what the engine already produces — it decides
 `engine/web/` is the React/Vite front end. It shows a claims queue worked from the practice claims,
 the end-to-end worksheet (facts with checked quotes, the coverage walk with clickable clause
 citations, deadlines, payout), and lets you upload a claim's documents to read the facts and re-run
-coverage. Its visual system matches the marketing and product pages: dark cocoa surfaces, cream
-text, clay accents, and subdued watercolor behind the work area. Loading and empty states use CSS
+coverage. Its visual system matches the marketing and product pages: cocoa surfaces, cream
+text, clay accents, and a subdued watercolor backdrop, with a light/dark theme toggle in the top
+nav (dark by default, sharing the site's `golem-theme` key). Loading and empty states use CSS
 icons and a spinner; the compact footer uses the same solid cocoa surface.
 
 ```

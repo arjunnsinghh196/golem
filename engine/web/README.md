@@ -41,7 +41,13 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
 
 ## Identity
 
-The marketing homepage, product page, and engine app share a cocoa, cream, and clay visual system. The two site pages default to dark mode while respecting a saved theme choice. Their watercolor scenes stay subdued behind the content; the engine sky image is at 12% opacity. Solid cocoa surfaces, cream text, and clay accents carry across the prototype notice and footer. The engine footer follows the product page's compact brand, product-label, and status treatment.
+The marketing homepage, product page, and engine app share a cocoa, cream, and clay visual system,
+and now share one painted backdrop stack: a `bg-wash` + `paper` wash base, the watercolor scene,
+and a `grain` overlay. The engine has a **light/dark theme toggle** (sun/moon in the top nav,
+matching the marketing site, reading the shared `golem-theme` key, dark by default); in dark it
+shows `night-scene.webp`, and light hides the scene for a cream backdrop. Solid cocoa surfaces,
+cream text, and clay accents carry across the prototype notice and footer. The engine footer
+follows the product page's compact brand, product-label, and status treatment.
 
 The queue and worksheet remain solid, high-contrast work surfaces. Dashboard figures come from the practice claims (SLA, at-risk, priority, stage, deadline counts, open questions, and documents); there are no invented people or history. Gentle entrances and hover motion respect prefers-reduced-motion.
 
@@ -54,7 +60,7 @@ src/
   types.ts           the shapes the API returns
   format.ts          money/date/fact display helpers
   components/
-    TopNav.tsx        pill nav + wordmark + search, notifications, settings, account menus
+    TopNav.tsx        pill nav + wordmark + search, notifications, settings, account menus, light/dark toggle
     Login.tsx         brand sign-in gate (demo: any details continue; no auth backend yet)
     Queue.tsx         the CANOPY-style dashboard (KPIs, tabs, table, at-risk, rail charts)
     Worksheet.tsx     the end-to-end worksheet
@@ -63,10 +69,15 @@ src/
     UploadPanel.tsx   upload documents -> facts -> re-run coverage
     Citation.tsx      a clause address + the form's quoted words
     chips.tsx         verdict / decision status chips
-    icons.tsx         inline stroke icons for the product chrome
-public/bg-sky.webp   the subdued watercolor sky background (12% opacity)
-public/golem-mascot.webp  the clay golem image asset retained from the earlier footer design
+    icons.tsx         inline stroke icons for the product chrome (incl. IconSun / IconMoon)
+public/night-scene.webp   the watercolor night scene (dark theme); hidden in light
+public/bg-wash.webp, paper.webp, grain.webp  the shared backdrop wash + grain layers
+public/golem-mascot.webp  the clay golem that stands in the footer
+public/favicon.svg, icons.svg  the product favicon and icon sheet
 ```
+
+(`bg-sky.webp` from the earlier single-image background is still in `public/` but no longer
+referenced; it can be removed in a later cleanup.)
 
 ## API (from `../golem/web/app.py`)
 

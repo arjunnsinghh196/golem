@@ -75,3 +75,20 @@ tabs.forEach((tab, i) => {
     showClaim(tabs[next].dataset.claim)
   })
 })
+
+/* light / dark switch: the floating side button */
+;(() => {
+  const root = document.documentElement
+  const btn = document.getElementById('themebtn')
+  if (!btn) return
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark'
+    btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode')
+  }
+  btn.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+    try { localStorage.setItem('golem-theme', root.dataset.theme) } catch (e) {}
+    sync()
+  })
+  sync()
+})()

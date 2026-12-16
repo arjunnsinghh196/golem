@@ -87,12 +87,12 @@ p{text-wrap:pretty}
 .pill.light:hover{background:#fffaf0}
 .pill:active{transform:scale(.98)}
 .mast nav .pill{padding:0 18px}
-.themebtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffaf0aa;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s}
+.themebtn{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:90;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fffaf0;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,box-shadow .15s;box-shadow:0 8px 20px -8px #3a2a1466}
 .themebtn:hover{background:#fffaf0}
 .themebtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .themebtn .sun{display:none}
 .isdark .themebtn .sun{display:block}.isdark .themebtn .moon{display:none}
-.isdark .themebtn{background:#ffffff0a;border-color:#efe4cf40}
+.isdark .themebtn{background:#30241b;border-color:#5a4635;box-shadow:0 8px 22px -8px #000a}
 
 /* hero tagline */
 .hero{position:relative;max-width:980px;margin:0 auto;padding:clamp(44px,7vw,92px) 24px 0;text-align:center}
@@ -767,13 +767,17 @@ body::after{opacity:.08}
 :root:not([data-theme="light"]) .herowash,:root[data-theme="dark"] .herowash{background:radial-gradient(58% 54% at 50% 44%,rgba(13,8,5,.18),rgba(13,8,5,.05) 48%,transparent 72%)}
 @media(max-width:860px){.flora{opacity:.08}}
 
-/* Solid ink-and-clay panel carries the product's warm editorial palette. */
-.flow{max-width:1120px;margin:24px auto 0;padding:clamp(30px,5vw,64px);gap:20px;background:#30241b;border:1px solid #5a4635;border-radius:14px}
-.flow li{padding:18px 2px;border-radius:0;background:transparent;box-shadow:none;border-top:1px solid #5a4635}
+/* The How-it-works panel sits on the page's watercolor, like everywhere else,
+   with a soft feathered wash (as the hero has) so the steps stay legible. */
+.flow{position:relative;z-index:0;max-width:1120px;margin:24px auto 0;padding:clamp(30px,5vw,64px);gap:20px;background:transparent;border:0;border-radius:14px}
+.flow::before{content:"";position:absolute;inset:-14px -22px;z-index:0;pointer-events:none;border-radius:22px;background:radial-gradient(130% 95% at 50% 50%,rgba(245,236,214,.78),rgba(245,236,214,.45) 52%,transparent 88%)}
+.flow li{position:relative;z-index:1;padding:18px 2px;border-radius:0;background:transparent;box-shadow:none;border-top:1px solid var(--line)}
 .flow .s{background:#d77c52;color:#30241b}
-.flow h4{color:#f1e6d2;font:500 25px/1.15 var(--serif)}
-.flow p{color:#cdb999;font-size:15px;line-height:1.6}
+.flow h4{color:var(--ink);font:500 25px/1.15 var(--serif)}
+.flow p{color:var(--muted);font-size:15px;line-height:1.6}
 .flow li+li::before{border-color:#d77c52}
+:root[data-theme="dark"] .flow::before{background:radial-gradient(130% 95% at 50% 50%,rgba(10,7,4,.82),rgba(10,7,4,.5) 52%,transparent 88%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flow::before{background:radial-gradient(130% 95% at 50% 50%,rgba(10,7,4,.82),rgba(10,7,4,.5) 52%,transparent 88%)}}
 footer.site-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;max-width:none;margin:40px 0 0;padding:24px max(24px,calc((100vw - 1180px)/2));color:#cdb999;background:#30241b;border-top:1px solid #5a4635;text-align:left;font:400 12px/1.5 var(--sans)}
 .site-foot .divider,.site-foot .sig,.site-foot .copy{display:none}
 .site-foot__brand{color:#f1e6d2!important;font:700 18px/1 "Bricolage Grotesque",var(--sans);letter-spacing:-.04em;text-decoration:none}
@@ -781,6 +785,15 @@ footer.site-foot{display:flex;align-items:center;justify-content:space-between;g
 .site-foot nav a{color:#cdb999;text-decoration:none}
 .site-foot nav a:hover{color:#e7926a}
 @media(max-width:700px){.flow{grid-template-columns:1fr;padding:28px 24px}.flow li+li::before{display:none}footer.site-foot{flex-wrap:wrap;padding:22px 20px}.site-foot>span{order:3;width:100%}}
+/* Static presentation — all reveal-on-scroll and scroll-linked motion is off,
+   so every section is shown in its final state (consistent with product + engine) */
+html{scroll-behavior:auto}
+.js .rv,.js .strip li{opacity:1!important;translate:none!important;rotate:none!important;transition:none!important}
+.js .head h2{clip-path:none!important}
+.ul path{stroke-dashoffset:0!important}
+.verdictstamp{opacity:.88!important;transform:rotate(-9deg) scale(1)!important;transition:none!important}
+.ruler .you{opacity:1!important;transition:none!important}
+.mast::before{opacity:1!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -1260,7 +1273,7 @@ const P = [
 const $ = s => document.querySelector(s);
 const stage = $('#stage'), spread = $('.spread'), L = $('.pg.L'), R = $('.pg.R'), leaf = $('.leaf'), cast = $('.cast'),
       glass = $('.glass'), view = $('.view'), ink = $('#ink'), prevB = $('.turnbtn.prev'), nextB = $('.turnbtn.next'), book = $('.book');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = true;  /* site is static: no parallax, book-tilt, riffle or scroll motion */
 const fine = matchMedia('(pointer: fine)').matches;
 const src = i => `img/${P[i].f}.webp`;
 const pad = n => String(n).padStart(2, '0');

@@ -9,11 +9,18 @@
    a paper wash under the watercolor night scene, grain over everything. */
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -3; pointer-events: none;
-  background: url(/bg-wash.webp) center / cover no-repeat, url(/paper.webp) 0 0 / 512px, #271a0f;
+  background:
+    radial-gradient(70% 55% at 50% -8%, #f3b26833, transparent 72%),
+    radial-gradient(60% 50% at 100% 100%, #7d8a4f26, transparent 70%),
+    radial-gradient(130% 100% at 50% 40%, transparent 55%, #0d0805a6),
+    url(/paper.webp) 0 0 / 512px,
+    url(/bg-wash.webp) center / cover no-repeat,
+    #271a0f;
+  background-blend-mode: normal, normal, normal, multiply, multiply, normal;
 }
 body::after {
   content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none;
-  background: url(/grain.webp) 0 0 / 256px; opacity: 0.1; mix-blend-mode: multiply;
+  background: url(/grain.webp) 0 0 / 256px; opacity: 0.1; mix-blend-mode: overlay;
 }
 .app__bg {
   position: fixed; inset: 0; z-index: -2; pointer-events: none;
@@ -623,7 +630,7 @@ body::after {
   max-width: 1240px; margin: 0 auto; padding: 12px 28px;
   display: flex; align-items: center; gap: 24px; min-height: 78px;
 }
-.appfoot__mascot { display: none; }
+.appfoot__mascot { display: block; flex: none; height: 128px; width: auto; align-self: flex-end; margin: -52px 6px -12px -2px; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.45)); }
 .appfoot__body { flex: 1; min-width: 0; padding: 8px 0; }
 .wmk--sm { font-size: 22px; }
 .appfoot .wmk { color: #f1e6d2; }
@@ -658,6 +665,7 @@ body::after {
   .queue__head h1 { font-size: 30px; }
   .login__panel { padding: 20px; }
   .login__card { padding: 22px; }
+  .appfoot__mascot { display: none; }
   .appfoot__inner { flex-wrap: wrap; gap: 8px 18px; padding: 14px 18px; }
   .appfoot__body { flex-basis: 100%; }
   .appfoot__status { padding: 6px 9px; }

@@ -26,6 +26,7 @@
   --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, serif;
   --wordmark: "Bricolage Grotesque", var(--sans);
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
 
   /* Terracotta: important actions and AI-generated elements */
   --terra: #d77c52;
@@ -68,7 +69,7 @@ body { margin: 0; }
 h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
 /* Big page titles in the landing page's serif, for brand warmth */
 .queue__head h1, .worksheet__head h1 { font-family: var(--serif); font-weight: 500; letter-spacing: -0.015em; }
-code, .clause, .mono { font-family: ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace; }
+code, .clause, .mono { font-family: var(--mono); }
 ul, ol { margin: 0; }
 button { font: inherit; cursor: pointer; color: inherit; }
 a { color: var(--terra-ink); }

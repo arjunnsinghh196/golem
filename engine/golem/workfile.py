@@ -26,6 +26,7 @@ from pathlib import Path
 import yaml
 
 from golem import deadlines as dl
+from golem import escalate as esc
 from golem import payout as po
 from golem.reason import coverage as cov
 from golem.reason.facts import Extraction
@@ -50,6 +51,7 @@ class WorkFile:
     deadlines: list[dl.Deadline] = field(default_factory=list)
     claim_dict: dict | None = None
     settlement: "po.Settlement | None" = None
+    escalation: "esc.Escalation | None" = None
     notes: list[str] = field(default_factory=list)   # why a section is missing
 
     @property
@@ -100,6 +102,13 @@ def work_file(path, as_of: date | None = None, from_documents: bool = False,
     else:
         wf.notes.append("No estimate in the file, so no payout.")
 
+    # Who decides: consolidate the escalation signals once the pieces are in.
+    authority = None
+    settings = claim.get("settings") or {}
+    if "authority_limit" in settings:
+        authority = float(settings["authority_limit"])
+    wf.escalation = esc.from_workfile(wf, authority=authority)
+
     return wf
 
 
@@ -114,6 +123,11 @@ def _rule(ch: str = "=") -> str:
 def triage(wf: WorkFile) -> list[str]:
     """The short 'what needs attention now' list at the top of the sheet."""
     out: list[str] = []
+    e = wf.escalation
+    if e is not None and e.escalate:
+        out.append("[^] ESCALATE TO A SENIOR: a senior must decide this file.")
+    elif e is not None and e.review:
+        out.append("[>] SENIOR REVIEW ADVISED before this goes out.")
     for d in wf.urgent_deadlines:
         if d.status == "missed":
             out.append(f"[!] MISSED: {d.title} (was due {d.due:%d %b}).")
@@ -125,6 +139,12 @@ def triage(wf: WorkFile) -> list[str]:
         out.append(f"[?] Need before deciding: {q}")
     for c in wf.confirm_before_paying:
         out.append(f"[~] Confirm before paying: {c}")
+    # Escalation signals the lines above don't already carry (conflicts, authority, splits, payout).
+    if e is not None:
+        shown = {"missing_facts", "confirm_before_paying", "missed_deadline"}
+        for t in e.triggers:
+            if t.code not in shown:
+                out.append(f"[^] {t.detail}" if t.severity == esc.MUST else f"[~] {t.detail}")
     if not out:
         out.append("Nothing flagged for immediate action.")
     return out
@@ -136,6 +156,9 @@ def render(wf: WorkFile) -> str:
     if wf.summary:
         out += ["", wf.summary]
     out += ["", "NEEDS ATTENTION", "-" * 15] + triage(wf)
+
+    if wf.escalation is not None and wf.escalation.review:
+        out += ["", _rule("-"), "WHO DECIDES", _rule("-"), "", esc.render(wf.escalation)]
 
     if wf.extraction is not None:
         out += ["", _rule("-"), "FACTS FROM THE DOCUMENTS", _rule("-"), "", render_facts(wf.extraction)]

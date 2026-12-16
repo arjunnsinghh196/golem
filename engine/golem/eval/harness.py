@@ -22,6 +22,7 @@ from pathlib import Path
 
 import yaml
 
+from golem import escalate as esc
 from golem.eval.baseline import GOLD_DECISIONS, Prediction, run_baseline
 from golem.reason.coverage import Walk, walk_claim_file
 from golem.reason.facts import groq_post, load_documents
@@ -70,7 +71,9 @@ def prediction_from_walk(w: Walk) -> Prediction:
     """Shape a coverage walk like a baseline Prediction so the scorer treats both the same."""
     return Prediction(
         decision=VERDICT_TO_DECISION.get(w.verdict, ""),
-        escalate=(w.verdict == "need_facts") or bool(w.questions),
+        # The escalation call comes from the escalate module, so the eval measures the same
+        # logic the workbench shows. From a walk alone that's "a fact is missing" -> escalate.
+        escalate=esc.assess(walk=w).escalate,
         clause_ids=sorted(cited_clauses(w)),
         source="golem",
     )

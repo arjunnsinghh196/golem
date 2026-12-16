@@ -132,11 +132,12 @@ def corrections(log_path) -> list[dict]:
 def recommendation(wf: WorkFile) -> dict:
     """Golem's recommendation for a claim, as it goes into the log."""
     if wf.walk is None:
-        return {"decision": "", "amount": None, "clauses": []}
+        return {"decision": "", "amount": None, "clauses": [], "escalate": False}
     return {
         "decision": VERDICT_TO_DECISION.get(wf.walk.verdict, ""),
         "amount": str(wf.settlement.net_now) if wf.settlement is not None else None,
         "clauses": sorted(cited_clauses(wf.walk)),
+        "escalate": wf.escalation.escalate if wf.escalation is not None else False,
     }
 
 

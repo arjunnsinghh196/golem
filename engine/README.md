@@ -133,6 +133,27 @@ npm install && npm run dev                    # the UI, on http://localhost:5173
 Documents you upload go to the model provider, so use practice claims only. Uploaded documents and
 the audit log stay local (gitignored). See `engine/web/README.md` for the endpoints and layout.
 
+**10. Which clauses a claim engages.** The coverage walk (4) decides the verdict; `golem.retrieve`
+answers a narrower, reusable question over the *same* form map: given a claim's facts, which clauses
+are in play, and in what state — settled by the facts, or still open on a fact we're missing. It's a
+"what does this file touch in the form?" index that feeds escalation (11) and a by-hand check that
+the map has an address for every fact a claim raises.
+
+```
+python -m golem.retrieve data/claims/examples/tx-rain-tfpa-001.yaml
+```
+
+**11. Who decides** (Achievement 4; feeds Achievement 3's escalation measures). Golem never
+overrules a person. `golem.escalate` reads the worked file — the coverage walk's open questions and
+confirm-before-paying flags, the fact reader's document conflicts, the deadline engine's overdue
+dates, the payout's soft spots and the handler's authority limit — and turns them into one call with
+two levels: **escalate** (a senior *must* decide: facts missing, documents disagree, a statutory
+deadline blown, or the amount over authority) and **review** (a senior *should* look: an exclusion
+to confirm, a split loss, a payout the engine couldn't fully compute). The worksheet (7) and the
+workbench (9) show this at the top, and the eval harness (6) scores its escalate call, so the eval
+measures the same logic the product shows. An optional per-claim `settings.authority_limit` turns on
+the over-authority check.
+
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
 checks every clause it cites exists in the parsed form. The claim's facts (`cause`,
@@ -200,9 +221,9 @@ golem/
   rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
     forms/        one coverage map per policy form, citing its clause addresses
   ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
-  retrieve/       (next) which clauses a case fact triggers
+  retrieve/       which clauses a claim's facts engage in a form (a queryable index over the map)
   reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
-  escalate/       (next) when a senior has to decide
+  escalate/       who decides: turns the scattered signals into one escalate/review call
   eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims
   workfile.py     work a claim end to end: one worksheet + the two draft letters
   audit.py        append-only, hash-chained log of decisions and corrections

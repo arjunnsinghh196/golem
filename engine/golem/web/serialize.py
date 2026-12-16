@@ -114,6 +114,18 @@ def settlement_to_dict(s: po.Settlement) -> dict:
     }
 
 
+def escalation_to_dict(e) -> dict:
+    return {
+        "level": e.level,            # escalate | review | none
+        "escalate": e.escalate,
+        "review": e.review,
+        "triggers": [
+            {"code": t.code, "severity": t.severity, "detail": t.detail, "clauses": list(t.clauses)}
+            for t in e.triggers
+        ],
+    }
+
+
 def extraction_to_dict(ex: Extraction) -> dict:
     return {
         "facts": [
@@ -138,6 +150,7 @@ def workfile_to_dict(wf: WorkFile) -> dict:
         "coverage": walk_to_dict(wf.walk) if wf.walk is not None else None,
         "deadlines": [deadline_to_dict(d) for d in wf.deadlines],
         "payout": settlement_to_dict(wf.settlement) if wf.settlement is not None else None,
+        "escalation": escalation_to_dict(wf.escalation) if wf.escalation is not None else None,
         "notes": list(wf.notes),
         "recommendation": recommendation(wf),
     }

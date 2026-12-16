@@ -162,7 +162,8 @@ def queue(as_of: str | None = None) -> dict:
         counts = _deadline_counts(wf)
         verdict = wf.walk.verdict if wf.walk else ""
         agg[verdict if verdict in agg else "no_walk"] += 1
-        if counts["overdue"] + counts["missed"] + counts["urgent"] + len(wf.open_questions):
+        escalate = wf.escalation.escalate if wf.escalation is not None else False
+        if counts["overdue"] + counts["missed"] + counts["urgent"] or escalate:
             attention += 1
         rows.append({
             "id": wf.claim_id,
@@ -177,6 +178,7 @@ def queue(as_of: str | None = None) -> dict:
             "net_now": str(wf.settlement.net_now) if wf.settlement is not None else None,
             "deadlines": counts,
             "open_questions": len(wf.open_questions),
+            "escalate": escalate,
             "has_documents": summary["has_documents"],
         })
     return {

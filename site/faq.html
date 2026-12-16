@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · Golem</title>
+<meta name="description" content="What joining the Golem private beta looks like: who it's for, what you get, what it costs, and answers to common questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pages.css">
+<script>try{const t=localStorage.getItem('golem-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+  main{max-width:860px}
+  .intro{color:#4a4237;margin:0 0 6px;max-width:62ch}
+  /* Beta terms — who it's for / what you get / what it costs */
+  .terms{--line:#2b272124;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:30px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fffaf0aa}
+  .terms>div{padding:clamp(20px,3vw,28px)}
+  .terms>div+div{border-left:1px solid #2b27211f}
+  .terms h3{font:500 21px/1.2 var(--serif);margin:0 0 10px}
+  .terms ul{margin:0;padding:0;list-style:none;font-size:15px;display:grid;gap:8px}
+  .terms li{display:flex;gap:10px;margin:0}
+  .terms li::before{content:"";flex:none;width:6px;height:6px;margin-top:9px;border-radius:50%;background:var(--clay)}
+  .terms .price{display:block;font:400 44px/1 var(--serif);color:var(--clay);margin:2px 0 10px}
+  .terms p{margin:0;font-size:15px;color:#4a4237}
+  /* Accordion */
+  .faq{--line:#2b272124;margin:36px 0 0}
+  .faq details{border-top:1px solid var(--line)}
+  .faq details:last-child{border-bottom:1px solid var(--line)}
+  .faq summary{display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:60px;padding:12px 2px;cursor:pointer;list-style:none;font:400 20px/1.3 var(--serif);color:#2b2721}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"";flex:none;width:11px;height:11px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;rotate:45deg;translate:0 -3px;transition:rotate .2s}
+  .faq details[open] summary::after{rotate:225deg;translate:0 3px}
+  .faq details p{margin:0;padding:0 2px 22px;max-width:66ch;color:#4a4237}
+  .cta{display:flex;flex-wrap:wrap;gap:10px;margin:32px 0 0}
+  /* The content card stays light in both themes, so keep its pills dark-on-paper. */
+  .card .pill.light{color:#2b2721;border-color:#2b272140;background:#fffaf0aa}
+  .card .pill.light:hover{background:#fffaf0}
+  .card .pill.dark{background:#2b2721;color:#f7efdc}
+  .card .pill.dark:hover{background:#463d32}
+  @media (max-width:620px){.terms{grid-template-columns:1fr}.terms>div+div{border-left:0;border-top:1px solid #2b27211f}}
+</style>
+</head>
+<body>
+<div class="nightscene" aria-hidden="true"></div>
+<div class="dayscene" aria-hidden="true"></div>
+<header class="top"><a class="brand" href="index.html" aria-label="Golem home"><span class="wmk">g<svg class="odot" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12"/><rect x="18" y="8" width="2.6" height="14" rx="1.3"/></svg>lem</span></a>
+<nav aria-label="Site"><a href="product.html">Product</a><a href="team.html">Team</a><a class="pill dark sm" href="index.html#join">Join the beta</a></nav></header>
+<main><div class="card">
+<span class="eyebrow">The private beta</span>
+<h1>What joining looks like</h1>
+<p class="intro">We’re taking on a few teams first, one field at a time, so we can get each rulebook right before the next.</p>
+<div class="terms">
+  <div><h3>Who it’s for</h3><ul><li>Work that needs scarce, expensive expertise</li><li>A written rulebook to ground against</li><li>A real cost of getting it wrong</li></ul></div>
+  <div><h3>What you get</h3><ul><li>A copilot grounded in your own rules</li><li>Two defensible options per case, sources cited</li><li>Risk flags on what a junior would miss</li><li>A blind-test pack for your senior reviewers</li><li>An audit trail on every decision</li></ul></div>
+  <div><h3>What it costs</h3><span class="price">Free</span><p>during the private beta. We’ll tell you about pricing well before the beta ends, and nothing is charged without your say.</p></div>
+</div>
+
+<h2>Common questions</h2>
+<div class="faq">
+  <details><summary>How is this different from a general AI assistant?</summary><p>A general assistant answers from whatever it picked up in training, and it will guess with total confidence. Golem only answers from your rules. It shows the clause behind each recommendation, tells you what’s missing, and hands anything the rules don’t cover to a person rather than making something up.</p></details>
+  <details><summary>Does Golem ever decide on its own?</summary><p>No. It recommends; a person decides. Nothing is final until someone approves it.</p></details>
+  <details><summary>Is our data used for anyone else?</summary><p>No. Your policies, cases and client data are used for your team and nobody else. We never pool them into another customer’s copilot.</p></details>
+  <details><summary>What do we need to start?</summary><p>Whatever a specialist leans on: your policy wordings or regulations, how you do things, and a batch of closed cases so Golem can learn how your firm actually decides.</p></details>
+  <details><summary>How do you know it’s accurate?</summary><p>Every recommendation shows the clause it rests on, so a person can check it in seconds, and the numbers are worked out rather than guessed. We measure how often a Golem-assisted decision matches a senior’s own review of the same case, and when the rules don’t settle something, Golem hands it over instead of guessing.</p></details>
+</div>
+
+<div class="cta">
+  <a class="pill dark" href="index.html#join">Request a walkthrough</a>
+  <a class="pill light" href="product.html">Explore the product</a>
+</div>
+</div></main>
+<p class="foot">© 2026 Golem · <a href="index.html">Home</a> · <a href="team.html">Team</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+</body>
+</html>

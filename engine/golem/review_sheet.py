@@ -44,7 +44,8 @@ def _inputs(s: dict) -> str:
     for r in s.get("info_requests") or []:
         parts.append(
             "info request sent " + _d(r.get("sent"))
-            + (f", received by policyholder {_d(r['received_by_policyholder'])}" if r.get("received_by_policyholder") else "")
+            + (f", received by policyholder {_d(r['received_by_policyholder'])}"
+               if r.get("received_by_policyholder") else "")
             + (f", info received {_d(r['info_received'])}" if r.get("info_received") else "")
         )
     return "; ".join(parts)

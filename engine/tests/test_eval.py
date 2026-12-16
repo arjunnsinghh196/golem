@@ -8,8 +8,14 @@ import unittest
 from pathlib import Path
 
 from golem.eval.baseline import Prediction, parse_baseline, run_baseline
-from golem.eval.harness import (Gold, Scores, cited_clauses, evaluate_folder, load_gold,
-                                 prediction_from_walk, render, score)
+from golem.eval.harness import (
+    Gold,
+    cited_clauses,
+    evaluate_folder,
+    prediction_from_walk,
+    render,
+    score,
+)
 from golem.reason.coverage import Step, Walk
 
 

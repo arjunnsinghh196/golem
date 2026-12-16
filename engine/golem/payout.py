@@ -91,7 +91,7 @@ class LineItem:
     recoverable: bool = True  # can the depreciation be recovered once work is done?
 
     @classmethod
-    def from_dict(cls, d: dict) -> "LineItem":
+    def from_dict(cls, d: dict) -> LineItem:
         cov = ALIASES.get(d["coverage"], d["coverage"])
         if cov not in COVERAGES:
             raise ValueError(f"unknown coverage {d['coverage']!r}")
@@ -115,7 +115,7 @@ class Policy:
     coverage_labels: dict[str, str] = field(default_factory=lambda: dict(COVERAGE_NAMES))
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Policy":
+    def from_dict(cls, d: dict) -> Policy:
         limits = {ALIASES.get(k, k): money(v) for k, v in (d.get("limits") or {}).items() if v is not None}
         settlement = {ALIASES.get(k, k): v for k, v in (d.get("settlement") or {}).items()}
         for cov, basis in settlement.items():
@@ -247,14 +247,16 @@ def settle(
         c.acv = c.rcv - c.depreciation
         c.limit = policy.limits.get(c.coverage)
         if c.coverage not in policy.settlement:
-            issues.append(f"No settlement basis given for {policy.coverage_labels[c.coverage]}; treated as actual cash value.")
+            issues.append(f"No settlement basis given for {policy.coverage_labels[c.coverage]}; "
+                          f"treated as actual cash value.")
         if c.limit is None:
             issues.append(f"No limit given for {policy.coverage_labels[c.coverage]}; not capped.")
 
     # Florida: a total loss of the dwelling is paid at replacement cost with no holdback.
     if state == "FL" and total_loss_dwelling and "A" in res and res["A"].settlement == "rc_holdback":
         res["A"].settlement = "rc_no_holdback"
-        steps.append(f"Total loss of the dwelling in Florida: replacement cost is paid with no holdback ({FL_INITIAL_PAYMENT}).")
+        steps.append(f"Total loss of the dwelling in Florida: replacement cost is paid with "
+                     f"no holdback ({FL_INITIAL_PAYMENT}).")
 
     now_basis, full_basis = {}, {}
     for cov, c in res.items():
@@ -366,7 +368,8 @@ def settle_claim_file(path: str | Path) -> tuple[dict, Settlement]:
 
 def render(claim: dict, s: Settlement) -> str:
     out = [f"Claim {claim.get('id', '?')} | payout", ""]
-    out.append(f"{'Coverage'.ljust(32)}{'Repl. cost':>13}{'Deprec.':>12}{'ACV':>13}{'Deduct.':>11}{'Pay now':>13}{'Held back':>12}")
+    out.append(f"{'Coverage'.ljust(32)}{'Repl. cost':>13}{'Deprec.':>12}{'ACV':>13}"
+               f"{'Deduct.':>11}{'Pay now':>13}{'Held back':>12}")
     out.append("-" * 106)
     for cov in COVERAGES:
         if cov in s.coverages:

@@ -1,0 +1,91 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "golem-engine"
+version = "0.1.0"
+description = "Golem: an AI expert copilot for US homeowners property claims. Rules-as-data engine with statute and clause citations."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary" }
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+# The workbench API (golem/web). Pins match golem/web/requirements.txt.
+web = [
+    "fastapi==0.168.0",
+    "uvicorn[standard]==0.57.0",
+    "python-multipart==0.0.34",
+]
+# Reading claim documents live with Claude (Groq needs no extra package).
+anthropic = [
+    "anthropic>=0.40",
+]
+# Everything needed to develop, lint, type-check and test the engine.
+dev = [
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest>=8",
+    "httpx==0.29.0",        # the FastAPI test client
+    "types-PyYAML>=6",
+]
+
+[project.scripts]
+golem-deadlines = "golem.deadlines:main"
+golem-payout = "golem.payout:main"
+golem-coverage = "golem.reason.coverage:main"
+golem-facts = "golem.reason.facts:main"
+golem-workfile = "golem.workfile:main"
+golem-retrieve = "golem.retrieve:main"
+golem-audit = "golem.audit:main"
+golem-review-sheet = "golem.review_sheet:main"
+
+[tool.setuptools.packages.find]
+include = ["golem*"]
+
+[tool.setuptools.package-data]
+# The rules and coverage maps are data the engine loads at runtime; ship them in the package.
+golem = ["rules/*.yaml", "rules/forms/*.yaml"]
+
+# --- Lint -------------------------------------------------------------------
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["web"]   # the web/ subtree is TypeScript (linted with oxlint)
+
+[tool.ruff.lint]
+# Pragmatic baseline: real errors (F), style (E/W), import order (I), modern
+# syntax (UP) and common bugs (B). Tightened over time, not all at once.
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E741",  # ambiguous names (l, I): the rules YAML uses short loop vars like `l`
+    "B008",  # function call in default arg: FastAPI's Depends()/File() pattern
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501", "E731"]   # test fixtures embed long claim text and terse lambdas
+
+# --- Types ------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+files = ["golem"]
+ignore_missing_imports = true   # anthropic is optional; yaml stubs via types-PyYAML
+# A useful-but-lenient baseline: catch real type errors without demanding full
+# annotations on every function yet. Tightened over time.
+warn_redundant_casts = true
+warn_unused_ignores = false
+no_implicit_optional = true
+check_untyped_defs = false
+disallow_untyped_defs = false
+
+[[tool.mypy.overrides]]
+module = "golem.web.*"
+ignore_errors = true   # FastAPI decorators need the plugin; checked at runtime by tests
+
+# --- Tests ------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]

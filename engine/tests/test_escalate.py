@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from golem import escalate as esc
-from golem.reason.coverage import Step, Walk
+from golem.reason.coverage import Walk
 from golem.reason.facts import Extraction
 from golem.workfile import triage, work_file
 

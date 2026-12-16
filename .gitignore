@@ -19,6 +19,16 @@ HANDOFF.md
 __pycache__/
 *.pyc
 
+# Python packaging / tooling caches
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
 # Downloaded policy forms and their extracted text stay local (see engine/data/README.md);
 # engine/data/policies/index.yaml records where each came from and its checksum.
 engine/data/policies/**/*.pdf

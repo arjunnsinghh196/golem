@@ -160,12 +160,30 @@ checks every clause it cites exists in the parsed form. The claim's facts (`caus
 `wind_opening`, `vacant_days` and so on) are typed in, or read from the documents (below).
 
 All commands run from `engine/`. On Windows, set `PYTHONIOENCODING=utf-8` if the output shows odd
-characters. Run the tests (standard library plus PyYAML; the Anthropic SDK is needed only to
-read documents live; the workbench tests also need the web deps, `golem/web/requirements.txt`):
+characters.
+
+## Developing
+
+The engine is a package (`golem-engine`, see `pyproject.toml`). The engine itself needs only the
+standard library plus PyYAML; the Anthropic SDK is needed only to read documents live, and the
+workbench API needs the `web` extra. An editable install with the dev tools:
 
 ```
-python -m unittest discover -s tests -t .
+python -m pip install -e ".[dev,web]"   # from engine/
 ```
+
+Then, from `engine/`:
+
+```
+ruff check .      # lint
+mypy              # types (lenient baseline, tightened over time)
+pytest -q         # the test suite
+```
+
+`pytest` runs the same suite as `python -m unittest discover -s tests -t .`, which still works with
+no install (standard library + PyYAML, plus the web deps for the workbench tests). CI
+(`.github/workflows/ci.yml`) runs ruff, mypy and pytest on Python 3.12 and 3.13, and builds and
+lints the web app, on every push and pull request.
 
 ## How it works
 

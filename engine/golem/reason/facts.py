@@ -36,7 +36,7 @@ from golem.reason.coverage import CAUSES
 MODEL = "claude-opus-5-5"
 
 # Every fact the coverage walk can use: (name, JSON type of the value, what it means).
-FACTS = [
+FACTS: list[tuple[str, dict, str]] = [
     ("cause", {"enum": sorted(CAUSES)},
      "What physically caused the damage. 'rain' = rain got in; 'roof_wear' = wear, age or "
      "deterioration of the roof; 'wind'/'hail' = direct wind or hail damage."),
@@ -311,7 +311,7 @@ def _extract_anthropic(documents: dict[str, str], client) -> dict:
         except ModuleNotFoundError:
             raise SystemExit("Reading documents with Claude needs the Anthropic SDK: pip install anthropic, "
                              "then sign in with: ant auth login   (or set ANTHROPIC_API_KEY). "
-                             "Or use Groq: set GROQ_API_KEY.")
+                             "Or use Groq: set GROQ_API_KEY.") from None
         client = anthropic.Anthropic()
     response = client.beta.messages.create(**request(documents))
     if response.stop_reason == "refusal":

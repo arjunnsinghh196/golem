@@ -8,7 +8,7 @@ it. The log never names a real insurer or policyholder beyond what the claim fil
 it is gitignored: claim decisions stay local.
 
     # record an adjuster's call on a worked file
-    python -m golem.audit data/claims/examples/tx-rain-tfpa-001.yaml --decision pay --by maya --reason "agrees with the walk"
+    python -m golem.audit data/claims/examples/tx-rain-tfpa-001.yaml --decision pay --by maya --reason "agrees"
 
     # show the log and check the chain
     python -m golem.audit --show --log data/audit/decisions.jsonl
@@ -20,8 +20,8 @@ import argparse
 import hashlib
 import json
 import sys
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from golem.eval.baseline import GOLD_DECISIONS
@@ -87,7 +87,7 @@ def record(log_path, claim_id: str, actor: str, decision: str, recommendation: d
     final_amount = _norm_amount(amount)
     changed = (decision != recommendation.get("decision")) or \
               (final_amount is not None and final_amount != recommendation.get("amount"))
-    at = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    at = (now or datetime.now(UTC)).astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     entry = Entry(
         seq=len(entries) + 1,
         at=at,

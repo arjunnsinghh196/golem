@@ -6,7 +6,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 
-from golem.workfile import (coverage_letter, missing_documents_letter, render, triage, work_file)
+from golem.workfile import coverage_letter, missing_documents_letter, render, triage, work_file
 
 COVERED = """\
 id: WF-COVERED

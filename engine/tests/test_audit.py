@@ -3,14 +3,14 @@ recommendation pulled from a worked file."""
 
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
-from golem.audit import (GENESIS, corrections, load_log, record, recommendation, verify)
+from golem.audit import GENESIS, corrections, load_log, recommendation, record, verify
 from golem.workfile import work_file
 
 REC_PAY = {"decision": "pay", "amount": "1944.00", "clauses": ["I.perils.3"]}
-T0 = datetime(2026, 12, 14, 9, 0, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 12, 14, 9, 0, 0, tzinfo=UTC)
 
 COVERED = """\
 id: WF-COVERED

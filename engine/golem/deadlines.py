@@ -44,7 +44,7 @@ class Claim:
     info_requests: list[dict] = field(default_factory=list)  # {sent, received_by_policyholder, info_received}
 
     @classmethod
-    def from_dict(cls, d: dict) -> "Claim":
+    def from_dict(cls, d: dict) -> Claim:
         return cls(
             id=str(d["id"]),
             state=str(d["state"]).upper(),
@@ -56,7 +56,7 @@ class Claim:
         )
 
     @classmethod
-    def load(cls, path: str | Path) -> "Claim":
+    def load(cls, path: str | Path) -> Claim:
         with open(path, encoding="utf-8") as f:
             return cls.from_dict(yaml.safe_load(f))
 
@@ -186,7 +186,8 @@ def _florida_pauses(claim: Claim, rules: dict, as_of: date) -> tuple[list[tuple[
                 continue
             pauses.append((start, provided or ongoing_end))
             if provided:
-                notes.append(f"Clock paused {start:%d %b} to {provided:%d %b} while waiting on requested information ({cite}(b)).")
+                notes.append(f"Clock paused {start:%d %b} to {provided:%d %b} while waiting on "
+                             f"requested information ({cite}(b)).")
             else:
                 notes.append(f"Clock paused since {start:%d %b} while waiting on requested information ({cite}(b)).")
     return pauses, notes
@@ -200,7 +201,8 @@ def _office_extension(claim: Claim, rules: dict, deadline_id: str) -> tuple[int,
     cap = (ext.get("max_days") or {}).get(deadline_id)
     note = None
     if cap is not None and days > cap:
-        note = f"The office order gives {days} days, but the law caps this deadline at {cap} extra days ({ext['cite']})."
+        note = (f"The office order gives {days} days, but the law caps this deadline at "
+                f"{cap} extra days ({ext['cite']}).")
         days = cap
     return days, note
 
@@ -351,7 +353,7 @@ def _status_text(d: Deadline) -> str:
     if d.status == "overdue":
         return f"OVERDUE by {d.late_by} day(s)"
     if d.status == "open":
-        if d.urgent and d.days_to_act < 0:
+        if d.urgent and d.days_to_act is not None and d.days_to_act < 0:
             tag = "  << past the safe date, act now"
         elif d.urgent:
             tag = "  << act now"

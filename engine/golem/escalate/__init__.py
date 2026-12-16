@@ -68,8 +68,8 @@ def _dedupe(seq):
     return list(dict.fromkeys(seq))
 
 
-def assess(walk: "Walk | None" = None, extraction: "Extraction | None" = None,
-           deadlines: "list[dl.Deadline] | None" = None, settlement: "po.Settlement | None" = None,
+def assess(walk: Walk | None = None, extraction: Extraction | None = None,
+           deadlines: list[dl.Deadline] | None = None, settlement: po.Settlement | None = None,
            authority: float | None = None) -> Escalation:
     """Weigh the signals from a worked file into one escalation call. Every argument is optional,
     so the same logic serves the eval (which has only a Walk) and the full worksheet."""
@@ -132,7 +132,7 @@ def assess(walk: "Walk | None" = None, extraction: "Extraction | None" = None,
     return e
 
 
-def from_workfile(wf: "WorkFile", authority: float | None = None) -> Escalation:
+def from_workfile(wf: WorkFile, authority: float | None = None) -> Escalation:
     """Assess a finished worksheet."""
     return assess(walk=wf.walk, extraction=wf.extraction, deadlines=wf.deadlines,
                   settlement=wf.settlement, authority=authority)

@@ -50,8 +50,8 @@ class WorkFile:
     extraction: Extraction | None = None
     deadlines: list[dl.Deadline] = field(default_factory=list)
     claim_dict: dict | None = None
-    settlement: "po.Settlement | None" = None
-    escalation: "esc.Escalation | None" = None
+    settlement: po.Settlement | None = None
+    escalation: esc.Escalation | None = None
     notes: list[str] = field(default_factory=list)   # why a section is missing
 
     @property
@@ -161,7 +161,7 @@ def render(wf: WorkFile) -> str:
         out += ["", _rule("-"), "DEADLINES", _rule("-"), "",
                 dl.render(dl.Claim(wf.claim_id, wf.state), wf.as_of, wf.deadlines)]
 
-    if wf.settlement is not None:
+    if wf.settlement is not None and wf.claim_dict is not None:
         out += ["", _rule("-"), "PAYOUT", _rule("-"), "", po.render(wf.claim_dict, wf.settlement)]
 
     if wf.notes:
@@ -197,8 +197,8 @@ def _draft_banner(kind: str) -> list[str]:
 
 def _ref_block(wf: WorkFile) -> list[str]:
     return [f"Re:  Claim number {wf.claim_id}",
-            f"     Date of loss [ date of loss ]",
-            f"     Policy number [ policy number ]", ""]
+            "     Date of loss [ date of loss ]",
+            "     Policy number [ policy number ]", ""]
 
 
 def _decisive_steps(walk: cov.Walk) -> list[cov.Step]:

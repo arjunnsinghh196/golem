@@ -14,7 +14,7 @@ as business days. Counting more business days gives an earlier deadline, which i
 from __future__ import annotations
 
 from datetime import date, timedelta
-from functools import lru_cache
+from functools import cache
 
 MON, TUE, WED, THU, FRI, SAT, SUN = range(7)
 
@@ -33,7 +33,7 @@ def last_weekday(year: int, month: int, weekday: int) -> date:
     return last - timedelta(days=(last.weekday() - weekday) % 7)
 
 
-@lru_cache(maxsize=None)
+@cache
 def texas_holidays(year: int) -> dict[date, str]:
     """National and state holidays from Tex. Gov't Code s. 662.003(a)-(b).
 

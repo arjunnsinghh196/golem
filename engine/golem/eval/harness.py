@@ -169,8 +169,12 @@ def _pct(x: float | None) -> str:
     return "  n/a" if x is None else f"{x * 100:5.1f}%"
 
 
+def _row(label: str, base_v: float | None, golem_v: float | None, target: str) -> str:
+    return f"{label.ljust(26)}{_pct(base_v):>10}{_pct(golem_v):>10}   {target}"
+
+
 def render(golem: Scores, base: Scores, skipped: list[str]) -> str:
-    out = [f"Eval: Golem vs the plain-prompt baseline", ""]
+    out = ["Eval: Golem vs the plain-prompt baseline", ""]
     out.append(f"Claims scored: {golem.n}" + (f"   (skipped {len(skipped)} with no answer section)" if skipped else ""))
     if golem.n == 0:
         out.append("")
@@ -179,10 +183,14 @@ def render(golem: Scores, base: Scores, skipped: list[str]) -> str:
     out.append("")
     out.append(f"{'Measure'.ljust(26)}{'Baseline':>10}{'Golem':>10}   Target")
     out.append("-" * 72)
-    out.append(f"{'Decision agreement'.ljust(26)}{_pct(base.decision_agreement):>10}{_pct(golem.decision_agreement):>10}   >=80%, and +15 over baseline")
-    out.append(f"{'Citations right'.ljust(26)}{_pct(base.citation_accuracy):>10}{_pct(golem.citation_accuracy):>10}   >=95%   (over {golem.n_cited} claims with cited clauses)")
-    out.append(f"{'Escalation recall'.ljust(26)}{_pct(base.escalation_recall):>10}{_pct(golem.escalation_recall):>10}   >=90%   (over {golem.n_should_escalate} to escalate)")
-    out.append(f"{'False-escalation rate'.ljust(26)}{_pct(base.false_escalation_rate):>10}{_pct(golem.false_escalation_rate):>10}   <15%    (over {golem.n_should_not} not to escalate)")
+    out.append(_row("Decision agreement", base.decision_agreement, golem.decision_agreement,
+                    ">=80%, and +15 over baseline"))
+    out.append(_row("Citations right", base.citation_accuracy, golem.citation_accuracy,
+                    f">=95%   (over {golem.n_cited} claims with cited clauses)"))
+    out.append(_row("Escalation recall", base.escalation_recall, golem.escalation_recall,
+                    f">=90%   (over {golem.n_should_escalate} to escalate)"))
+    out.append(_row("False-escalation rate", base.false_escalation_rate, golem.false_escalation_rate,
+                    f"<15%    (over {golem.n_should_not} not to escalate)"))
     out.append("-" * 72)
     if golem.errors or base.errors:
         out.append(f"Unusable answers: baseline {base.errors}, Golem {golem.errors} (counted as disagreements).")

@@ -4,19 +4,31 @@ disagreements, refusals and the hand-off to the coverage walk."""
 
 import io
 import json
+import os
 import unittest
 import urllib.error
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
-
-from golem.reason.coverage import CAUSES, walk_claim_file
-import os
 from unittest import mock
 
-from golem.reason.facts import (FACTS, ExtractionError, GroqError, _retry_after_seconds, check, extract,
-                                groq_post, groq_request, groq_schema, load_documents, provider_name,
-                                quote_found, request, schema)
+from golem.reason.coverage import CAUSES, walk_claim_file
+from golem.reason.facts import (
+    FACTS,
+    ExtractionError,
+    GroqError,
+    _retry_after_seconds,
+    check,
+    extract,
+    groq_post,
+    groq_request,
+    groq_schema,
+    load_documents,
+    provider_name,
+    quote_found,
+    request,
+    schema,
+)
 
 ENGINE = Path(__file__).resolve().parent.parent
 ROOF = ENGINE / "data" / "claims" / "examples" / "tx-roof-tfpa-001.yaml"

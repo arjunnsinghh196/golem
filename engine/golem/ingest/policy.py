@@ -289,9 +289,9 @@ def main(argv=None) -> int:
     if clauses is None:
         print(f"Not fetched yet. Run: python -m golem.ingest.policy fetch {a.form}")
         return 1
-    for addr, c in clauses.items():
+    for addr, clause in clauses.items():
         if addr == a.prefix or addr.startswith(a.prefix + ".") or not a.prefix:
-            print(f"{addr:44} {c.quote(90)}")
+            print(f"{addr:44} {clause.quote(90)}")
     return 0
 
 

@@ -4,7 +4,7 @@ so they're checked against the parsed form the same way the map is."""
 import unittest
 
 from golem.ingest.policy import load
-from golem.retrieve import (APPLIES, MAY_APPLY, NOT_APPLIES, clause_ids, open_facts, triggered)
+from golem.retrieve import APPLIES, MAY_APPLY, NOT_APPLIES, clause_ids, open_facts, triggered
 
 FORM = "tfpa-ho-2024-10"
 

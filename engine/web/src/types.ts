@@ -1,6 +1,12 @@
 // The shapes the workbench API returns (golem/web/serialize.py). Money fields are strings so the
 // exact cents survive JSON; dates are ISO strings or null.
 
+export interface Health {
+  ok: boolean
+  auth: 'enabled' | 'disabled'
+  decisions: string[]
+}
+
 export type Outcome = 'ok' | 'fails' | 'unknown' | 'note'
 
 export interface Step {

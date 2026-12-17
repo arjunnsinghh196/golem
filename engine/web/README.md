@@ -26,6 +26,20 @@ to point at a backend on another port — e.g. to run a second instance alongsid
 claim's documents live needs a model key (`GROQ_API_KEY`, or Anthropic); everything else runs
 offline from the practice claims. Build with `npm run build` (runs `tsc` then Vite).
 
+## Configuration and sign-in
+
+- **API base** — the browser calls `VITE_API_BASE` + `/api/...` (see [`src/config.ts`](src/config.ts)).
+  Leave it empty for same origin (the dev proxy, or the API served alongside the built SPA); set it
+  when the SPA is hosted separately from the API. It's a build-time value — copy
+  [`.env.example`](.env.example) to `.env.local` or set it in the build environment. (`.env.local`
+  is gitignored.)
+- **Sign-in** — the entry screen asks `GET /api/health` whether the backend enforces auth:
+  - **open dev mode** (backend has no `GOLEM_API_KEYS`): no key needed, just open the workbench;
+  - **enforced**: it collects an API key, verifies it against the API, and keeps it in
+    `sessionStorage` for the tab (gone when the tab closes). Every request then carries it as the
+    `X-API-Key` header ([`src/api.ts`](src/api.ts), [`src/auth.ts`](src/auth.ts)). A `401` on any
+    call signs the tab out.
+
 ## What it shows
 
 - **Claims queue** — one row per practice claim, worked by the engine: coverage verdict, the

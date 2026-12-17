@@ -1,7 +1,27 @@
-import type { AuditLog, DecisionInput, DecisionResult, Letters, QueueResponse, WorkFile } from './types'
+import type {
+  AuditLog, ClaimSummary, DecisionInput, DecisionResult, Health, Letters, QueueResponse, WorkFile,
+} from './types'
+import { API_BASE } from './config'
+import { getApiKey } from './auth'
 
-async function get<T>(url: string): Promise<T> {
-  const r = await fetch(url)
+// Carries the HTTP status so callers can tell an auth failure (401) from anything else.
+export class ApiError extends Error {
+  status: number
+  constructor(status: number, detail: string) {
+    super(detail)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
+
+// One place for every API call: prepend the configured base, attach the API key when there is one,
+// and turn a non-2xx response into an ApiError carrying the backend's `detail` message.
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const headers = new Headers(init?.headers)
+  const key = getApiKey()
+  if (key) headers.set('X-API-Key', key)
+
+  const r = await fetch(`${API_BASE}${path}`, { ...init, headers })
   if (!r.ok) {
     let detail = `${r.status} ${r.statusText}`
     try {
@@ -10,64 +30,53 @@ async function get<T>(url: string): Promise<T> {
     } catch {
       /* no JSON body */
     }
-    throw new Error(detail)
+    throw new ApiError(r.status, detail)
   }
   return r.json() as Promise<T>
 }
 
+function jsonBody(body: unknown): RequestInit {
+  return { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+}
+
+// Public: no key required. Reports whether the backend enforces auth, so the sign-in screen knows
+// whether to ask for a key.
+export function getHealth(): Promise<Health> {
+  return request('/api/health')
+}
+
+// Used to confirm a key is accepted (requires auth when the backend enforces it).
+export function getClaims(): Promise<{ claims: ClaimSummary[] }> {
+  return request('/api/claims')
+}
+
 export function getQueue(asOf?: string): Promise<QueueResponse> {
   const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : ''
-  return get(`/api/queue${qs}`)
+  return request(`/api/queue${qs}`)
 }
 
 export function getClaim(id: string, asOf?: string): Promise<WorkFile> {
   const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : ''
-  return get(`/api/claim/${encodeURIComponent(id)}${qs}`)
+  return request(`/api/claim/${encodeURIComponent(id)}${qs}`)
 }
 
 export function getLetters(id: string, asOf?: string): Promise<Letters> {
   const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : ''
-  return get(`/api/claim/${encodeURIComponent(id)}/letters${qs}`)
+  return request(`/api/claim/${encodeURIComponent(id)}/letters${qs}`)
 }
 
 export function getClaimAudit(id: string): Promise<AuditLog> {
-  return get(`/api/claim/${encodeURIComponent(id)}/audit`)
+  return request(`/api/claim/${encodeURIComponent(id)}/audit`)
 }
 
-export async function recordDecision(id: string, body: DecisionInput): Promise<DecisionResult> {
-  const r = await fetch(`/api/claim/${encodeURIComponent(id)}/decision`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!r.ok) {
-    let detail = `${r.status} ${r.statusText}`
-    try {
-      const response = await r.json()
-      if (response?.detail) detail = String(response.detail)
-    } catch { /* no JSON body */ }
-    throw new Error(detail)
-  }
-  return r.json() as Promise<DecisionResult>
+export function recordDecision(id: string, body: DecisionInput): Promise<DecisionResult> {
+  return request(`/api/claim/${encodeURIComponent(id)}/decision`, jsonBody(body))
 }
 
-export async function readDocuments(id: string, files: File[], asOf?: string): Promise<WorkFile> {
+export function readDocuments(id: string, files: File[], asOf?: string): Promise<WorkFile> {
   const fd = new FormData()
   files.forEach((f) => fd.append('files', f))
   const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : ''
-  const r = await fetch(`/api/claim/${encodeURIComponent(id)}/read-documents${qs}`, {
-    method: 'POST',
-    body: fd,
-  })
-  if (!r.ok) {
-    let detail = `${r.status} ${r.statusText}`
-    try {
-      const body = await r.json()
-      if (body?.detail) detail = String(body.detail)
-    } catch {
-      /* no JSON body */
-    }
-    throw new Error(detail)
-  }
-  return r.json() as Promise<WorkFile>
+  // No Content-Type header: the browser sets the multipart boundary itself.
+  return request(`/api/claim/${encodeURIComponent(id)}/read-documents${qs}`, { method: 'POST', body: fd })
 }

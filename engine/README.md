@@ -181,7 +181,11 @@ pytest -q         # the test suite
 ```
 
 `pytest` runs the same suite as `python -m unittest discover -s tests -t .`, which still works with
-no install (standard library + PyYAML, plus the web deps for the workbench tests). CI
+no install (standard library + PyYAML, plus the web deps for the workbench tests) — except the
+property-based tests, which need `hypothesis` (in the `dev` extra). Those (`tests/test_*_properties.py`)
+assert the invariants of the deadline and payout maths over hundreds of generated claims: the safe
+act-by date never falls after the legal due date and always on a business day, money stays exact to
+the cent, nothing pays below zero or above a limit, the holdback is never negative. CI
 (`.github/workflows/ci.yml`) runs ruff, mypy and pytest on Python 3.12 and 3.13, and builds and
 lints the web app, on every push and pull request.
 

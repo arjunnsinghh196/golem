@@ -9,11 +9,12 @@ scores Golem.
 from __future__ import annotations
 
 import json
-import os
 import re
 from dataclasses import dataclass, field
 
-from golem.reason.facts import GROQ_MODEL, GroqError, groq_post
+from golem.config import get_settings
+from golem.errors import GroqError
+from golem.reason.facts import groq_post
 
 # The decision vocabulary the practice-claim answer section uses (see data/claims/TEMPLATE.yaml).
 GOLD_DECISIONS = ("pay", "pay_in_part", "deny", "reserve_rights", "need_more_info")
@@ -49,7 +50,7 @@ def baseline_request(documents: dict[str, str], form_id: str) -> dict:
     docs = "\n\n".join(f'<document name="{n}">\n{t}\n</document>' for n, t in documents.items())
     user = f"Policy form: {form_id or 'unknown'}\n\n{docs}\n\nDecide coverage for this claim."
     return {
-        "model": os.environ.get("GOLEM_GROQ_MODEL", GROQ_MODEL),
+        "model": get_settings().groq_model,
         "messages": [
             {"role": "system", "content": BASELINE_SYSTEM},
             {"role": "user", "content": user},

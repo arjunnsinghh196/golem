@@ -28,6 +28,7 @@ import yaml
 from golem import deadlines as dl
 from golem import escalate as esc
 from golem import payout as po
+from golem.cli import cli_entry
 from golem.reason import coverage as cov
 from golem.reason.facts import Extraction
 from golem.reason.facts import render as render_facts
@@ -284,6 +285,7 @@ def coverage_letter(wf: WorkFile) -> str:
 # Command line
 
 
+@cli_entry
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Work a claim file end to end into one worksheet, and draft its letters.")
     p.add_argument("claim", help="path to a claim YAML file")

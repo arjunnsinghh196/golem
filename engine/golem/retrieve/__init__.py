@@ -22,6 +22,8 @@ from pathlib import Path
 
 import yaml
 
+from golem.cli import cli_entry
+from golem.errors import DataError
 from golem.ingest import policy as forms
 from golem.reason.coverage import CAUSES, QUESTIONS, _about, load_map, matches
 
@@ -157,7 +159,7 @@ def retrieve_claim_file(path: str | Path) -> list[Hit]:
     c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     form = (c.get("policy") or {}).get("form")
     if not form:
-        raise SystemExit(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
+        raise DataError(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
     return triggered(c.get("facts") or {}, form)
 
 
@@ -179,6 +181,7 @@ def render(hits: list[Hit]) -> str:
     return "\n".join(out)
 
 
+@cli_entry
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) != 1:

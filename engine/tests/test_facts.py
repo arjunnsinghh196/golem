@@ -12,6 +12,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+from golem.errors import ConfigError
 from golem.reason.coverage import CAUSES, walk_claim_file
 from golem.reason.facts import (
     FACTS,
@@ -263,11 +264,11 @@ class GroqRetry(unittest.TestCase):
 
     def test_retry_after_header_beats_the_message(self):
         e = _http_error(429, "try again in 3s", retry_after=10)
-        self.assertEqual(_retry_after_seconds(e, "try again in 3s", 0), 11.0)
+        self.assertEqual(_retry_after_seconds(e, "try again in 3s", 0, 65.0), 11.0)
 
     def test_retry_after_falls_back_to_backoff(self):
         e = _http_error(429, "no hints here")
-        self.assertEqual(_retry_after_seconds(e, "no hints here", 3), 8.0)  # 2**3
+        self.assertEqual(_retry_after_seconds(e, "no hints here", 3, 65.0), 8.0)  # 2**3
 
 
 class ProviderChoice(unittest.TestCase):
@@ -281,7 +282,7 @@ class ProviderChoice(unittest.TestCase):
             self.assertEqual(provider_name("groq"), "groq")
 
     def test_unknown_provider(self):
-        with self.assertRaises(SystemExit):
+        with self.assertRaises(ConfigError):
             provider_name("openai")
 
 

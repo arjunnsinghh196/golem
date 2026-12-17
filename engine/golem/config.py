@@ -1,0 +1,85 @@
+"""One place that reads the environment, with every setting and its default documented here.
+
+Nothing else in the engine should call `os.environ` for configuration — it calls `get_settings()`.
+Settings are read fresh each call (the object is cheap), so a process that changes the environment,
+or a test that patches it, always sees the current values.
+
+Environment variables
+----------------------
+  GOLEM_LLM             default model provider: "groq" or "anthropic" (else inferred from the keys)
+  GROQ_API_KEY          key for Groq (open models)
+  GOLEM_GROQ_MODEL      Groq model id (default: openai/gpt-oss-120b)
+  GOLEM_GROQ_URL        Groq chat-completions endpoint (default: api.groq.com ...)
+  GOLEM_GROQ_MAX_RETRIES   429 retries before giving up (default: 5)
+  GOLEM_GROQ_MAX_WAIT      longest wait, in seconds, for one retry (default: 65)
+  ANTHROPIC_API_KEY     key for Claude
+  GOLEM_ANTHROPIC_MODEL Claude model id (default: claude-opus-5-5)
+  GOLEM_LOG_LEVEL       DEBUG | INFO | WARNING | ERROR (default: INFO)
+  GOLEM_LOG_FORMAT      "text" or "json" (default: text)
+  GOLEM_AUDIT_LOG       path to the decision log (default: <engine>/data/audit/decisions.jsonl)
+"""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from golem.errors import ConfigError
+
+# engine/ — the repo subtree the CLIs run from; data/ and the default audit log live under it.
+ENGINE_ROOT = Path(__file__).resolve().parent.parent
+
+DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
+DEFAULT_AUDIT_LOG = ENGINE_ROOT / "data" / "audit" / "decisions.jsonl"
+
+
+@dataclass(frozen=True)
+class Settings:
+    llm_provider: str | None
+    groq_api_key: str | None
+    groq_model: str
+    groq_url: str
+    groq_max_retries: int
+    groq_max_wait: float
+    anthropic_api_key: str | None
+    anthropic_model: str
+    log_level: str
+    log_format: str
+    audit_log: Path
+
+    @classmethod
+    def from_env(cls, env: dict[str, str] | None = None) -> Settings:
+        e = os.environ if env is None else env
+
+        def s(key: str, default: str | None = None) -> str | None:
+            v = e.get(key)
+            return v if v not in (None, "") else default
+
+        def num(key: str, default: str, cast):
+            raw = s(key, default)
+            try:
+                return cast(raw)
+            except (TypeError, ValueError):
+                raise ConfigError(f"{key} must be a number, got {raw!r}") from None
+
+        return cls(
+            llm_provider=s("GOLEM_LLM"),
+            groq_api_key=s("GROQ_API_KEY"),
+            groq_model=s("GOLEM_GROQ_MODEL") or DEFAULT_GROQ_MODEL,
+            groq_url=s("GOLEM_GROQ_URL") or DEFAULT_GROQ_URL,
+            groq_max_retries=num("GOLEM_GROQ_MAX_RETRIES", "5", int),
+            groq_max_wait=num("GOLEM_GROQ_MAX_WAIT", "65", float),
+            anthropic_api_key=s("ANTHROPIC_API_KEY"),
+            anthropic_model=s("GOLEM_ANTHROPIC_MODEL") or DEFAULT_ANTHROPIC_MODEL,
+            log_level=(s("GOLEM_LOG_LEVEL", "INFO") or "INFO").upper(),
+            log_format=(s("GOLEM_LOG_FORMAT", "text") or "text").lower(),
+            audit_log=Path(s("GOLEM_AUDIT_LOG", str(DEFAULT_AUDIT_LOG)) or DEFAULT_AUDIT_LOG),
+        )
+
+
+def get_settings() -> Settings:
+    """The current settings, read fresh from the environment."""
+    return Settings.from_env()

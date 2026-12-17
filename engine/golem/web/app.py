@@ -12,22 +12,28 @@ data agreement covers real files.
 
 from __future__ import annotations
 
-import os
 from datetime import date
 from pathlib import Path
 
 import yaml
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from golem import audit
 from golem import deadlines as dl
+from golem.config import get_settings
+from golem.errors import ConfigError, DataError, ExtractionError, GolemError
 from golem.eval.baseline import GOLD_DECISIONS
+from golem.log import configure_logging, get_logger
 from golem.reason import coverage as cov
 from golem.reason import facts as factreader
 from golem.web import serialize
 from golem.workfile import coverage_letter, missing_documents_letter, work_file
+
+configure_logging()
+log = get_logger(__name__)
 
 ENGINE_ROOT = Path(__file__).resolve().parent.parent.parent
 CLAIMS_DIR = (ENGINE_ROOT / "data" / "claims" / "examples").resolve()
@@ -40,8 +46,7 @@ MAX_TOTAL_BYTES = 2 * 1024 * 1024
 
 def audit_log_path() -> Path:
     """Where decisions are recorded. Overridable with GOLEM_AUDIT_LOG (tests point it elsewhere)."""
-    override = os.environ.get("GOLEM_AUDIT_LOG")
-    return Path(override) if override else ENGINE_ROOT / "data" / "audit" / "decisions.jsonl"
+    return get_settings().audit_log
 
 
 app = FastAPI(title="Golem workbench", version="0.1.0")
@@ -53,6 +58,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Safety net: any deliberate engine error that an endpoint didn't map becomes a clean JSON error,
+# never a 500 traceback. Config problems are the operator's (503), bad data the caller's (422),
+# a failed model call a gateway error (502).
+@app.exception_handler(GolemError)
+async def _golem_error(request: Request, exc: GolemError) -> JSONResponse:
+    status = 503 if isinstance(exc, ConfigError) else 422 if isinstance(exc, DataError) else 502
+    log.warning("%s on %s: %s", type(exc).__name__, request.url.path, exc)
+    return JSONResponse(status_code=status, content={"detail": str(exc)})
 
 
 # ---------------------------------------------------------------------------
@@ -93,9 +107,14 @@ def _work(claim_id: str, as_of: str | None, from_documents: bool, provider: str 
         raise HTTPException(status_code=422, detail=f"Bad as_of date {as_of!r}; use YYYY-MM-DD.")
     try:
         return work_file(path, as_of=when, from_documents=from_documents, provider=provider)
-    except SystemExit as e:  # the engine raises SystemExit for a few config errors
+    except ConfigError as e:        # missing key / provider / SDK: an operator problem
+        raise HTTPException(status_code=503, detail=str(e))
+    except DataError as e:          # the claim file is missing something it needs
         raise HTTPException(status_code=422, detail=str(e))
-    except Exception as e:  # reading documents can fail (no key, provider error)
+    except ExtractionError as e:    # the model call failed
+        raise HTTPException(status_code=502, detail=f"Could not work the file: {e}")
+    except Exception as e:          # anything unforeseen
+        log.exception("working %s failed", claim_id)
         raise HTTPException(status_code=502, detail=f"Could not work the file: {e}")
 
 
@@ -246,9 +265,9 @@ def record_decision(claim_id: str, body: DecisionIn) -> dict:
 
 @app.get("/api/claim/{claim_id}/audit")
 def get_claim_audit(claim_id: str) -> dict:
-    log = audit_log_path()
-    entries = [e for e in audit.load_log(log) if e.get("claim_id") == claim_id]
-    problems = audit.verify(log)
+    log_path = audit_log_path()
+    entries = [e for e in audit.load_log(log_path) if e.get("claim_id") == claim_id]
+    problems = audit.verify(log_path)
     return {
         "claim_id": claim_id,
         "entries": entries,
@@ -308,9 +327,9 @@ async def read_documents(claim_id: str, files: list[UploadFile] = File(...),
     docs = _read_uploads(files)
     try:
         extraction = factreader.extract(docs, provider=provider)
-    except SystemExit as e:               # e.g. no GROQ_API_KEY
-        raise HTTPException(status_code=422, detail=str(e))
-    except factreader.ExtractionError as e:
+    except ConfigError as e:              # e.g. no GROQ_API_KEY
+        raise HTTPException(status_code=503, detail=str(e))
+    except ExtractionError as e:
         raise HTTPException(status_code=502, detail=f"Could not read the documents: {e}")
 
     _save_uploads(claim_id, docs)
@@ -328,9 +347,9 @@ async def read_documents(claim_id: str, files: list[UploadFile] = File(...),
 @app.get("/api/audit")
 def get_audit() -> dict:
     """The whole decision trail, with the chain-verify result."""
-    log = audit_log_path()
-    entries = audit.load_log(log)
-    problems = audit.verify(log)
+    log_path = audit_log_path()
+    entries = audit.load_log(log_path)
+    problems = audit.verify(log_path)
     return {
         "entries": entries,
         "corrections": sum(1 for e in entries if e.get("is_correction")),

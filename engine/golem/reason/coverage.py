@@ -23,6 +23,8 @@ from pathlib import Path
 
 import yaml
 
+from golem.cli import cli_entry
+from golem.errors import DataError
 from golem.ingest import policy as forms
 
 FORM_RULES = Path(__file__).resolve().parent.parent / "rules" / "forms"
@@ -296,7 +298,7 @@ def walk_claim_file(path: str | Path, from_documents: bool = False, client=None,
     c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     form = (c.get("policy") or {}).get("form")
     if not form:
-        raise SystemExit(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
+        raise DataError(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
     facts = c.get("facts") or {}
     extraction = None
     if from_documents:
@@ -306,6 +308,7 @@ def walk_claim_file(path: str | Path, from_documents: bool = False, client=None,
     return walk(facts, form, c.get("id", "")), extraction
 
 
+@cli_entry
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     from_documents = "--from-documents" in argv

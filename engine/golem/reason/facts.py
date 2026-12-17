@@ -20,7 +20,6 @@ real files.
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
 import time
@@ -31,9 +30,13 @@ from pathlib import Path
 
 import yaml
 
+from golem.cli import cli_entry
+from golem.config import get_settings
+from golem.errors import ConfigError, DataError, ExtractionError, GroqError
+from golem.log import get_logger
 from golem.reason.coverage import CAUSES
 
-MODEL = "claude-opus-5-5"
+log = get_logger(__name__)
 
 # Every fact the coverage walk can use: (name, JSON type of the value, what it means).
 FACTS: list[tuple[str, dict, str]] = [
@@ -148,7 +151,7 @@ def request(documents: dict[str, str]) -> dict:
                for name, text in documents.items()]
     content.append({"type": "text", "text": "Record the facts from these documents."})
     return {
-        "model": MODEL,
+        "model": get_settings().anthropic_model,
         "max_tokens": 16000,
         "system": SYSTEM,
         "messages": [{"role": "user", "content": content}],
@@ -180,25 +183,20 @@ def check(raw: dict, documents: dict[str, str]) -> Extraction:
     return ex
 
 
-class ExtractionError(RuntimeError):
-    pass
-
-
 # --- Providers -------------------------------------------------------------------------------
-# Anthropic (Claude Opus 5.5) or Groq (open models). Either way the answer goes through the same
-# quote check, so a weaker model can miss facts but can't slip in facts the documents don't hold.
-
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-GROQ_MODEL = "openai/gpt-oss-120b"     # supports strict JSON-schema output on Groq
+# Anthropic (Claude) or Groq (open models). Either way the answer goes through the same quote
+# check, so a weaker model can miss facts but can't slip in facts the documents don't hold.
+# Model ids, the endpoint and retry limits come from golem.config (see get_settings()).
 
 
 def provider_name(provider: str | None = None) -> str:
     """Explicit choice, else GOLEM_LLM, else Groq when only a Groq key is set, else Anthropic."""
-    p = (provider or os.environ.get("GOLEM_LLM") or "").lower()
+    cfg = get_settings()
+    p = (provider or cfg.llm_provider or "").lower()
     if not p:
-        p = "groq" if os.environ.get("GROQ_API_KEY") and not os.environ.get("ANTHROPIC_API_KEY") else "anthropic"
+        p = "groq" if cfg.groq_api_key and not cfg.anthropic_api_key else "anthropic"
     if p not in ("anthropic", "groq"):
-        raise SystemExit(f"Unknown provider {p!r}: use anthropic or groq")
+        raise ConfigError(f"Unknown provider {p!r}: use anthropic or groq")
     return p
 
 
@@ -222,7 +220,7 @@ def groq_schema(node):
 def groq_request(documents: dict[str, str], strict: bool = True) -> dict:
     docs = "\n\n".join(f'<document name="{n}">\n{t}\n</document>' for n, t in documents.items())
     return {
-        "model": os.environ.get("GOLEM_GROQ_MODEL", GROQ_MODEL),
+        "model": get_settings().groq_model,
         "messages": [
             {"role": "system", "content": SYSTEM},
             {"role": "user", "content": docs + "\n\nRecord the facts from these documents."},
@@ -235,53 +233,47 @@ def groq_request(documents: dict[str, str], strict: bool = True) -> dict:
     }
 
 
-GROQ_MAX_RETRIES = 5
-GROQ_MAX_WAIT = 65.0  # never wait longer than this for one retry
-
-
-def _retry_after_seconds(e: urllib.error.HTTPError, detail: str, attempt: int) -> float:
+def _retry_after_seconds(e: urllib.error.HTTPError, detail: str, attempt: int, max_wait: float) -> float:
     """How long to wait before retrying a 429, from the Retry-After header, else the
     'try again in Ns' message Groq returns, else exponential backoff."""
     header = e.headers.get("Retry-After") if e.headers else None
     if header:
         try:
-            return min(float(header) + 1, GROQ_MAX_WAIT)
+            return min(float(header) + 1, max_wait)
         except ValueError:
             pass
     m = re.search(r"try again in ([0-9.]+)s", detail)
     if m:
-        return min(float(m.group(1)) + 1, GROQ_MAX_WAIT)
-    return min(2.0 ** attempt, GROQ_MAX_WAIT)
+        return min(float(m.group(1)) + 1, max_wait)
+    return min(2.0 ** attempt, max_wait)
 
 
 def groq_post(body: dict, sleep=time.sleep) -> dict:
     """POST to Groq's chat completions endpoint with GROQ_API_KEY. Standard library only.
     A 429 (free-tier rate limit) is waited out and retried, honouring Retry-After."""
-    key = os.environ.get("GROQ_API_KEY")
-    if not key:
-        raise SystemExit("Set GROQ_API_KEY to read documents with Groq (or GOLEM_LLM=anthropic).")
-    req = urllib.request.Request(GROQ_URL, data=json.dumps(body).encode(), method="POST", headers={
-        "Authorization": f"Bearer {key}", "Content-Type": "application/json", "User-Agent": "golem-engine"})
-    for attempt in range(GROQ_MAX_RETRIES + 1):
+    cfg = get_settings()
+    if not cfg.groq_api_key:
+        raise ConfigError("Set GROQ_API_KEY to read documents with Groq (or GOLEM_LLM=anthropic).")
+    req = urllib.request.Request(cfg.groq_url, data=json.dumps(body).encode(), method="POST", headers={
+        "Authorization": f"Bearer {cfg.groq_api_key}", "Content-Type": "application/json",
+        "User-Agent": "golem-engine"})
+    for attempt in range(cfg.groq_max_retries + 1):
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")[:500]
             e.close()
-            if e.code == 429 and attempt < GROQ_MAX_RETRIES:
-                sleep(_retry_after_seconds(e, detail, attempt))
+            if e.code == 429 and attempt < cfg.groq_max_retries:
+                wait = _retry_after_seconds(e, detail, attempt, cfg.groq_max_wait)
+                log.warning("groq 429 rate limit; waiting %.1fs then retrying (attempt %d/%d)",
+                            wait, attempt + 1, cfg.groq_max_retries)
+                sleep(wait)
                 continue
             raise GroqError(e.code, detail) from None
         except urllib.error.URLError as e:
             raise ExtractionError(f"Couldn't reach Groq: {e.reason}") from None
     raise GroqError(429, "rate limit: retries exhausted")  # unreachable, for type-checkers
-
-
-class GroqError(ExtractionError):
-    def __init__(self, status: int, detail: str):
-        super().__init__(f"Groq returned HTTP {status}: {detail}")
-        self.status = status
 
 
 def _extract_groq(documents: dict[str, str], post) -> dict:
@@ -309,9 +301,9 @@ def _extract_anthropic(documents: dict[str, str], client) -> dict:
         try:
             import anthropic  # imported here so the rest of the engine runs without the SDK
         except ModuleNotFoundError:
-            raise SystemExit("Reading documents with Claude needs the Anthropic SDK: pip install anthropic, "
-                             "then sign in with: ant auth login   (or set ANTHROPIC_API_KEY). "
-                             "Or use Groq: set GROQ_API_KEY.") from None
+            raise ConfigError("Reading documents with Claude needs the Anthropic SDK: pip install anthropic, "
+                              "then sign in with: ant auth login   (or set ANTHROPIC_API_KEY). "
+                              "Or use Groq: set GROQ_API_KEY.") from None
         client = anthropic.Anthropic()
     response = client.beta.messages.create(**request(documents))
     if response.stop_reason == "refusal":
@@ -327,7 +319,9 @@ def _extract_anthropic(documents: dict[str, str], client) -> dict:
 def extract(documents: dict[str, str], client=None, provider: str | None = None) -> Extraction:
     """client: an Anthropic client, or for Groq a function that posts a request body and
     returns the JSON response (tests pass stand-ins for both)."""
-    if provider_name(provider) == "groq":
+    chosen = provider_name(provider)
+    log.info("reading %d document(s) with %s", len(documents), chosen)
+    if chosen == "groq":
         raw = _extract_groq(documents, client or groq_post)
     else:
         raw = _extract_anthropic(documents, client)
@@ -339,7 +333,7 @@ def extract_claim_file(path: str | Path, client=None, provider: str | None = Non
     claim = yaml.safe_load(path.read_text(encoding="utf-8"))
     folder = claim.get("documents_dir")
     if not folder:
-        raise SystemExit(f"{path}: needs documents_dir, a folder of .txt documents next to it")
+        raise DataError(f"{path}: needs documents_dir, a folder of .txt documents next to it")
     return claim, extract(load_documents(path.parent / folder), client, provider)
 
 
@@ -358,6 +352,7 @@ def render(ex: Extraction) -> str:
     return "\n".join(out)
 
 
+@cli_entry
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     provider = next((a.split("=", 1)[1] for a in argv if a.startswith("--provider=")), None)

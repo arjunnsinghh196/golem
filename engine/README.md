@@ -185,6 +185,28 @@ no install (standard library + PyYAML, plus the web deps for the workbench tests
 (`.github/workflows/ci.yml`) runs ruff, mypy and pytest on Python 3.12 and 3.13, and builds and
 lints the web app, on every push and pull request.
 
+### Configuration, errors, logging
+
+One module reads the environment: `golem/config.py` (`get_settings()`), so keys, model choice, log
+level and paths come from one documented place instead of scattered `os.environ` reads. Settings are
+read fresh each call, so a test can patch the environment and see the change. The variables:
+
+| variable | what it sets | default |
+| --- | --- | --- |
+| `GOLEM_LLM` | default provider: `groq` or `anthropic` | inferred from the keys |
+| `GROQ_API_KEY` / `ANTHROPIC_API_KEY` | provider keys | — |
+| `GOLEM_GROQ_MODEL` / `GOLEM_ANTHROPIC_MODEL` | model ids | `openai/gpt-oss-120b` / `claude-opus-5-5` |
+| `GOLEM_GROQ_MAX_RETRIES` / `GOLEM_GROQ_MAX_WAIT` | 429 backoff | `5` / `65`s |
+| `GOLEM_LOG_LEVEL` / `GOLEM_LOG_FORMAT` | logging level, `text` or `json` | `INFO` / `text` |
+| `GOLEM_AUDIT_LOG` | decision-log path | `data/audit/decisions.jsonl` |
+
+Errors the engine raises on purpose live in `golem/errors.py` under one base, `GolemError`
+(`ConfigError`, `DataError`, `ProviderError`, and `ExtractionError`/`GroqError`). Library code raises
+these instead of `SystemExit`; the CLIs wrap `main` with `golem/cli.py`'s `cli_entry` to print a
+clean one-line message and exit 2, and the web API maps them to 503 / 422 / 502. Logging goes
+through `golem/log.py` — the engine is silent on import (a `NullHandler`) and an app calls
+`configure_logging()` once to turn it on.
+
 ## How it works
 
 - **The rules are data.** `golem/rules/tx.yaml` and `golem/rules/fl.yaml` hold each deadline:
@@ -232,6 +254,10 @@ lints the web app, on every push and pull request.
 
 ```
 golem/
+  config.py       one place that reads the environment (get_settings())
+  errors.py       GolemError and its kinds, raised instead of SystemExit
+  log.py          logging setup; the engine is silent until an app turns it on
+  cli.py          cli_entry: wraps a tool's main to report engine errors cleanly
   calendar.py     business days and Texas holidays
   deadlines.py    the deadline calculator and command line
   payout.py       replacement cost, depreciation, deductible, limits, holdback

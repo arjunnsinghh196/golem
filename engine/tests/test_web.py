@@ -23,7 +23,9 @@ class WebApiTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self._db = Path(self._tmp.name) / "golem.db"
         self._prev = os.environ.get("GOLEM_DATABASE_URL")
+        self._prev_keys = os.environ.get("GOLEM_API_KEYS")
         os.environ["GOLEM_DATABASE_URL"] = f"sqlite:///{self._db.as_posix()}"
+        os.environ.pop("GOLEM_API_KEYS", None)   # these cases run in open dev mode
         webapp.reset_store()           # drop any cached store from another test
         self.client = TestClient(app)
 
@@ -33,6 +35,8 @@ class WebApiTest(unittest.TestCase):
             os.environ.pop("GOLEM_DATABASE_URL", None)
         else:
             os.environ["GOLEM_DATABASE_URL"] = self._prev
+        if self._prev_keys is not None:
+            os.environ["GOLEM_API_KEYS"] = self._prev_keys
         self._tmp.cleanup()
 
     # -- reads ---------------------------------------------------------------
@@ -130,6 +134,42 @@ class WebApiTest(unittest.TestCase):
         r = self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "maybe"})
         self.assertEqual(r.status_code, 422)
 
+    # -- request validation -------------------------------------------------
+
+    def _post_decision(self, body):
+        return self.client.post(f"/api/claim/{RAIN}/decision", json=body)
+
+    def test_decision_rejects_a_malformed_amount(self):
+        # A non-numeric amount used to reach Decimal() and 500; now it's a clean 422.
+        r = self._post_decision({"decision": "pay_in_part", "amount": "lots"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_a_negative_amount(self):
+        r = self._post_decision({"decision": "pay_in_part", "amount": "-100"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_an_unknown_provider(self):
+        r = self._post_decision({"decision": "pay", "provider": "openai"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_an_overlong_actor(self):
+        r = self._post_decision({"decision": "pay", "actor": "x" * 200})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_unknown_fields(self):
+        r = self._post_decision({"decision": "pay", "surprise": 1})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_accepts_and_normalizes_a_valid_amount(self):
+        r = self._post_decision({"decision": "pay_in_part", "amount": "1234.5", "actor": "maya"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["final"]["amount"], "1234.50")
+
+    def test_unknown_provider_on_a_read_is_422(self):
+        # Previously surfaced as a 503 (operator error); it's a caller error.
+        r = self.client.get(f"/api/claim/{RAIN}", params={"provider": "openai"})
+        self.assertEqual(r.status_code, 422)
+
     # -- read documents (upload -> facts -> walk) ---------------------------
 
     def _post_docs(self, claim_id, files, extraction):
@@ -152,6 +192,43 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(wf["coverage"]["verdict"], "not_covered")
         self.assertEqual(wf["recommendation"]["decision"], "deny")
 
+    def test_read_documents_accepts_a_pdf(self):
+        from tests.test_documents import make_pdf
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "inspection.pdf",
+                                             "shingles about 24 years old")})
+        pdf = make_pdf("Inspector found shingles about 24 years old")
+        files = [("files", ("inspection.pdf", pdf, "application/pdf"))]
+        r = self._post_docs(ROOF, files, ex)
+        self.assertEqual(r.status_code, 200)
+        stored = webapp.tenant_store("practice").get_documents(ROOF)
+        self.assertIn("shingles about 24 years old", stored["inspection.pdf"])
+
+    def test_usage_is_tracked_and_exposed(self):
+        # A read that calls the model records its token usage; /api/usage reports it per tenant.
+        from golem import usage
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "02-inspection.txt",
+                                             "shingles about 24 years old")})
+
+        def fake_extract(documents, client=None, provider=None):
+            usage.record("groq", "openai/gpt-oss-120b", 1000, 200)
+            return ex
+
+        files = [("files", ("02-inspection.txt", b"shingles about 24 years old", "text/plain"))]
+        uploads = Path(self._tmp.name) / "uploads"
+        with mock.patch("golem.reason.facts.extract", side_effect=fake_extract), \
+             mock.patch("golem.web.app.UPLOADS_DIR", uploads):
+            r = self.client.post(f"/api/claim/{ROOF}/read-documents", files=files)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["usage"]["calls"], 1)
+
+        g = self.client.get("/api/usage")
+        self.assertEqual(g.status_code, 200)
+        body = g.json()
+        self.assertEqual(body["summary"]["calls"], 1)
+        self.assertEqual(body["summary"]["total_tokens"], 1200)
+        self.assertEqual(body["entries"][0]["claim_id"], ROOF)
+        self.assertEqual(body["entries"][0]["provider"], "groq")
+
     def test_read_documents_rejects_binary(self):
         files = [("files", ("scan.pdf", b"\xff\xfe\x00\x01binary", "application/pdf"))]
         r = self._post_docs(ROOF, files, Extraction())
@@ -166,7 +243,7 @@ class WebApiTest(unittest.TestCase):
 
     def test_decisions_persist_in_the_store(self):
         self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "pay", "actor": "maya"})
-        t = webapp._store()
+        t = webapp.tenant_store("practice")
         rows = t.decisions(RAIN)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0].actor, "maya")
@@ -177,7 +254,7 @@ class WebApiTest(unittest.TestCase):
                                              "shingles about 24 years old")})
         files = [("files", ("note.txt", b"storm damaged the roof", "text/plain"))]
         self._post_docs(ROOF, files, ex)
-        self.assertEqual(webapp._store().get_documents(ROOF)["note.txt"], "storm damaged the roof")
+        self.assertEqual(webapp.tenant_store("practice").get_documents(ROOF)["note.txt"], "storm damaged the roof")
 
 
 if __name__ == "__main__":

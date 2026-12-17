@@ -18,7 +18,9 @@ Environment variables
   GOLEM_LOG_FORMAT      "text" or "json" (default: text)
   GOLEM_AUDIT_LOG       path to the decision log (default: <engine>/data/audit/decisions.jsonl)
   GOLEM_DATABASE_URL    data store, sqlite:///<path> or sqlite:///:memory: (default: <engine>/data/golem.db)
-  GOLEM_TENANT          the tenant the workbench serves until auth lands (default: practice)
+  GOLEM_TENANT          the tenant the workbench serves in dev mode, when no API keys are set (default: practice)
+  GOLEM_API_KEYS        workbench API keys, "key1:tenantA,key2:tenantB". Each key scopes a request to
+                        its tenant. Unset => dev mode: the API is open and serves GOLEM_TENANT only.
 """
 
 from __future__ import annotations
@@ -39,6 +41,22 @@ DEFAULT_AUDIT_LOG = ENGINE_ROOT / "data" / "audit" / "decisions.jsonl"
 DEFAULT_DATABASE_URL = f"sqlite:///{(ENGINE_ROOT / 'data' / 'golem.db').as_posix()}"
 
 
+def _parse_api_keys(raw: str | None) -> dict[str, str]:
+    """Parse GOLEM_API_KEYS ("key1:tenantA,key2:tenantB") into {key: tenant}. Empty => {}.
+    A malformed entry is a configuration error, not something to guess at."""
+    out: dict[str, str] = {}
+    for part in (raw or "").split(","):
+        part = part.strip()
+        if not part:
+            continue
+        key, sep, tenant = part.partition(":")
+        key, tenant = key.strip(), tenant.strip()
+        if not sep or not key or not tenant:
+            raise ConfigError(f"GOLEM_API_KEYS entry {part!r} must be 'key:tenant'")
+        out[key] = tenant
+    return out
+
+
 @dataclass(frozen=True)
 class Settings:
     llm_provider: str | None
@@ -54,6 +72,12 @@ class Settings:
     audit_log: Path
     database_url: str
     tenant: str
+    api_keys: dict[str, str]
+
+    @property
+    def auth_enabled(self) -> bool:
+        """True when API keys are configured; then the workbench requires one on every request."""
+        return bool(self.api_keys)
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -84,6 +108,7 @@ class Settings:
             audit_log=Path(s("GOLEM_AUDIT_LOG", str(DEFAULT_AUDIT_LOG)) or DEFAULT_AUDIT_LOG),
             database_url=s("GOLEM_DATABASE_URL") or DEFAULT_DATABASE_URL,
             tenant=s("GOLEM_TENANT") or "practice",
+            api_keys=_parse_api_keys(s("GOLEM_API_KEYS")),
         )
 
 

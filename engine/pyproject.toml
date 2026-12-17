@@ -19,6 +19,7 @@ web = [
     "fastapi==0.168.0",
     "uvicorn[standard]==0.57.0",
     "python-multipart==0.0.34",
+    "pypdf==7.4.0",            # read text from uploaded claim PDFs
 ]
 # Reading claim documents live with Claude (Groq needs no extra package).
 anthropic = [

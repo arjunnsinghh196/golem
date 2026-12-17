@@ -30,9 +30,11 @@ from pathlib import Path
 
 import yaml
 
+from golem import usage
 from golem.cli import cli_entry
 from golem.config import get_settings
 from golem.errors import ConfigError, DataError, ExtractionError, GroqError
+from golem.ingest.documents import document_text
 from golem.log import get_logger
 from golem.reason.coverage import CAUSES
 
@@ -139,9 +141,10 @@ def quote_found(quote: str, text: str) -> bool:
 
 
 def load_documents(folder: Path) -> dict[str, str]:
-    docs = {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.txt"))}
+    paths = sorted(p for p in folder.glob("*") if p.suffix.lower() in (".txt", ".pdf"))
+    docs = {p.name: document_text(p.name, p.read_bytes()) for p in paths}
     if not docs:
-        raise ValueError(f"No .txt documents in {folder}")
+        raise ValueError(f"No .txt or .pdf documents in {folder}")
     return docs
 
 
@@ -284,6 +287,9 @@ def _extract_groq(documents: dict[str, str], post) -> dict:
             raise
         # The model may not take this schema strictly: retry best-effort; the quote check still applies.
         data = post(groq_request(documents, strict=False))
+    u = data.get("usage") or {}
+    usage.record("groq", get_settings().groq_model,
+                 u.get("prompt_tokens", 0), u.get("completion_tokens", 0))
     choice = (data.get("choices") or [{}])[0]
     if choice.get("finish_reason") == "length":
         raise ExtractionError("The response was cut off before it finished.")
@@ -306,6 +312,10 @@ def _extract_anthropic(documents: dict[str, str], client) -> dict:
                               "Or use Groq: set GROQ_API_KEY.") from None
         client = anthropic.Anthropic()
     response = client.beta.messages.create(**request(documents))
+    u = getattr(response, "usage", None)
+    if u is not None:
+        usage.record("anthropic", get_settings().anthropic_model,
+                     getattr(u, "input_tokens", 0), getattr(u, "output_tokens", 0))
     if response.stop_reason == "refusal":
         raise ExtractionError("The model declined to read these documents.")
     if response.stop_reason == "max_tokens":

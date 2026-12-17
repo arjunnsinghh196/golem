@@ -33,8 +33,10 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
 - **Worksheet** — open a claim: a "needs attention now" triage, the facts (each with the quote the
   engine checked), the coverage walk (every step with its clause citation and the form's words),
   the deadlines table, and the payout maths.
-- **Read documents** — upload a claim's `.txt` documents (first notice of loss, inspection notes);
-  the fact reader pulls the facts, checks every quote, and the coverage walk re-runs.
+- **Read documents** — upload a claim's documents (first notice of loss, inspection notes), as `.txt`
+  or **PDF**; the fact reader pulls the facts, checks every quote, and the coverage walk re-runs.
+  PDF text is extracted with `pypdf`; a scanned PDF with no text layer is refused (OCR is out of
+  scope), as is any other binary. Up to 8 files, 4 MB each, 16 MB total.
 - **Who decides** — an escalation banner on the worksheet (and an *Escalate* tag on the queue row)
   when a senior must decide the file (missing facts, documents disagree, a deadline blown, an amount
   over authority) or should review it (an exclusion to confirm, a split loss, a payout issue). It
@@ -90,11 +92,47 @@ referenced; it can be removed in a later cleanup.)
 - `GET  /api/queue` — the queue rows
 - `GET  /api/claim/{id}` — the full worksheet
 - `GET  /api/claim/{id}/letters` — the two draft letters
-- `POST /api/claim/{id}/read-documents` — upload documents, read facts, re-run coverage
+- `POST /api/claim/{id}/read-documents` — upload documents (`.txt` or PDF), read facts, re-run coverage
 - `POST /api/claim/{id}/decision` — record an approve/edit to the tenant's decision trail
 - `GET  /api/claim/{id}/audit`, `GET /api/audit` — the decision trail + chain-verify
+- `GET  /api/usage` (optional `?claim_id=`) — the tenant's model-call usage: per-call rows and
+  running totals (calls, tokens, estimated cost)
+- `GET  /api/health` — public (no key); reports `auth: enabled | disabled`
 
 The API runs off the data store (`golem/store`): claims, uploaded documents and the hash-chained
-decision trail all live there, scoped to one tenant (`GOLEM_TENANT`, default `practice`) until auth
-lands. Practice claims only: uploaded documents go to the model provider, and are also kept locally
-(gitignored) for provenance.
+decision trail all live there, each request scoped to one tenant. Practice claims only: uploaded
+documents go to the model provider, and are also kept locally (gitignored) for provenance.
+
+### Auth and tenants
+
+How a request is scoped to a tenant depends on configuration (`golem/web/auth.py`):
+
+- **Authenticated** — set `GOLEM_API_KEYS="key1:tenantA,key2:tenantB"`. Every data endpoint then
+  needs its key (`Authorization: Bearer <key>` or `X-API-Key: <key>`); the request is scoped to that
+  key's tenant, and the store's tenant isolation keeps one firm's claims and decisions from another's.
+  A missing or unknown key is a `401`. Keys are compared in constant time.
+- **Dev (open)** — no keys set. The API is open and serves the single `GOLEM_TENANT` (default
+  `practice`), for local development and the example workbench. **Production must set
+  `GOLEM_API_KEYS`**; `GET /api/health` reports which mode is live so a misconfigured (open)
+  deployment is obvious.
+
+(The React `Login.tsx` is still a demo gate with no backend; wiring the UI to real keys comes with
+the frontend/deploy workstream.)
+
+### Request validation
+
+Bad input is rejected with a `422` and a clear message, never a `500`. The decision body
+(`POST /api/claim/{id}/decision`) is a strict model: unknown fields are refused, `decision` must be
+one of the known calls, `amount` must be a non-negative number (a malformed amount no longer reaches
+`Decimal()` and crashes), `actor` and `reason` are length-bounded (they go into the hash-chained
+audit trail), and `provider` must be `anthropic` or `groq`. `provider` and `as_of` are validated on
+every endpoint that takes them, and the `claim_id` path segment is length-capped.
+
+### Model-call cost tracking
+
+When reading documents calls a model, the token usage is captured and written to the tenant's usage
+ledger in the store; `GET /api/usage` returns the per-call rows and the running totals. **Token
+counts are exact** (straight from the provider); the dollar figure is an **estimate** from a
+per-model price table in `golem/usage.py` — prices move, so override them with `usage.set_price(...)`
+to match your contract. A model with no price set still has its tokens tracked (the summary's
+`priced` flag goes false so the cost reads as a floor, not the whole bill).

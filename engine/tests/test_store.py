@@ -1,6 +1,7 @@
 """The data store: tenants, claims, documents, the decision chain, tenant isolation, and seeding."""
 
 import unittest
+from decimal import Decimal
 
 from golem.errors import StoreError
 from golem.store import Store, connect
@@ -175,6 +176,53 @@ class Seeding(unittest.TestCase):
         self.assertEqual(second["claims"], first["claims"])
         self.assertEqual(len(t.list_claims()), first["claims"])
         s.close()
+
+
+class UsageLedger(unittest.TestCase):
+    def setUp(self):
+        self.s = fresh()
+        self.s.create_tenant("acme", "Acme")
+        self.t = self.s.tenant("acme")
+
+    def tearDown(self):
+        self.s.close()
+
+    def _record(self, prompt, completion, cost, *, claim_id="C1", priced=True):
+        return self.t.record_usage(provider="groq", model="openai/gpt-oss-120b", operation="extract",
+                                   prompt_tokens=prompt, completion_tokens=completion,
+                                   total_tokens=prompt + completion, cost_usd=Decimal(cost),
+                                   priced=priced, claim_id=claim_id)
+
+    def test_round_trip_keeps_the_decimal_cost(self):
+        u = self._record(1000, 200, "0.000270")
+        self.assertEqual(u.seq, 1)
+        back = self.t.usage()[0]
+        self.assertEqual(back.cost_usd, Decimal("0.000270"))
+        self.assertEqual((back.prompt_tokens, back.total_tokens, back.priced), (1000, 1200, True))
+
+    def test_summary_totals_and_filter_by_claim(self):
+        self._record(1000, 200, "0.000270", claim_id="C1")
+        self._record(500, 100, "0.000135", claim_id="C2")
+        summary = self.t.usage_summary()
+        self.assertEqual(summary["calls"], 2)
+        self.assertEqual(summary["total_tokens"], 1800)
+        self.assertEqual(summary["estimated_cost_usd"], "0.000405")
+        self.assertTrue(summary["priced"])
+        self.assertEqual(len(self.t.usage("C1")), 1)
+
+    def test_unpriced_call_marks_the_summary(self):
+        self._record(1000, 200, "0", priced=False)
+        self.assertFalse(self.t.usage_summary()["priced"])
+
+    def test_usage_is_isolated_by_tenant(self):
+        self.s.create_tenant("other", "Other")
+        other = self.s.tenant("other")
+        self._record(1000, 200, "0.000270")
+        self.assertEqual(other.usage(), [])
+        d = other.record_usage(provider="groq", model="m", operation="extract", prompt_tokens=1,
+                               completion_tokens=1, total_tokens=2, cost_usd=Decimal("0"),
+                               priced=False)
+        self.assertEqual(d.seq, 1)   # its own sequence, not continuing acme's
 
 
 if __name__ == "__main__":

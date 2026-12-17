@@ -95,6 +95,8 @@ referenced; it can be removed in a later cleanup.)
 - `POST /api/claim/{id}/read-documents` — upload documents (`.txt` or PDF), read facts, re-run coverage
 - `POST /api/claim/{id}/decision` — record an approve/edit to the tenant's decision trail
 - `GET  /api/claim/{id}/audit`, `GET /api/audit` — the decision trail + chain-verify
+- `GET  /api/usage` (optional `?claim_id=`) — the tenant's model-call usage: per-call rows and
+  running totals (calls, tokens, estimated cost)
 - `GET  /api/health` — public (no key); reports `auth: enabled | disabled`
 
 The API runs off the data store (`golem/store`): claims, uploaded documents and the hash-chained
@@ -116,3 +118,12 @@ How a request is scoped to a tenant depends on configuration (`golem/web/auth.py
 
 (The React `Login.tsx` is still a demo gate with no backend; wiring the UI to real keys comes with
 the frontend/deploy workstream.)
+
+### Model-call cost tracking
+
+When reading documents calls a model, the token usage is captured and written to the tenant's usage
+ledger in the store; `GET /api/usage` returns the per-call rows and the running totals. **Token
+counts are exact** (straight from the provider); the dollar figure is an **estimate** from a
+per-model price table in `golem/usage.py` — prices move, so override them with `usage.set_price(...)`
+to match your contract. A model with no price set still has its tokens tracked (the summary's
+`priced` flag goes false so the cost reads as a floor, not the whole bill).

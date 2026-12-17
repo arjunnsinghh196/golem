@@ -26,14 +26,15 @@ import json
 import sqlite3
 from collections.abc import Iterable
 from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 
 from golem.config import get_settings
 from golem.errors import StoreError
 from golem.log import get_logger
-from golem.store.models import Claim, Decision, Document, Tenant
+from golem.store.models import Claim, Decision, Document, Tenant, Usage
 
-__all__ = ["Store", "TenantStore", "Tenant", "Claim", "Document", "Decision", "connect"]
+__all__ = ["Store", "TenantStore", "Tenant", "Claim", "Document", "Decision", "Usage", "connect"]
 
 log = get_logger(__name__)
 
@@ -81,8 +82,24 @@ CREATE TABLE IF NOT EXISTS decisions (
     entry_hash    TEXT NOT NULL,
     PRIMARY KEY (tenant_id, seq)
 );
+CREATE TABLE IF NOT EXISTS usage (
+    tenant_id         TEXT NOT NULL REFERENCES tenants(id),
+    seq               INTEGER NOT NULL,
+    claim_id          TEXT,
+    provider          TEXT NOT NULL,
+    model             TEXT NOT NULL,
+    operation         TEXT NOT NULL,
+    prompt_tokens     INTEGER NOT NULL,
+    completion_tokens INTEGER NOT NULL,
+    total_tokens      INTEGER NOT NULL,
+    cost_usd          TEXT NOT NULL,         -- estimated; Decimal stored as a string
+    priced            INTEGER NOT NULL,
+    at                TEXT NOT NULL,
+    PRIMARY KEY (tenant_id, seq)
+);
 CREATE INDEX IF NOT EXISTS idx_documents_claim ON documents(tenant_id, claim_id);
 CREATE INDEX IF NOT EXISTS idx_decisions_claim ON decisions(tenant_id, claim_id);
+CREATE INDEX IF NOT EXISTS idx_usage_claim ON usage(tenant_id, claim_id);
 """
 
 
@@ -312,3 +329,53 @@ class TenantStore:
                         json.loads(row["recommended"]), json.loads(row["final"]),
                         bool(row["is_correction"]), row["reason"], row["at"],
                         row["prev_hash"], row["entry_hash"])
+
+    # -- model-call usage ledger ----------------------------------------------
+
+    def record_usage(self, *, provider: str, model: str, operation: str, prompt_tokens: int,
+                     completion_tokens: int, total_tokens: int, cost_usd: Decimal, priced: bool,
+                     claim_id: str | None = None, at: str | None = None) -> Usage:
+        at = at or _now()
+        row = self.conn.execute(
+            "SELECT seq FROM usage WHERE tenant_id = ? ORDER BY seq DESC LIMIT 1",
+            (self.tenant_id,)).fetchone()
+        seq = (row["seq"] + 1) if row else 1
+        self.conn.execute(
+            """INSERT INTO usage (tenant_id, seq, claim_id, provider, model, operation,
+                                  prompt_tokens, completion_tokens, total_tokens, cost_usd, priced, at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (self.tenant_id, seq, claim_id, provider, model, operation, prompt_tokens,
+             completion_tokens, total_tokens, str(cost_usd), int(priced), at))
+        self.conn.commit()
+        return Usage(self.tenant_id, seq, claim_id, provider, model, operation, prompt_tokens,
+                     completion_tokens, total_tokens, cost_usd, priced, at)
+
+    def usage(self, claim_id: str | None = None) -> list[Usage]:
+        if claim_id is None:
+            rows: Iterable[sqlite3.Row] = self.conn.execute(
+                "SELECT * FROM usage WHERE tenant_id = ? ORDER BY seq", (self.tenant_id,)).fetchall()
+        else:
+            rows = self.conn.execute(
+                "SELECT * FROM usage WHERE tenant_id = ? AND claim_id = ? ORDER BY seq",
+                (self.tenant_id, claim_id)).fetchall()
+        return [self._usage(r) for r in rows]
+
+    def usage_summary(self) -> dict:
+        """This tenant's totals: calls, tokens, and estimated cost. `priced` is False if any call
+        used a model with no price set (so the cost is a floor, not the whole bill)."""
+        rows = self.usage()
+        cost = sum((u.cost_usd for u in rows), Decimal(0))
+        return {
+            "calls": len(rows),
+            "prompt_tokens": sum(u.prompt_tokens for u in rows),
+            "completion_tokens": sum(u.completion_tokens for u in rows),
+            "total_tokens": sum(u.total_tokens for u in rows),
+            "estimated_cost_usd": str(cost),
+            "priced": all(u.priced for u in rows),
+        }
+
+    @staticmethod
+    def _usage(row: sqlite3.Row) -> Usage:
+        return Usage(row["tenant_id"], row["seq"], row["claim_id"], row["provider"], row["model"],
+                     row["operation"], row["prompt_tokens"], row["completion_tokens"],
+                     row["total_tokens"], Decimal(row["cost_usd"]), bool(row["priced"]), row["at"])

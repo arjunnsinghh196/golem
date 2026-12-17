@@ -9,6 +9,7 @@ can be verified from the store the way it was from the JSONL log.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 
 @dataclass
@@ -40,6 +41,24 @@ class Document:
     content: str
     byte_size: int
     created_at: str = ""
+
+
+@dataclass
+class Usage:
+    """One model call's token usage and estimated cost, for a tenant's usage ledger. Token counts
+    are exact; `cost_usd` is an estimate from the configured per-model price (see golem/usage.py)."""
+    tenant_id: str
+    seq: int
+    claim_id: str | None
+    provider: str
+    model: str
+    operation: str
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+    cost_usd: Decimal
+    priced: bool
+    at: str
 
 
 @dataclass

@@ -167,6 +167,32 @@ class WebApiTest(unittest.TestCase):
         stored = webapp.tenant_store("practice").get_documents(ROOF)
         self.assertIn("shingles about 24 years old", stored["inspection.pdf"])
 
+    def test_usage_is_tracked_and_exposed(self):
+        # A read that calls the model records its token usage; /api/usage reports it per tenant.
+        from golem import usage
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "02-inspection.txt",
+                                             "shingles about 24 years old")})
+
+        def fake_extract(documents, client=None, provider=None):
+            usage.record("groq", "openai/gpt-oss-120b", 1000, 200)
+            return ex
+
+        files = [("files", ("02-inspection.txt", b"shingles about 24 years old", "text/plain"))]
+        uploads = Path(self._tmp.name) / "uploads"
+        with mock.patch("golem.reason.facts.extract", side_effect=fake_extract), \
+             mock.patch("golem.web.app.UPLOADS_DIR", uploads):
+            r = self.client.post(f"/api/claim/{ROOF}/read-documents", files=files)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["usage"]["calls"], 1)
+
+        g = self.client.get("/api/usage")
+        self.assertEqual(g.status_code, 200)
+        body = g.json()
+        self.assertEqual(body["summary"]["calls"], 1)
+        self.assertEqual(body["summary"]["total_tokens"], 1200)
+        self.assertEqual(body["entries"][0]["claim_id"], ROOF)
+        self.assertEqual(body["entries"][0]["provider"], "groq")
+
     def test_read_documents_rejects_binary(self):
         files = [("files", ("scan.pdf", b"\xff\xfe\x00\x01binary", "application/pdf"))]
         r = self._post_docs(ROOF, files, Extraction())

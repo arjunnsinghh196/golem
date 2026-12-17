@@ -13,6 +13,7 @@ data agreement covers real files.
 from __future__ import annotations
 
 from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
@@ -22,6 +23,7 @@ from pydantic import BaseModel
 
 from golem import audit
 from golem import deadlines as dl
+from golem import usage
 from golem.config import get_settings
 from golem.errors import ConfigError, DataError, ExtractionError, GolemError
 from golem.eval.baseline import GOLD_DECISIONS
@@ -360,11 +362,25 @@ async def read_documents(claim_id: str, files: list[UploadFile] = File(...),
         raise HTTPException(status_code=422, detail="This claim has no policy form, so there's no coverage walk to run.")
 
     docs = _read_uploads(files)
-    tenant_store(tenant).put_documents(claim_id, docs)   # keep the uploads in the store
-    _save_uploads(tenant, claim_id, docs)                # and a local copy for provenance
+    t = tenant_store(tenant)
+    t.put_documents(claim_id, docs)          # keep the uploads in the store
+    _save_uploads(tenant, claim_id, docs)    # and a local copy for provenance
 
-    wf = _work(tenant, claim_id, as_of, True, provider, documents=docs)
-    return serialize.workfile_to_dict(wf)
+    with usage.collect() as records:         # capture any model calls the walk makes
+        wf = _work(tenant, claim_id, as_of, True, provider, documents=docs)
+    for r in records:
+        t.record_usage(provider=r.provider, model=r.model, operation=r.operation,
+                       prompt_tokens=r.prompt_tokens, completion_tokens=r.completion_tokens,
+                       total_tokens=r.total_tokens, cost_usd=r.cost_usd, priced=r.priced,
+                       claim_id=claim_id, at=r.at)
+
+    out = serialize.workfile_to_dict(wf)
+    out["usage"] = {
+        "calls": len(records),
+        "total_tokens": sum(r.total_tokens for r in records),
+        "estimated_cost_usd": str(sum((r.cost_usd for r in records), Decimal(0))),
+    }
+    return out
 
 
 @app.get("/api/audit")
@@ -379,3 +395,20 @@ def get_audit(tenant: str = Depends(current_tenant)) -> dict:
         "chain_intact": not problems,
         "problems": problems,
     }
+
+
+def _usage_dict(u) -> dict:
+    return {
+        "seq": u.seq, "at": u.at, "claim_id": u.claim_id, "provider": u.provider, "model": u.model,
+        "operation": u.operation, "prompt_tokens": u.prompt_tokens,
+        "completion_tokens": u.completion_tokens, "total_tokens": u.total_tokens,
+        "estimated_cost_usd": str(u.cost_usd), "priced": u.priced,
+    }
+
+
+@app.get("/api/usage")
+def get_usage(claim_id: str | None = None, tenant: str = Depends(current_tenant)) -> dict:
+    """This tenant's model-call usage: per-call rows and the running totals. Cost is estimated from
+    the configured per-model price (golem/usage.py); token counts are exact."""
+    t = tenant_store(tenant)
+    return {"summary": t.usage_summary(), "entries": [_usage_dict(u) for u in t.usage(claim_id)]}

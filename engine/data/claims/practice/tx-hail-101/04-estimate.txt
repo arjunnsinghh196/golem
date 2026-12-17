@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-HAIL-101
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Tear off and replace laminated shingle roof, 24 squares         14,400.00   3,360.00  11,040.00
+                      (age 7 yr, useful life 30 yr)
+A - Dwelling        Replace dented gutters and downspouts, 160 LF                    1,600.00     448.00   1,152.00
+                      (age 7 yr, useful life 25 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

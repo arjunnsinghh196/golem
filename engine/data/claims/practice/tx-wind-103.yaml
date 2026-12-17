@@ -1,0 +1,52 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-WIND-103
+state: TX
+line: homeowners
+peril: wind
+summary: High winds ripped the roof off the front porch and threw it into the yard.
+documents_dir: tx-wind-103
+as_of: '2027-03-13'
+facts:
+  date_of_loss: '2027-03-06'
+  cause_as_reported: Porch roof blew off
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 116000, personal_property: 46000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- {coverage: dwelling, item: Rebuild porch roof framing and decking, rcv: 3600}
+- coverage: dwelling
+  item: Porch roof covering, 3 squares
+  rcv: 1500
+  depreciation: {age: 14, life: 25}
+- {coverage: dwelling, item: Replace porch ceiling beadboard, rcv: 700}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-03-07', acknowledged: '2027-03-10'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 3800.0
+  deductible: wind_hail
+  reasoning: 'Wind tore off part of the dwelling: covered under Windstorm and Hail. Clause 1 at 1% of
+    $116,000 is $1,160. Pay ACV less $1,160.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3 (Windstorm and Hail)', 'TFPA HO Section I, Deductibles,
+      Clause 1 (windstorm or hail)']
+  clause_ids: [I.perils.3]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

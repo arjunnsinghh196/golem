@@ -1,0 +1,54 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-WIND-104
+state: TX
+line: homeowners
+peril: wind
+summary: Wind-driven debris broke the large front picture window and a sliding door.
+documents_dir: tx-wind-104
+as_of: '2027-09-01'
+facts:
+  date_of_loss: '2027-08-25'
+  cause_as_reported: Windows broken in storm
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 176000, personal_property: 70000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace picture window, 8 ft
+  rcv: 2900
+  depreciation: {age: 16, life: 30}
+- coverage: dwelling
+  item: Replace sliding glass door
+  rcv: 2600
+  depreciation: {age: 16, life: 30}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-08-26', acknowledged: '2027-08-29'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 806.66
+  deductible: wind_hail
+  reasoning: Wind threw debris through the glass. That is direct loss from windstorm, so it's covered,
+    and Clause 1 applies (1% of $176,000 is $1,760). Pay ACV less $1,760.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3 (Windstorm and Hail)', 'TFPA HO Section I, Deductibles,
+      Clause 1 (windstorm or hail)']
+  clause_ids: [I.perils.3]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

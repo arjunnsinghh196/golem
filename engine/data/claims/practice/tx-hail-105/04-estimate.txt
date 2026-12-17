@@ -1,0 +1,16 @@
+ESTIMATE OF LOSS - Claim TX-HAIL-105
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Tear off and replace roof, 42 squares                           29,400.00   4,900.00  24,500.00
+                      (age 5 yr, useful life 30 yr)
+A - Dwelling        Replace fiber-cement siding, damaged elevations, 2,200 SF       15,400.00   1,925.00  13,475.00
+                      (age 5 yr, useful life 40 yr)
+A - Dwelling        Replace eight windows                                            7,200.00   1,200.00   6,000.00
+                      (age 5 yr, useful life 30 yr)
+A - Dwelling        Replace patio cover roof panels                                  3,100.00       0.00   3,100.00
+B - Pers. Prop.     Patio furniture                                                  1,800.00     540.00   1,260.00
+                      (age 3 yr, useful life 10 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

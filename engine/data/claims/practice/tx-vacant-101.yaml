@@ -1,0 +1,47 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-VACANT-101
+state: TX
+line: homeowners
+peril: fire
+summary: Fire in a rental house that had sat empty between tenants for about four months.
+documents_dir: tx-vacant-101
+as_of: '2027-11-15'
+facts:
+  date_of_loss: '2027-11-08'
+  cause_as_reported: Fire in empty rental
+  cause: fire
+  sudden: true
+  damaged: [dwelling]
+  vacant_days: 118
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-utility-records.txt]
+events: {notice_received: '2027-11-09', acknowledged: '2027-11-12'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: Fire is a listed peril, but I.exclusions.9 excludes any loss "if the dwelling has been vacant
+    for more than 60 consecutive days before the loss", "even if it was caused by Perils Insured Against".
+    The last tenant left 118 days before the fire (lease end and utility records). Deny. (The mortgagee
+    may still be paid under the Mortgage Clause; that's a separate notice.)
+  clauses: ['TFPA HO Section I, Exclusions, 9 (Vacancy: more than 60 consecutive days)']
+  clause_ids: [I.perils.1, I.exclusions.9]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: ['Paying because fire is a listed peril: the vacancy exclusion applies anyway.', Forgetting the
+      mortgagee's separate rights.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

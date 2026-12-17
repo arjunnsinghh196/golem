@@ -1,0 +1,53 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-110
+state: TX
+line: homeowners
+peril: fire
+summary: Attic fire put out with heavy water; mold found in the wall cavities two weeks later.
+documents_dir: tx-fire-110
+as_of: '2027-07-22'
+facts:
+  date_of_loss: '2027-07-15'
+  cause_as_reported: Attic fire
+  cause: fire
+  damaged: [dwelling]
+  mold: true
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 190000, personal_property: 76000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- {coverage: dwelling, item: 'Replace attic framing members and decking, 3 squares', rcv: 4600}
+- {coverage: dwelling, item: 'Replace water-damaged ceiling drywall, 300 SF', rcv: 2700}
+- {coverage: dwelling, item: 'Replace wet wall insulation and drywall, hallway', rcv: 2200}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-07-16', acknowledged: '2027-07-19'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 8500.0
+  deductible: all_other
+  reasoning: 'The fire and the water used to fight it are one covered fire loss. The mold that grew after
+    it is handled by I.exclusions.6: the fire damage to materials containing mold is paid, but not the
+    cost to "test for, monitor, clean up, remove" the mold. The remediator''s protocol is left out of
+    the payment. Pay ACV less $1,000.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1 (Fire and Lightning)', 'TFPA HO Section I, Exclusions,
+      6 (Mold: remediation cost not covered)']
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: [Paying the mold remediation bill., 'Denying the water damage as a separate, uncovered loss:
+      it came from fighting a covered fire.']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

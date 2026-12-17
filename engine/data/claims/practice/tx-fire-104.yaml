@@ -1,0 +1,58 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-104
+state: TX
+line: homeowners
+peril: fire
+summary: Fire started at a worn outlet behind the TV and burned the living room wall and the entertainment
+  center.
+documents_dir: tx-fire-104
+as_of: '2027-04-09'
+facts:
+  date_of_loss: '2027-04-02'
+  cause_as_reported: Outlet caught fire
+  cause: fire
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 168000, personal_property: 67000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- {coverage: dwelling, item: 'Replace drywall and outlet box, living room wall, 96 SF', rcv: 1150}
+- {coverage: dwelling, item: 'Electrician: replace damaged branch circuit', rcv: 860}
+- {coverage: dwelling, item: Paint living room, rcv: 920}
+- coverage: personal_property
+  item: Entertainment center
+  rcv: 900
+  depreciation: {age: 8, life: 15}
+- coverage: personal_property
+  item: 55-inch television
+  rcv: 700
+  depreciation: {age: 3, life: 7}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-04-03', acknowledged: '2027-04-06'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 2750.0
+  deductible: all_other
+  reasoning: This is a fire that started in the wiring, not "electricity other than lightning" damaging
+    devices. I.exclusions.1.a is about electrical damage to devices and wiring; the burned wall, furniture
+    and TV are fire damage. Fire is the first listed peril. Pay ACV less $1,000.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1 (Fire and Lightning)']
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: [Applying the electrical exclusion (I.exclusions.1.a) to a fire that started in wiring.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

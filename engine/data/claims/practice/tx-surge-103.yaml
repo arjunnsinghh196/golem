@@ -1,0 +1,51 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-SURGE-103
+state: TX
+line: homeowners
+peril: fire
+summary: Surge from a downed line overloaded a power strip, which caught fire and burned a home office.
+documents_dir: tx-surge-103
+as_of: '2027-07-05'
+facts:
+  date_of_loss: '2027-06-28'
+  cause_as_reported: Surge, then fire
+  cause: power_surge
+  ensuing: [fire]
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 149000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- {coverage: dwelling, item: Replace office flooring and drywall (fire), rcv: 2600}
+- coverage: personal_property
+  item: Desk, chair and bookcase (fire)
+  rcv: 1100
+  depreciation: {age: 5, life: 15}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-06-29', acknowledged: '2027-07-02'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay_in_part
+  amount: 2833.33
+  deductible: all_other
+  reasoning: The electronics fried by the surge itself are excluded (I.exclusions.1.a). The fire that
+    followed is an ensuing fire loss, given back by I.exclusions.1. Pay the fire damage at ACV less $500.
+  clauses: ['TFPA HO Section I, Exclusions, 1.a and 1 (ensuing fire not excluded)']
+  clause_ids: [I.exclusions.1.a, I.exclusions.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

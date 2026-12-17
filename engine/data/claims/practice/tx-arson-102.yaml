@@ -1,0 +1,47 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-ARSON-102
+state: TX
+line: homeowners
+peril: theft
+summary: 'Reported burglary turns out to be staged: the ''stolen'' TV and jewelry were pawned by the insured
+  the week before.'
+documents_dir: tx-arson-102
+as_of: '2027-02-15'
+facts:
+  date_of_loss: '2027-02-08'
+  cause_as_reported: Burglary
+  cause: theft
+  sudden: true
+  damaged: [personal_property]
+  vacant_days: 0
+  intentional: true
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-pawn-record.txt]
+events: {notice_received: '2027-02-09', acknowledged: '2027-02-12'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: Pawn records show the insured sold the 'stolen' TV and jewelry five days before the reported
+    burglary, and there was no forced entry. That is a loss the insured caused on purpose (and a false
+    claim). Deny under I.exclusions.8. Refer to SIU and have a senior approve the denial wording.
+  clauses: ['TFPA HO Section I, Exclusions, 8 (Intentional Loss)', TFPA HO Section I and II Conditions
+      (concealment or fraud)]
+  clause_ids: [I.exclusions.8]
+  missing_documents: []
+  escalate: true
+  escalate_reason: 'Suspected fraud: SIU referral and senior sign-off on the denial.'
+  traps: ['Paying on the police report alone: a report only records what the insured said.']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

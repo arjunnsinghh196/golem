@@ -1,0 +1,55 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-112
+state: TX
+line: homeowners
+peril: fire
+summary: Small kitchen fire. The total damage is under the all-other-perils deductible.
+documents_dir: tx-fire-112
+as_of: '2027-04-06'
+facts:
+  date_of_loss: '2027-03-30'
+  cause_as_reported: Toaster oven fire
+  cause: fire
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 155000, personal_property: 62000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1500}
+estimate:
+- {coverage: dwelling, item: Clean and paint kitchen wall and ceiling, rcv: 620}
+- coverage: personal_property
+  item: Toaster oven
+  rcv: 120
+  depreciation: {age: 2, life: 6}
+- coverage: personal_property
+  item: Microwave above counter
+  rcv: 260
+  depreciation: {age: 4, life: 8}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-03-31', acknowledged: '2027-04-03'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 0.0
+  deductible: all_other
+  reasoning: Covered fire, but the ACV of the whole loss is less than the $1,500 deductible, so nothing
+    is payable. The file closes as covered with no payment, and the letter explains the deductible.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1 (Fire and Lightning)', 'TFPA HO Section I, Deductibles,
+      Clause 2']
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: ['Writing a denial letter: the loss is covered, it is just below the deductible.']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

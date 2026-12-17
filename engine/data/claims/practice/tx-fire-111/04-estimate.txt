@@ -1,0 +1,12 @@
+ESTIMATE OF LOSS - Claim TX-FIRE-111
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Rebuild back bedroom (framing, drywall, trim)                    9,800.00       0.00   9,800.00
+A - Dwelling        Replace roof framing and covering above bedroom, 3 squares       4,700.00   1,880.00   2,820.00
+                      (age 10 yr, useful life 25 yr)
+A - Dwelling        Replace bedroom window                                             650.00     433.33     216.67
+                      (age 20 yr, useful life 30 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

@@ -1,0 +1,47 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-ROOF-103
+state: TX
+line: homeowners
+peril: rain
+summary: Rain leaked through an old roof with missing shingles that the inspector dates to well before
+  the claimed storm.
+documents_dir: tx-roof-103
+as_of: '2027-06-14'
+facts:
+  date_of_loss: '2027-06-07'
+  cause_as_reported: Rain leak
+  cause: rain
+  wind_opening: false
+  sudden: true
+  damaged: [dwelling]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-report.txt]
+events: {notice_received: '2027-06-08', acknowledged: '2027-06-11'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: 'Rain is covered only if "the direct force of wind or hail makes an opening" and the rain
+    comes in through it. The openings here are weathered gaps from long-missing shingles: the exposed
+    decking is grey and weathered, not fresh. Wind did not make them in this storm. Deny under 3.b.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3.b']
+  clause_ids: [I.perils.3, I.perils.3.b]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: ['Paying because it rained hard: the opening has to be made by wind or hail.']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

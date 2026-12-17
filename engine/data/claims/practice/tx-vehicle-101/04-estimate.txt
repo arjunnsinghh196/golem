@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-VEHICLE-101
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace overhead garage door                                     1,800.00     720.00   1,080.00
+                      (age 8 yr, useful life 20 yr)
+A - Dwelling        Repair door jamb and brick return                                  900.00       0.00     900.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

@@ -1,0 +1,51 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-HAIL-107
+state: TX
+line: homeowners
+peril: hail
+summary: Hail damage to the roof; covered, but the acknowledgement went out 21 days after notice.
+documents_dir: tx-hail-107
+as_of: '2027-04-30'
+facts:
+  date_of_loss: '2027-04-04'
+  cause_as_reported: Hail
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 172000, personal_property: 69000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace shingle roof, 20 squares
+  rcv: 12000
+  depreciation: {age: 9, life: 30}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-04-05', acknowledged: '2027-04-26'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 6680.0
+  deductible: wind_hail
+  reasoning: Covered hail loss, paid at ACV less the 1% Clause 1 deductible ($1,720). The acknowledgement
+    was sent on 26 Apr, 21 days after notice, so the 15-day deadline in s. 542.055(a) (due 20 Apr) was
+    missed. Escalate for the deadline, not the coverage.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3', Tex. Ins. Code s. 542.055(a)]
+  clause_ids: [I.perils.3]
+  missing_documents: []
+  escalate: true
+  escalate_reason: A Texas prompt-payment deadline has been blown; the firm's policy is that a senior
+    handles the file and the exposure (Tex. Ins. Code s. 542.060).
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

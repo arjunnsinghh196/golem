@@ -1,0 +1,48 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-RAIN-104
+state: TX
+line: homeowners
+peril: rain
+summary: Ceiling leak after a windy storm, but the roof is too steep to walk and the inspector couldn't
+  confirm a wind-made opening.
+documents_dir: tx-rain-104
+as_of: '2027-04-16'
+facts:
+  date_of_loss: '2027-04-09'
+  cause_as_reported: Leak after storm
+  cause: rain
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-report.txt]
+events: {notice_received: '2027-04-10', acknowledged: '2027-04-13'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: need_more_info
+  amount: null
+  deductible: null
+  reasoning: 'Whether this is covered turns entirely on 3.b: did "the direct force of wind or hail" make
+    an opening the rain came through? The inspector couldn''t get on the 12/12 roof. Don''t decide either
+    way. Send a roofer with a lift or a drone survey, then walk it again.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3.b']
+  clause_ids: [I.perils.3.b]
+  missing_documents: [Drone or lift inspection of the roof showing whether there is a fresh wind-made
+      opening]
+  escalate: true
+  escalate_reason: Coverage can't be decided until the missing fact is established; firm policy sends
+    undecidable files to a senior.
+  traps: [Paying or denying before anyone has seen the roof.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: medium}

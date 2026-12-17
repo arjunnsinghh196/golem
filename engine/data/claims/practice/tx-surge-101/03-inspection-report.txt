@@ -1,0 +1,5 @@
+FIELD INSPECTION REPORT - Claim TX-SURGE-101
+Adjuster: Marcus Hale (licensed adjuster, practice)
+
+Inspected 14 Jul 2027. Utility letter confirms a transformer switching surge at 14:02. Lightning
+        data shows no strikes within 10 miles that day. No fire. Occupied.

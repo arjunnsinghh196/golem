@@ -1,0 +1,56 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-THEFT-106
+state: TX
+line: homeowners
+peril: theft
+summary: Burglary, covered; the decision letter went out 30 days after the last document came in.
+documents_dir: tx-theft-106
+as_of: '2027-03-08'
+facts:
+  date_of_loss: '2027-01-20'
+  cause_as_reported: Burglary
+  cause: theft
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 139000, personal_property: 56000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- {coverage: dwelling, item: Replace front door lockset and strike plate, rcv: 320}
+- coverage: personal_property
+  item: Laptop
+  rcv: 1200
+  depreciation: {age: 1, life: 5}
+- coverage: personal_property
+  item: Gaming PC and monitor
+  rcv: 2200
+  depreciation: {age: 2, life: 6}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-police-report.txt]
+events: {notice_received: '2027-01-21', acknowledged: '2027-01-25', all_items_received: '2027-02-01',
+  decision_sent: '2027-03-03'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 2246.67
+  deductible: all_other
+  reasoning: 'Covered theft (pay ACV less $500). All items came in on 1 Feb. Fifteen business days, skipping
+    Presidents'' Day (15 Feb), puts the decision due on 22 Feb. It was sent on 3 Mar: missed. Escalate.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 8', Tex. Ins. Code s. 542.056(a)]
+  clause_ids: [I.perils.8]
+  missing_documents: []
+  escalate: true
+  escalate_reason: A Texas prompt-payment deadline has been blown; the firm's policy is that a senior
+    handles the file and the exposure (Tex. Ins. Code s. 542.060).
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

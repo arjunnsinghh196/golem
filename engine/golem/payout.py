@@ -58,6 +58,24 @@ def _form_coverage_labels(form_id: str) -> dict[str, str]:
     return {ALIASES.get(k, k): str(v) for k, v in raw.items()}
 
 
+@dataclass(frozen=True)
+class SpecialLimit:
+    """A per-loss cap on one category of personal property, from the form (e.g. $500 for theft of
+    jewelry). It caps the category's total; it never raises the coverage limit."""
+    amount: Decimal
+    clause: str
+    what: str
+
+
+def _form_special_limits(form_id: str) -> dict[str, SpecialLimit]:
+    path = FORM_RULES / f"{form_id}.yaml"
+    if not path.exists():
+        return {}
+    m = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {k: SpecialLimit(money(v["amount"]), str(v["clause"]), str(v.get("what", k)))
+            for k, v in (m.get("special_limits") or {}).items()}
+
+
 FL_INITIAL_PAYMENT = "Fla. Stat. s. 627.7011(3)(a)"
 FL_CONTENTS = "Fla. Stat. s. 627.7011(3)(b)"
 FL_LAW_ORDINANCE = "Fla. Stat. s. 627.7011(2)"
@@ -89,6 +107,7 @@ class LineItem:
     rcv: Decimal
     depreciation: Decimal = Decimal(0)
     recoverable: bool = True  # can the depreciation be recovered once work is done?
+    special_limit: str = ""   # a special-limit category the form caps per loss (e.g. jewelry_theft)
 
     @classmethod
     def from_dict(cls, d: dict) -> LineItem:
@@ -98,7 +117,8 @@ class LineItem:
         dep = d.get("depreciation", 0)
         if isinstance(dep, dict):  # {age: 10, life: 20, max_percent: 50}
             dep = straight_line_depreciation(d["rcv"], dep["age"], dep["life"], dep.get("max_percent"))
-        item = cls(cov, str(d.get("item", "")), money(d["rcv"]), money(dep), bool(d.get("recoverable", True)))
+        item = cls(cov, str(d.get("item", "")), money(d["rcv"]), money(dep), bool(d.get("recoverable", True)),
+                   str(d.get("special_limit") or ""))
         if item.depreciation > item.rcv:
             raise ValueError(f"depreciation is more than the replacement cost: {item.description}")
         return item
@@ -113,6 +133,7 @@ class Policy:
     deductible_order: tuple[str, ...] = ("A", "B", "C")
     deductible_before_limit: bool = True
     coverage_labels: dict[str, str] = field(default_factory=lambda: dict(COVERAGE_NAMES))
+    special_limits: dict[str, SpecialLimit] = field(default_factory=dict)
 
     @classmethod
     def from_dict(cls, d: dict) -> Policy:
@@ -155,6 +176,7 @@ class Policy:
             deductible_order=tuple(ALIASES.get(c, c) for c in d.get("deductible_applies_to", ("A", "B", "C"))),
             deductible_before_limit=bool(d.get("deductible_before_limit", True)),
             coverage_labels=labels,
+            special_limits=_form_special_limits(d["form"]) if d.get("form") else {},
         )
 
 
@@ -213,6 +235,16 @@ class Settlement:
 # The calculation
 
 
+def _bases(settlement: str, rcv: Decimal, depreciation: Decimal, nonrecoverable: Decimal) -> tuple[Decimal, Decimal]:
+    """What is owed now and in full, before deductible and limit, for one settlement basis."""
+    acv, rc_net = rcv - depreciation, rcv - nonrecoverable   # rc_net: never-paid depreciation out
+    if settlement == "acv":
+        return acv, acv
+    if settlement == "rc_holdback":
+        return acv, rc_net
+    return rc_net, rc_net   # rc_no_holdback
+
+
 def _apply_deductible(bases: dict[str, Decimal], deductible: Decimal, order) -> dict[str, Decimal]:
     """Take the deductible once, coverage by coverage in `order`. Returns the amount taken from each."""
     left = deductible
@@ -235,6 +267,7 @@ def settle(
     state = (state or "").upper()
     res: dict[str, CoverageResult] = {}
     steps: list[str] = []
+    special_steps: list[tuple[str, str]] = []
     issues: list[str] = []
 
     for it in items:
@@ -258,15 +291,35 @@ def settle(
         steps.append(f"Total loss of the dwelling in Florida: replacement cost is paid with "
                      f"no holdback ({FL_INITIAL_PAYMENT}).")
 
-    now_basis, full_basis = {}, {}
+    now_basis: dict[str, Decimal] = {}
+    full_basis: dict[str, Decimal] = {}
     for cov, c in res.items():
-        rc_net = c.rcv - c.nonrecoverable  # replacement cost less depreciation that is never paid
-        if c.settlement == "acv":
-            now_basis[cov], full_basis[cov] = c.acv, c.acv
-        elif c.settlement == "rc_holdback":
-            now_basis[cov], full_basis[cov] = c.acv, rc_net
-        else:  # rc_no_holdback
-            now_basis[cov], full_basis[cov] = rc_net, rc_net
+        now_basis[cov], full_basis[cov] = _bases(c.settlement, c.rcv, c.depreciation, c.nonrecoverable)
+
+    # Special limits: a category of property (jewelry stolen, cash, business property) is capped at
+    # the form's per-loss amount before the deductible. The excess comes off that coverage's basis.
+    groups: dict[tuple[str, str], list[LineItem]] = {}
+    for it in items:
+        if it.special_limit:
+            if it.special_limit not in policy.special_limits:
+                raise ValueError(f"{it.description!r} names the special limit {it.special_limit!r}, "
+                                 f"which the policy form doesn't list")
+            groups.setdefault((it.coverage, it.special_limit), []).append(it)
+    for (cov, cat), group in groups.items():
+        sl = policy.special_limits[cat]
+        kind = res[cov].settlement
+        now_cat = full_cat = Decimal(0)
+        for it in group:
+            n, f = _bases(kind, it.rcv, it.depreciation, it.depreciation if not it.recoverable else Decimal(0))
+            now_cat += n
+            full_cat += f
+        over_now, over_full = max(Decimal(0), now_cat - sl.amount), max(Decimal(0), full_cat - sl.amount)
+        now_basis[cov] -= over_now
+        full_basis[cov] -= over_full
+        if over_now or over_full:
+            special_steps.append((cov,
+                f"Special limit, {sl.what}: ${max(now_cat, full_cat):,} claimed, capped at ${sl.amount:,} "
+                f"per loss ({sl.clause}); ${max(over_now, over_full):,} is not paid."))
 
     ded_now = _apply_deductible(now_basis, policy.deductible, policy.deductible_order)
     ded_full = _apply_deductible(full_basis, policy.deductible, policy.deductible_order)
@@ -295,6 +348,7 @@ def settle(
         )
         if c.nonrecoverable:
             steps.append(f"  ${c.nonrecoverable:,} of the depreciation is non-recoverable and is never paid.")
+        steps += [f"  {text}" for where, text in special_steps if where == cov]
         if c.deductible_now:
             steps.append(f"  Deductible taken here: ${c.deductible_now:,}.")
         if c.capped:
@@ -349,11 +403,29 @@ def check_initial_payment(s: Settlement, proposed, state: str) -> list[str]:
 # Command line
 
 
-def settle_claim(claim: dict) -> tuple[dict, Settlement]:
-    """Settle an already-loaded claim dict. The file and store paths both land here."""
+def choose_deductible(policy: dict, key: str | None) -> dict:
+    """A declarations page often lists more than one deductible: one for windstorm or hail (often a
+    percentage of Coverage A) and one for all other perils. A policy may give them as
+    `deductibles: {wind_hail: {...}, all_other: {...}}`; this returns the policy with the one that
+    applies set as `deductible`. `key` is the deductible the coverage walk chose (the form map's
+    key). With no choice to make, the policy comes back unchanged."""
+    options = policy.get("deductibles")
+    if not options:
+        return policy
+    if key is None:
+        key = "all_other" if "all_other" in options else next(iter(options))
+    if key not in options:
+        raise ValueError(f"the walk chose the {key!r} deductible, but the policy lists only "
+                         f"{', '.join(options)}")
+    return {**policy, "deductible": options[key]}
+
+
+def settle_claim(claim: dict, deductible_key: str | None = None) -> tuple[dict, Settlement]:
+    """Settle an already-loaded claim dict. The file and store paths both land here.
+    `deductible_key` picks among `policy.deductibles` (see choose_deductible)."""
     if "policy" not in claim or "estimate" not in claim:
         raise ValueError("the claim needs 'policy' and 'estimate' sections")
-    policy = Policy.from_dict(claim["policy"])
+    policy = Policy.from_dict(choose_deductible(claim["policy"], deductible_key))
     items = [LineItem.from_dict(i) for i in claim["estimate"]]
     s = settle(
         policy,

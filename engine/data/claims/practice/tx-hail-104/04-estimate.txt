@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-HAIL-104
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Comb and straighten AC condenser fins                              420.00       0.00     420.00
+A - Dwelling        Replace two dented gutter sections                                 380.00      91.20     288.80
+                      (age 6 yr, useful life 25 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

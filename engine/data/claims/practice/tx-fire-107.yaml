@@ -1,0 +1,61 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-107
+state: TX
+line: homeowners
+peril: fire
+summary: Gas lawnmower caught fire in the attached garage. Garage walls, the overhead door and stored
+  tools burned.
+documents_dir: tx-fire-107
+as_of: '2027-05-29'
+facts:
+  date_of_loss: '2027-05-22'
+  cause_as_reported: Mower caught fire in garage
+  cause: fire
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 176000, personal_property: 70000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- {coverage: dwelling, item: 'Replace garage drywall (fire-rated), 300 SF', rcv: 2700}
+- coverage: dwelling
+  item: Replace overhead garage door and opener
+  rcv: 2350
+  depreciation: {age: 10, life: 20}
+- {coverage: dwelling, item: Paint garage and seal soot, rcv: 900}
+- coverage: personal_property
+  item: Hand and power tools
+  rcv: 1600
+  depreciation: {age: 5, life: 10}
+- coverage: personal_property
+  item: Push lawnmower
+  rcv: 380
+  depreciation: {age: 3, life: 8}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-05-23', acknowledged: '2027-05-26'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 4812.5
+  deductible: all_other
+  reasoning: Fire, a listed peril. The garage is attached, so it is part of the dwelling under Coverage
+    A. The mower and tools are personal property. Pay ACV less $1,000.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1 (Fire and Lightning)', TFPA HO Coverage A (an
+      attached garage is part of the dwelling)]
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

@@ -1,0 +1,52 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-VANDAL-102
+state: TX
+line: homeowners
+peril: vandalism
+summary: An ex-partner who never lived at the home smashed the front door glass and a window after an
+  argument.
+documents_dir: tx-vandal-102
+as_of: '2027-08-21'
+facts:
+  date_of_loss: '2027-08-14'
+  cause_as_reported: Ex-boyfriend broke windows
+  cause: vandalism
+  by_resident: false
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 124000, personal_property: 50000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- {coverage: dwelling, item: Replace front door glass insert, rcv: 640}
+- coverage: dwelling
+  item: Replace living room window
+  rcv: 720
+  depreciation: {age: 10, life: 30}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-police-report.txt]
+events: {notice_received: '2027-08-15', acknowledged: '2027-08-18'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 620.0
+  deductible: all_other
+  reasoning: Malicious damage by someone who does not live at the home and never stayed there for over
+    30 days. The resident carve-out doesn't apply, so it's covered. Pay ACV less $500.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 6 (Vandalism and Malicious Mischief)']
+  clause_ids: [I.perils.6]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: ['Treating the ex-partner as a resident without checking: he never lived there (lease and statement).']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

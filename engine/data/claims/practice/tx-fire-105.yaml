@@ -1,0 +1,59 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-105
+state: TX
+line: homeowners
+peril: fire
+summary: Space heater tipped over in a home office and burned the floor, a desk and a chair before it
+  was put out.
+documents_dir: tx-fire-105
+as_of: '2027-01-18'
+facts:
+  date_of_loss: '2027-01-11'
+  cause_as_reported: Space heater fell over
+  cause: fire
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 132000, personal_property: 53000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 2}
+    all_other: {amount: 500}
+estimate:
+- coverage: dwelling
+  item: Replace laminate flooring, office, 140 SF
+  rcv: 1260
+  depreciation: {age: 9, life: 20}
+- {coverage: dwelling, item: 'Clean and seal soot, office walls', rcv: 480}
+- coverage: personal_property
+  item: Office desk
+  rcv: 450
+  depreciation: {age: 6, life: 15}
+- coverage: personal_property
+  item: Desk chair
+  rcv: 220
+  depreciation: {age: 2, life: 8}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-01-12', acknowledged: '2027-01-15'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 1108.0
+  deductible: all_other
+  reasoning: An accidental fire from a space heater. Covered under Fire and Lightning. Pay ACV less the
+    $500 all-other-perils deductible.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1 (Fire and Lightning)']
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

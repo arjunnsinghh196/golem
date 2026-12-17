@@ -1,0 +1,45 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-SURGE-101
+state: TX
+line: homeowners
+peril: other
+summary: A utility power surge (no lightning) burned out the refrigerator, TV and the HVAC board.
+documents_dir: tx-surge-101
+as_of: '2027-07-18'
+facts:
+  date_of_loss: '2027-07-11'
+  cause_as_reported: Power surge
+  cause: power_surge
+  sudden: true
+  damaged: [dwelling, personal_property]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-utility-letter.txt]
+events: {notice_received: '2027-07-12', acknowledged: '2027-07-15'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: The utility confirms a switching surge with no lightning in the area. Damage to electrical
+    devices from "electricity other than lightning" is excluded (I.exclusions.1.a), and a power surge
+    isn't a listed peril anyway. No fire followed. Deny.
+  clauses: ['TFPA HO Section I, Exclusions, 1.a (electricity other than lightning)']
+  clause_ids: [I.exclusions.1.a]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: [Paying as lightning without checking the lightning data.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

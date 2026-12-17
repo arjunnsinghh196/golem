@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-RAIN-102
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Repair siding and sheathing, 20 SF                                 650.00       0.00     650.00
+A - Dwelling        Replace wet drywall and insulation, 60 SF                          720.00       0.00     720.00
+A - Dwelling        Replace carpet and pad, 160 SF                                   1,440.00     720.00     720.00
+                      (age 5 yr, useful life 10 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

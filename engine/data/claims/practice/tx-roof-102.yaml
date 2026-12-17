@@ -1,0 +1,45 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-ROOF-102
+state: TX
+line: homeowners
+peril: other
+summary: 'Leak around the chimney: the flashing is rusted through and the sealant failed years ago.'
+documents_dir: tx-roof-102
+as_of: '2027-03-05'
+facts:
+  date_of_loss: '2027-02-26'
+  cause_as_reported: Roof leak
+  cause: roof_wear
+  sudden: false
+  damaged: [dwelling]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2027-02-27', acknowledged: '2027-03-02'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: Deterioration of flashing and sealant is wear, not a listed peril and not sudden and accidental.
+    Deny.
+  clauses: ['TFPA HO Section I, Perils Insured Against (named perils: only the eight listed perils are
+      covered)', 'TFPA HO Definitions, 13']
+  clause_ids: [I.perils, DEF.13]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

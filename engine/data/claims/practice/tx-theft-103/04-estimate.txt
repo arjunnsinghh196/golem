@@ -1,0 +1,15 @@
+ESTIMATE OF LOSS - Claim TX-THEFT-103
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace garage side door and jamb                                  780.00     390.00     390.00
+                      (age 15 yr, useful life 30 yr)
+B - Pers. Prop.     Cordless tool set (drill, saw, impact driver)                      900.00     337.50     562.50
+                      (age 3 yr, useful life 8 yr)
+B - Pers. Prop.     Table saw                                                        1,100.00     366.67     733.33
+                      (age 5 yr, useful life 15 yr)
+B - Pers. Prop.     Rolling tool chest and hand tools                                1,300.00     390.00     910.00
+                      (age 6 yr, useful life 20 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

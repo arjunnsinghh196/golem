@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-WIND-105
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace aluminum soffit, 60 LF                                   1,500.00     600.00     900.00
+                      (age 12 yr, useful life 30 yr)
+A - Dwelling        Replace fascia board and wrap, 60 LF                             1,380.00     552.00     828.00
+                      (age 12 yr, useful life 30 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

@@ -1,0 +1,46 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-VEHICLE-104
+state: TX
+line: homeowners
+peril: vehicle
+summary: The policyholder's teenage son backed the family truck into the garage wall.
+documents_dir: tx-vehicle-104
+as_of: '2027-04-03'
+facts:
+  date_of_loss: '2027-03-27'
+  cause_as_reported: Son backed truck into garage
+  cause: vehicle
+  vehicle_of_occupant: true
+  sudden: true
+  damaged: [dwelling]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2027-03-28', acknowledged: '2027-03-31'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: The Aircraft and Vehicles peril "does not cover loss caused by any vehicle owned or operated
+    by an occupant of the residence premises". The son lives at the home and was driving the family truck.
+    Deny. The family's auto policy may respond.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 5 (not a vehicle owned or operated by an occupant)']
+  clause_ids: [I.perils.5]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

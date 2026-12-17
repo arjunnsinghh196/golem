@@ -1,0 +1,54 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-HAIL-103
+state: TX
+line: homeowners
+peril: hail
+summary: Hail damaged the vinyl siding on the north and west walls and cracked three windows.
+documents_dir: tx-hail-103
+as_of: '2027-06-08'
+facts:
+  date_of_loss: '2027-06-01'
+  cause_as_reported: Hail damage to siding and windows
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 160000, personal_property: 64000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace vinyl siding, north and west elevations, 1,100 SF
+  rcv: 6600
+  depreciation: {age: 10, life: 30}
+- coverage: dwelling
+  item: Replace three double-hung windows
+  rcv: 2400
+  depreciation: {age: 10, life: 30}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-06-02', acknowledged: '2027-06-05'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 4400.0
+  deductible: wind_hail
+  reasoning: Hail damage to siding and windows is covered under Windstorm and Hail. Deductible Clause
+    1 at 1% of $160,000 is $1,600. Pay ACV less $1,600.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3 (Windstorm and Hail)', 'TFPA HO Section I, Deductibles,
+      Clause 1 (windstorm or hail)']
+  clause_ids: [I.perils.3]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-SMOKE-101
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Clean and seal soot, all rooms                                   4,200.00       0.00   4,200.00
+A - Dwelling        Duct cleaning                                                      650.00       0.00     650.00
+B - Pers. Prop.     Contents cleaning                                                1,900.00       0.00   1,900.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

@@ -1,0 +1,48 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-RAIN-105
+state: TX
+line: homeowners
+peril: rain
+summary: A roofer tarped the roof before the inspection, and the policyholder's photos are too blurry
+  to show whether the opening was wind-made.
+documents_dir: tx-rain-105
+as_of: '2027-05-18'
+facts:
+  date_of_loss: '2027-05-11'
+  cause_as_reported: Roof leak
+  cause: rain
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2027-05-12', acknowledged: '2027-05-15'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: need_more_info
+  amount: null
+  deductible: null
+  reasoning: 'Same 3.b question: wind-made opening or not? The tarp hides the area and the photos are
+    unusable. Ask the roofer for their photos and a statement of what they saw, and re-inspect with the
+    tarp lifted.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3.b']
+  clause_ids: [I.perils.3.b]
+  missing_documents: [Roofer's photos and statement from before the tarp, Re-inspection with the tarp
+      removed]
+  escalate: true
+  escalate_reason: Coverage can't be decided until the missing fact is established; firm policy sends
+    undecidable files to a senior.
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: medium}

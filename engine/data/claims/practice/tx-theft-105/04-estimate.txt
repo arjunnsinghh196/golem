@@ -1,0 +1,15 @@
+ESTIMATE OF LOSS - Claim TX-THEFT-105
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+B - Pers. Prop.     Professional camera bodies and lenses (business use)             5,200.00   1,733.33   3,466.67
+                      (special limit category: business)
+                      (age 2 yr, useful life 6 yr)
+B - Pers. Prop.     Business laptop                                                  1,400.00     280.00   1,120.00
+                      (special limit category: business)
+                      (age 1 yr, useful life 5 yr)
+B - Pers. Prop.     Family television                                                  800.00     342.86     457.14
+                      (age 3 yr, useful life 7 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

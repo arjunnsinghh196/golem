@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-VEHICLE-102
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Rebuild brick corner, 40 SF                                      2,600.00       0.00   2,600.00
+A - Dwelling        Repair eave framing, soffit and fascia                           1,400.00       0.00   1,400.00
+A - Dwelling        Gutter section                                                     260.00     104.00     156.00
+                      (age 10 yr, useful life 25 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

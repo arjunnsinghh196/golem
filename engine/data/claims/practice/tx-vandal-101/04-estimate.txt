@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-VANDAL-101
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Remove graffiti and repaint front elevation                      1,450.00       0.00   1,450.00
+A - Dwelling        Replace two front windows                                        1,300.00     780.00     520.00
+                      (age 18 yr, useful life 30 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

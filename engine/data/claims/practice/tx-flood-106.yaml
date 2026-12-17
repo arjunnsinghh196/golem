@@ -1,0 +1,59 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FLOOD-106
+state: TX
+line: homeowners
+peril: flood
+summary: Street flooding seeped under the doors; days later, with the family staying elsewhere, a bike
+  and a TV were stolen through a broken window.
+documents_dir: tx-flood-106
+as_of: '2027-05-27'
+facts:
+  date_of_loss: '2027-05-20'
+  cause_as_reported: Surface water, then theft
+  cause: surface_water
+  ensuing: [theft]
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 133000, personal_property: 53000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- coverage: dwelling
+  item: Replace broken window (theft entry)
+  rcv: 540
+  depreciation: {age: 20, life: 30}
+- coverage: personal_property
+  item: Television (stolen)
+  rcv: 700
+  depreciation: {age: 4, life: 7}
+- coverage: personal_property
+  item: Bicycle (stolen)
+  rcv: 450
+  depreciation: {age: 2, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-police-report.txt]
+events: {notice_received: '2027-05-21', acknowledged: '2027-05-24'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay_in_part
+  amount: 340.0
+  deductible: all_other
+  reasoning: 'The surface water damage is excluded by 1.b and not estimated. The theft that followed is
+    given back: the broken window and stolen items are paid at ACV less $500.'
+  clauses: ['TFPA HO Section I, Exclusions, 1.b (surface water excluded; ensuing theft covered)']
+  clause_ids: [I.exclusions.1.b]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

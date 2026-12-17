@@ -1,0 +1,14 @@
+ESTIMATE OF LOSS - Claim TX-FIRE-106
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace fire-damaged rafters and roof decking, 6 squares         8,400.00       0.00   8,400.00
+A - Dwelling        Reroof affected slopes, 9 squares                                6,300.00   2,772.00   3,528.00
+                      (age 11 yr, useful life 25 yr)
+A - Dwelling        Replace upstairs ceiling drywall and insulation, 420 SF          4,410.00       0.00   4,410.00
+A - Dwelling        Rebuild chimney chase framing and flashing                       3,900.00       0.00   3,900.00
+A - Dwelling        Smoke cleaning and sealing, whole house                          4,200.00       0.00   4,200.00
+B - Pers. Prop.     Contents cleaning (smoke), upstairs                              1,800.00       0.00   1,800.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

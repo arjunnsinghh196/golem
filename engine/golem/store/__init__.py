@@ -21,7 +21,6 @@ the `?` placeholders to `%s`, store the JSON columns as `jsonb`, and use `ON CON
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sqlite3
 from collections.abc import Iterable
@@ -29,7 +28,8 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from golem import crypto
+from golem import auditlog, crypto
+from golem.auditlog import GENESIS
 from golem.config import get_settings
 from golem.errors import StoreError
 from golem.log import get_logger
@@ -38,8 +38,6 @@ from golem.store.models import Claim, Decision, Document, Tenant, Usage
 __all__ = ["Store", "TenantStore", "Tenant", "Claim", "Document", "Decision", "Usage", "connect"]
 
 log = get_logger(__name__)
-
-GENESIS = "0" * 64
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tenants (
@@ -131,21 +129,6 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _canonical(entry: dict) -> str:
-    """One deterministic line, so the decision chain can be recomputed and verified."""
-    return json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-
-
-def _chain_hash(seq: int, at: str, claim_id: str, actor: str, action: str, recommended: dict,
-                final: dict, is_correction: bool, reason: str, prev_hash: str) -> str:
-    body = _canonical({
-        "seq": seq, "at": at, "claim_id": claim_id, "actor": actor, "action": action,
-        "recommended": recommended, "final": final, "is_correction": is_correction,
-        "reason": reason, "prev_hash": prev_hash,
-    })
-    return hashlib.sha256(body.encode("utf-8")).hexdigest()
-
-
 class Store:
     """A connection to the data store. Create tenants here, then work within one via `tenant()`."""
 
@@ -197,6 +180,16 @@ class Store:
         if self.get_tenant(tenant_id) is None:
             raise StoreError(f"No tenant {tenant_id!r}")
         return TenantStore(self, tenant_id)
+
+    def verify_all(self) -> dict[str, list[str]]:
+        """Verify every tenant's audit chain. Returns {tenant_id: problems}, only tenants with a
+        broken chain; empty means every trail is intact."""
+        broken: dict[str, list[str]] = {}
+        for tenant in self.tenants():
+            problems = self.tenant(tenant.id).verify()
+            if problems:
+                broken[tenant.id] = problems
+        return broken
 
     def reencrypt_documents(self) -> int:
         """Re-write every document's content through the current encryption setting, across all
@@ -337,8 +330,11 @@ class TenantStore:
             (self.tenant_id,)).fetchone()
         seq = (row["seq"] + 1) if row else 1
         prev_hash = row["entry_hash"] if row else GENESIS
-        entry_hash = _chain_hash(seq, at, claim_id, actor, action, recommended, final,
-                                 is_correction, reason, prev_hash)
+        entry_hash = auditlog.entry_hash({
+            "seq": seq, "at": at, "claim_id": claim_id, "actor": actor, "action": action,
+            "recommended": recommended, "final": final, "is_correction": is_correction,
+            "reason": reason, "prev_hash": prev_hash,
+        })
         self.conn.execute(
             """INSERT INTO decisions (tenant_id, seq, claim_id, actor, action, recommended, final,
                                       is_correction, reason, at, prev_hash, entry_hash)
@@ -376,21 +372,35 @@ class TenantStore:
     def corrections(self, claim_id: str | None = None) -> list[Decision]:
         return [d for d in self.decisions(claim_id) if d.is_correction]
 
+    @staticmethod
+    def _entry(d: Decision) -> dict:
+        """One audit entry as a plain dict, carrying everything needed to re-verify it."""
+        return {
+            "seq": d.seq, "at": d.at, "claim_id": d.claim_id, "actor": d.actor, "action": d.action,
+            "recommended": d.recommended, "final": d.final, "is_correction": d.is_correction,
+            "reason": d.reason, "prev_hash": d.prev_hash, "entry_hash": d.entry_hash,
+        }
+
     def verify(self) -> list[str]:
-        """Check this tenant's decision chain. Empty means intact; otherwise one problem per break."""
-        problems: list[str] = []
-        prev = GENESIS
-        for i, d in enumerate(self.decisions()):
-            if d.seq != i + 1:
-                problems.append(f"decision {i + 1}: seq is {d.seq}, expected {i + 1}")
-            if d.prev_hash != prev:
-                problems.append(f"decision {d.seq}: prev_hash does not match the entry before it")
-            recomputed = _chain_hash(d.seq, d.at, d.claim_id, d.actor, d.action, d.recommended,
-                                     d.final, d.is_correction, d.reason, d.prev_hash)
-            if recomputed != d.entry_hash:
-                problems.append(f"decision {d.seq}: entry_hash does not match its contents (row altered)")
-            prev = d.entry_hash
-        return problems
+        """Check this tenant's audit chain. Empty means intact; otherwise one problem per break."""
+        return auditlog.verify_entries([self._entry(d) for d in self.decisions()])
+
+    def export_audit(self) -> dict:
+        """The whole audit trail as a portable, self-verifying document: the entries plus the genesis
+        and the chain state. Anyone can re-check it with `golem.auditlog.verify_entries` and this
+        file alone — no access to the store needed."""
+        entries = [self._entry(d) for d in self.decisions()]
+        problems = auditlog.verify_entries(entries)
+        return {
+            "tenant": self.tenant_id,
+            "exported_at": _now(),
+            "algorithm": "sha256 over canonical JSON (sorted keys), prev_hash-chained",
+            "genesis": GENESIS,
+            "count": len(entries),
+            "chain_intact": not problems,
+            "problems": problems,
+            "entries": entries,
+        }
 
     @staticmethod
     def _decision(row: sqlite3.Row) -> Decision:

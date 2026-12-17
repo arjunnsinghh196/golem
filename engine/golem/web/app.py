@@ -370,6 +370,14 @@ def get_claim_audit(claim_id: ClaimId, tenant: str = Depends(current_tenant)) ->
     }
 
 
+@app.get("/api/audit/export")
+def export_audit(tenant: str = Depends(current_tenant)) -> dict:
+    """The tenant's whole audit trail as a portable, self-verifying document: the entries plus the
+    genesis and chain state. Keep a copy off-system; re-check it any time with
+    `golem.auditlog.verify_entries` (or `golem-audit-verify --file`), no store access needed."""
+    return tenant_store(tenant).export_audit()
+
+
 @app.delete("/api/claim/{claim_id}/documents")
 def erase_documents(claim_id: ClaimId, actor: str = "unknown", reason: str = "",
                     tenant: str = Depends(current_tenant)) -> dict:

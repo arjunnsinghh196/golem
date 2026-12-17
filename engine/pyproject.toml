@@ -54,6 +54,7 @@ golem-store = "golem.store.seed:main"
 golem-golden = "golem.eval.golden:main"
 golem-retention = "golem.retention:main"
 golem-encrypt = "golem.encrypt_store:main"
+golem-audit-verify = "golem.audit_verify:main"
 
 [tool.setuptools.packages.find]
 include = ["golem*"]

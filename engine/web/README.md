@@ -166,6 +166,13 @@ the claim and its decision history, and both record the deletion in the tamper-e
 The audit chain spans decisions and these events, and `GET /api/audit` still verifies end to end
 after a deletion — removing content never breaks the trail.
 
+**Portable, independently-verifiable trail.** `GET /api/audit/export` returns the whole chain as a
+self-contained document — the entries plus the genesis and chain state. The hashing algorithm lives
+on its own in `golem/auditlog.py`, so anyone holding the exported file can re-check it with no access
+to the store: `golem-audit-verify --file trail.json` (or `golem.auditlog.verify_entries`). The same
+CLI with no `--file` verifies every tenant's live chain and exits non-zero on any break — run it on a
+schedule to catch tampering, or at startup via `Store.verify_all()`.
+
 ### Encryption at rest
 
 Set `GOLEM_ENCRYPTION_KEY` (a 32-byte key, base64url or hex — generate one with `python -m

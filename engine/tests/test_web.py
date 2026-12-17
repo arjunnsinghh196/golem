@@ -256,6 +256,18 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(erase[0]["actor"], "maya")
         self.assertIn("note.txt", erase[0]["final"]["documents"])
 
+    def test_audit_export_is_independently_verifiable(self):
+        from golem import auditlog
+        self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "pay", "actor": "maya"})
+        r = self.client.get("/api/audit/export")
+        self.assertEqual(r.status_code, 200)
+        doc = r.json()
+        self.assertEqual(doc["tenant"], "practice")
+        self.assertTrue(doc["chain_intact"])
+        self.assertEqual(doc["count"], 1)
+        # The exported trail verifies on its own, with only the entries and the algorithm.
+        self.assertEqual(auditlog.verify_entries(doc["entries"], doc["genesis"]), [])
+
     def test_erase_unknown_claim_is_404(self):
         r = self.client.request("DELETE", "/api/claim/NO-SUCH-CLAIM/documents")
         self.assertEqual(r.status_code, 404)

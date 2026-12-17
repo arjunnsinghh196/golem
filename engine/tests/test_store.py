@@ -4,7 +4,7 @@ import os
 import unittest
 from decimal import Decimal
 
-from golem import crypto
+from golem import auditlog, crypto
 from golem.errors import StoreError
 from golem.store import Store, connect
 from golem.store.seed import seed_examples
@@ -271,6 +271,53 @@ class DocumentDeletion(unittest.TestCase):
         self.assertEqual([d.action for d in self.t.decisions()], ["approve", "purge_documents"])
         self.assertEqual(self.t.verify(), [])               # the chain spans decisions and events
         self.assertEqual(len(self.t.corrections()), 0)      # an event is not a correction
+
+
+class AuditExport(unittest.TestCase):
+    def setUp(self):
+        self.s = fresh()
+        self.s.create_tenant("acme", "Acme")
+        self.t = self.s.tenant("acme")
+
+    def tearDown(self):
+        self.s.close()
+
+    def _two(self):
+        self.t.record_decision("C1", actor="maya", action="approve",
+                               recommended={"decision": "pay"}, final={"decision": "pay"},
+                               is_correction=False)
+        self.t.record_decision("C1", actor="sam", action="edit",
+                               recommended={"decision": "pay"}, final={"decision": "deny"},
+                               is_correction=True, reason="late notice")
+
+    def test_export_is_a_self_verifying_document(self):
+        self._two()
+        doc = self.t.export_audit()
+        self.assertEqual((doc["tenant"], doc["count"], doc["chain_intact"]), ("acme", 2, True))
+        self.assertEqual(doc["genesis"], "0" * 64)
+        # The exported entries verify on their own, with no access to the store.
+        self.assertEqual(auditlog.verify_entries(doc["entries"], doc["genesis"]), [])
+
+    def test_export_reports_a_broken_chain(self):
+        self._two()
+        self.s.conn.execute("UPDATE decisions SET final = ? WHERE tenant_id = ? AND seq = 1",
+                            ('{"decision": "deny"}', "acme"))
+        self.s.conn.commit()
+        doc = self.t.export_audit()
+        self.assertFalse(doc["chain_intact"])
+        self.assertTrue(doc["problems"])
+        self.assertTrue(auditlog.verify_entries(doc["entries"]))   # the export shows it too
+
+    def test_verify_all_finds_the_broken_tenant(self):
+        self.s.create_tenant("other", "Other")
+        self._two()
+        self.s.tenant("other").record_decision("X", actor="a", action="approve",
+                                               recommended={}, final={}, is_correction=False)
+        self.assertEqual(self.s.verify_all(), {})               # all intact
+        self.s.conn.execute("UPDATE decisions SET actor = 'mallory' WHERE tenant_id='acme' AND seq=1")
+        self.s.conn.commit()
+        broken = self.s.verify_all()
+        self.assertEqual(list(broken), ["acme"])                # only the tampered tenant
 
 
 class EncryptionAtRest(unittest.TestCase):

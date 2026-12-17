@@ -314,6 +314,8 @@ golem/
   usage.py        model-call token usage + an estimated (configurable) per-model cost
   retention.py    delete stored document text past GOLEM_RETENTION_DAYS, auditing each deletion
   crypto.py       encrypt stored document text at rest (AES-GCM) when GOLEM_ENCRYPTION_KEY is set
+  auditlog.py     the tamper-evident audit-chain algorithm, standalone (verifies an exported trail)
+  audit_verify.py golem-audit-verify: verify the live chain, or an exported trail file, exit non-zero
   retrieve/       which clauses a claim's facts engage in a form (a queryable index over the map)
   reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
   escalate/       who decides: turns the scattered signals into one escalate/review call

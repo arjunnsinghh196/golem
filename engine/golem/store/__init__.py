@@ -271,11 +271,44 @@ class TenantStore:
             (self.tenant_id, claim_id)).fetchall()
         return {r["name"]: r["content"] for r in rows}
 
-    # -- decisions (the hash-chained audit trail) -----------------------------
+    def delete_documents(self, claim_id: str) -> list[str]:
+        """Delete all stored document content for a claim. Returns the names removed. Leaves the
+        claim and the audit trail intact — the caller records the deletion as an audit event."""
+        rows = self.conn.execute(
+            "SELECT name FROM documents WHERE tenant_id = ? AND claim_id = ? ORDER BY name",
+            (self.tenant_id, claim_id)).fetchall()
+        names = [r["name"] for r in rows]
+        if names:
+            self.conn.execute("DELETE FROM documents WHERE tenant_id = ? AND claim_id = ?",
+                              (self.tenant_id, claim_id))
+            self.conn.commit()
+        return names
 
-    def record_decision(self, claim_id: str, *, actor: str, action: str, recommended: dict,
-                         final: dict, is_correction: bool, reason: str = "",
-                         at: str | None = None) -> Decision:
+    def documents_before(self, cutoff: str) -> dict[str, list[str]]:
+        """Stored documents created before `cutoff` (ISO string), as {claim_id: [names]}."""
+        rows = self.conn.execute(
+            "SELECT claim_id, name FROM documents WHERE tenant_id = ? AND created_at < ? "
+            "ORDER BY claim_id, name", (self.tenant_id, cutoff)).fetchall()
+        out: dict[str, list[str]] = {}
+        for r in rows:
+            out.setdefault(r["claim_id"], []).append(r["name"])
+        return out
+
+    def purge_documents_before(self, cutoff: str) -> dict[str, list[str]]:
+        """Delete stored documents created before `cutoff`. Returns what was removed, per claim, so
+        the caller can record each deletion in the audit trail. The audit trail is untouched."""
+        purged = self.documents_before(cutoff)
+        if purged:
+            self.conn.execute("DELETE FROM documents WHERE tenant_id = ? AND created_at < ?",
+                              (self.tenant_id, cutoff))
+            self.conn.commit()
+        return purged
+
+    # -- the hash-chained audit trail -----------------------------------------
+
+    def _append(self, claim_id: str, *, actor: str, action: str, recommended: dict, final: dict,
+                is_correction: bool, reason: str, at: str | None) -> Decision:
+        """Append one entry to this tenant's tamper-evident chain and return it."""
         at = at or _now()
         row = self.conn.execute(
             "SELECT seq, entry_hash FROM decisions WHERE tenant_id = ? ORDER BY seq DESC LIMIT 1",
@@ -293,6 +326,20 @@ class TenantStore:
         self.conn.commit()
         return Decision(self.tenant_id, seq, claim_id, actor, action, recommended, final,
                         is_correction, reason, at, prev_hash, entry_hash)
+
+    def record_decision(self, claim_id: str, *, actor: str, action: str, recommended: dict,
+                         final: dict, is_correction: bool, reason: str = "",
+                         at: str | None = None) -> Decision:
+        return self._append(claim_id, actor=actor, action=action, recommended=recommended,
+                            final=final, is_correction=is_correction, reason=reason, at=at)
+
+    def record_event(self, claim_id: str, *, actor: str, action: str, detail: dict | None = None,
+                     reason: str = "", at: str | None = None) -> Decision:
+        """Record a non-decision event (e.g. a document deletion) in the same tamper-evident chain,
+        so the trail shows not just who decided what but what became of the data. `detail` is kept
+        in the entry's `final` field; it is never a correction."""
+        return self._append(claim_id, actor=actor, action=action, recommended={},
+                            final=detail or {}, is_correction=False, reason=reason, at=at)
 
     def decisions(self, claim_id: str | None = None) -> list[Decision]:
         if claim_id is None:

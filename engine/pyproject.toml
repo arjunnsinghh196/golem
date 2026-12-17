@@ -46,6 +46,7 @@ golem-audit = "golem.audit:main"
 golem-review-sheet = "golem.review_sheet:main"
 golem-store = "golem.store.seed:main"
 golem-golden = "golem.eval.golden:main"
+golem-retention = "golem.retention:main"
 
 [tool.setuptools.packages.find]
 include = ["golem*"]

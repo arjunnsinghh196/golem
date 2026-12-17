@@ -141,6 +141,8 @@ referenced; it can be removed in a later cleanup.)
 - `POST /api/claim/{id}/read-documents` — upload documents (`.txt` or PDF), read facts, re-run coverage
 - `POST /api/claim/{id}/decision` — record an approve/edit to the tenant's decision trail
 - `GET  /api/claim/{id}/audit`, `GET /api/audit` — the decision trail + chain-verify
+- `DELETE /api/claim/{id}/documents` — erase a claim's stored document text (right-to-erasure);
+  keeps the claim and its decisions, records the deletion in the audit trail
 - `GET  /api/usage` (optional `?claim_id=`) — the tenant's model-call usage: per-call rows and
   running totals (calls, tokens, estimated cost)
 - `GET  /api/health` — public (no key); reports `auth: enabled | disabled`
@@ -148,6 +150,21 @@ referenced; it can be removed in a later cleanup.)
 The API runs off the data store (`golem/store`): claims, uploaded documents and the hash-chained
 decision trail all live there, each request scoped to one tenant. Practice claims only: uploaded
 documents go to the model provider, and are also kept locally (gitignored) for provenance.
+
+### Retention and erasure
+
+Document text is the sensitive data a claim carries, so there are two ways to remove it — both keep
+the claim and its decision history, and both record the deletion in the tamper-evident audit trail
+(a `purge_documents` / `erase_documents` event), so the chain shows what became of the data:
+
+- **On request** — `DELETE /api/claim/{id}/documents` erases that claim's stored document text (store
+  rows + the local provenance copies).
+- **On a schedule** — `golem-retention` (or `python -m golem.retention`) deletes document text older
+  than `GOLEM_RETENTION_DAYS` across every tenant. `--dry-run` reports what would go; run it from
+  cron. Unset window = keep indefinitely.
+
+The audit chain spans decisions and these events, and `GET /api/audit` still verifies end to end
+after a deletion — removing content never breaks the trail.
 
 ### Auth and tenants
 

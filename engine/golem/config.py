@@ -23,6 +23,8 @@ Environment variables
                         its tenant. Unset => dev mode: the API is open and serves GOLEM_TENANT only.
   GOLEM_WEB_DIST        folder of the built frontend to serve alongside the API (default:
                         <engine>/web/dist). The API serves it when that folder has an index.html.
+  GOLEM_RETENTION_DAYS  delete stored claim document text older than this many days when the
+                        retention tool runs (golem-retention). Unset or 0 => keep indefinitely.
 """
 
 from __future__ import annotations
@@ -41,6 +43,9 @@ DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
 DEFAULT_AUDIT_LOG = ENGINE_ROOT / "data" / "audit" / "decisions.jsonl"
 DEFAULT_DATABASE_URL = f"sqlite:///{(ENGINE_ROOT / 'data' / 'golem.db').as_posix()}"
+# Local copies of uploaded claim documents (gitignored). The store is the system of record; these
+# are kept for provenance, and the retention/erasure paths clean them alongside the store rows.
+DEFAULT_UPLOADS_DIR = ENGINE_ROOT / "data" / "claims" / "uploads"
 
 
 def _parse_api_keys(raw: str | None) -> dict[str, str]:
@@ -76,6 +81,7 @@ class Settings:
     tenant: str
     api_keys: dict[str, str]
     web_dist: str | None
+    retention_days: int | None
 
     @property
     def auth_enabled(self) -> bool:
@@ -113,6 +119,7 @@ class Settings:
             tenant=s("GOLEM_TENANT") or "practice",
             api_keys=_parse_api_keys(s("GOLEM_API_KEYS")),
             web_dist=s("GOLEM_WEB_DIST"),
+            retention_days=(lambda n: n if n and n > 0 else None)(num("GOLEM_RETENTION_DAYS", "0", int)),
         )
 
 

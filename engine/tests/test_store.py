@@ -225,5 +225,51 @@ class UsageLedger(unittest.TestCase):
         self.assertEqual(d.seq, 1)   # its own sequence, not continuing acme's
 
 
+class DocumentDeletion(unittest.TestCase):
+    def setUp(self):
+        self.s = fresh()
+        self.s.create_tenant("acme", "Acme")
+        self.t = self.s.tenant("acme")
+
+    def tearDown(self):
+        self.s.close()
+
+    def _age(self, claim_id, name, iso):
+        self.t.conn.execute(
+            "UPDATE documents SET created_at = ? WHERE tenant_id = ? AND claim_id = ? AND name = ?",
+            (iso, "acme", claim_id, name))
+        self.t.conn.commit()
+
+    def test_delete_documents_removes_content_but_not_the_audit_trail(self):
+        self.t.put_documents("C1", {"a.txt": "x", "b.txt": "y"})
+        self.t.record_decision("C1", actor="maya", action="approve",
+                               recommended={}, final={}, is_correction=False)
+        removed = self.t.delete_documents("C1")
+        self.assertEqual(removed, ["a.txt", "b.txt"])
+        self.assertEqual(self.t.get_documents("C1"), {})
+        self.assertEqual(len(self.t.decisions("C1")), 1)   # the decision survives the deletion
+        self.assertEqual(self.t.verify(), [])
+
+    def test_purge_before_cutoff_leaves_newer_documents(self):
+        self.t.put_documents("C1", {"old.txt": "x"})
+        self.t.put_documents("C2", {"new.txt": "y"})
+        self._age("C1", "old.txt", "2020-01-01T00:00:00Z")
+        purged = self.t.purge_documents_before("2021-01-01T00:00:00Z")
+        self.assertEqual(purged, {"C1": ["old.txt"]})
+        self.assertEqual(self.t.get_documents("C1"), {})
+        self.assertEqual(self.t.get_documents("C2"), {"new.txt": "y"})
+
+    def test_record_event_extends_the_chain_and_verifies(self):
+        self.t.record_decision("C1", actor="maya", action="approve",
+                               recommended={"decision": "pay"}, final={"decision": "pay"},
+                               is_correction=False)
+        ev = self.t.record_event("C1", actor="retention", action="purge_documents",
+                                 detail={"documents": ["a.txt"]}, reason="retention")
+        self.assertEqual((ev.seq, ev.action, ev.is_correction), (2, "purge_documents", False))
+        self.assertEqual([d.action for d in self.t.decisions()], ["approve", "purge_documents"])
+        self.assertEqual(self.t.verify(), [])               # the chain spans decisions and events
+        self.assertEqual(len(self.t.corrections()), 0)      # an event is not a correction
+
+
 if __name__ == "__main__":
     unittest.main()

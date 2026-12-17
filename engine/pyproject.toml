@@ -29,6 +29,7 @@ dev = [
     "ruff>=0.6",
     "mypy>=1.11",
     "pytest>=8",
+    "hypothesis>=6.100",    # property-based tests for the deadline and payout maths
     "httpx==0.29.0",        # the FastAPI test client
     "types-PyYAML>=6",
 ]
@@ -43,6 +44,7 @@ golem-retrieve = "golem.retrieve:main"
 golem-audit = "golem.audit:main"
 golem-review-sheet = "golem.review_sheet:main"
 golem-store = "golem.store.seed:main"
+golem-golden = "golem.eval.golden:main"
 
 [tool.setuptools.packages.find]
 include = ["golem*"]

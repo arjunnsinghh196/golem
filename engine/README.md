@@ -88,6 +88,22 @@ Built and tested with stand-ins. Both sides call the model once per claim, so a 
 adjuster-reviewed claims; the two example claims carry provisional, unreviewed answers so the
 command has something to score.
 
+**6b. Golden eval — the deterministic regression gate** (`golem.eval.golden`). The harness above
+scores the model-driven fact extraction. This scores the part that is *not* the model: the coverage
+walk run on explicit facts, the deadline maths and the payout maths. It runs a versioned, hand-
+authored answer key (`data/eval/golden.yaml`) with no API key and no model call, reproducible to the
+cent and the day, so it belongs in CI as a regression gate.
+
+```
+python -m golem.eval.golden           # or: golem-golden
+```
+
+Each case names a `kind` (coverage, deadlines or payout), explicit inputs, the expected outcome, and
+`cites` — the form clause or statute (in `data/sources/`, `golem/rules/`) the outcome rests on, so a
+reviewer checks the answer against the law, not against anyone's say-so. This is the "source-grounded
++ spot-check" ground truth in practice. A failing case means an outcome moved: if on purpose, update
+the expected value and bump `version`. `tests/test_golden.py` requires the whole set to pass.
+
 **7. Work a file end to end** (Achievement 4, the demo spine). Composes the pieces above for one
 claim — facts → coverage walk → deadlines → payout — into a single adjuster worksheet, with a
 "needs attention now" list at the top (urgent or missed deadlines, open questions, confirm-before-
@@ -181,7 +197,11 @@ pytest -q         # the test suite
 ```
 
 `pytest` runs the same suite as `python -m unittest discover -s tests -t .`, which still works with
-no install (standard library + PyYAML, plus the web deps for the workbench tests). CI
+no install (standard library + PyYAML, plus the web deps for the workbench tests) — except the
+property-based tests, which need `hypothesis` (in the `dev` extra). Those (`tests/test_*_properties.py`)
+assert the invariants of the deadline and payout maths over hundreds of generated claims: the safe
+act-by date never falls after the legal due date and always on a business day, money stays exact to
+the cent, nothing pays below zero or above a limit, the holdback is never negative. CI
 (`.github/workflows/ci.yml`) runs ruff, mypy and pytest on Python 3.12 and 3.13, and builds and
 lints the web app, on every push and pull request.
 
@@ -293,7 +313,8 @@ golem/
   retrieve/       which clauses a claim's facts engage in a form (a queryable index over the map)
   reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
   escalate/       who decides: turns the scattered signals into one escalate/review call
-  eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims
+  eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims;
+                  golden.py: the deterministic regression gate (data/eval/golden.yaml)
   workfile.py     work a claim end to end: one worksheet + the two draft letters
   audit.py        append-only, hash-chained log of decisions and corrections
   web/            the workbench API: FastAPI over the engine (app.py), JSON serialization (serialize.py)

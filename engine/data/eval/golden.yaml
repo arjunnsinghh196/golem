@@ -1,0 +1,348 @@
+# Golem golden eval set — the deterministic regression gate.
+#
+# Every case here is scored by golem/eval/golden.py against the DETERMINISTIC engine: the coverage
+# walk run on explicit facts (no model), the deadline maths, and the payout maths. No API key, no
+# model call — it runs in CI and the result is reproducible to the cent and the day.
+#
+# This is the "source-grounded + spot-check" ground truth in practice. Each case names explicit
+# facts and the expected outcome, and `cites` points at the form clause or statute the outcome
+# rests on — the files in data/sources/ and golem/rules/ — so a reviewer can check the answer
+# against the law rather than against anyone's say-so. The model-driven harness (golem/eval) scores
+# the fact-extraction step separately and needs a paid Groq tier; this set deliberately does not.
+#
+# Facts are illustrative (no real policyholder); the LEGAL mapping from facts to outcome is what is
+# under test. When the engine's reading of a rule changes on purpose, update the expected value here
+# in the same change and bump `version`.
+
+version: "2026-12-17.2"
+
+cases:
+  # --- Coverage: the TFPA named-perils walk, run on explicit facts -------------------------------
+  - id: tx-plumbing-leak-denied
+    kind: coverage
+    note: >
+      The trap. A burst supply line is covered by most homeowners policies, but the Texas FAIR Plan
+      is named-perils and water from plumbing is not one of the eight listed perils.
+    cites: ["TFPA HO 2024-10 I.perils", "I.perils.4.a", "I.perils.4.c"]
+    form: tfpa-ho-2024-10
+    facts: {cause: plumbing_leak, sudden: true, damaged: [dwelling]}
+    expect:
+      verdict: not_covered
+      clause_ids: [I.perils, I.perils.4.a, I.perils.4.c]
+
+  - id: tx-rain-through-wind-opening-covered
+    kind: coverage
+    note: Wind first made an opening in the roof, so rain coming through it is covered.
+    cites: ["TFPA HO 2024-10 I.perils.3", "I.perils.3.b"]
+    form: tfpa-ho-2024-10
+    facts: {cause: rain, wind_opening: true, sudden: true, damaged: [dwelling, personal_property]}
+    expect:
+      verdict: covered
+      clause_ids: [I.perils.3, I.perils.3.b]
+
+  - id: tx-rain-no-opening-denied
+    kind: coverage
+    note: Same peril, no wind-made opening — the windstorm peril's own carve-out leaves it out.
+    cites: ["TFPA HO 2024-10 I.perils.3.b"]
+    form: tfpa-ho-2024-10
+    facts: {cause: rain, wind_opening: false, sudden: true, damaged: [dwelling]}
+    expect:
+      verdict: not_covered
+      clause_ids: [I.perils.3, I.perils.3.b]
+
+  - id: tx-roof-wear-denied
+    kind: coverage
+    note: Wear and slow deterioration are neither a listed peril nor "sudden and accidental".
+    cites: ["TFPA HO 2024-10 I.perils", "DEF.13"]
+    form: tfpa-ho-2024-10
+    facts: {cause: roof_wear, sudden: false, damaged: [dwelling]}
+    expect:
+      verdict: not_covered
+      clause_ids: [I.perils, DEF.13]
+
+  - id: tx-flood-not-a-listed-peril
+    kind: coverage
+    note: Flood is not one of the eight listed perils, so it fails at the peril step.
+    cites: ["TFPA HO 2024-10 I.perils"]
+    form: tfpa-ho-2024-10
+    facts: {cause: flood, sudden: true, damaged: [dwelling]}
+    expect:
+      verdict: not_covered
+      clause_ids: [I.perils]
+
+  - id: tx-fire-covered
+    kind: coverage
+    note: Fire is the first listed peril; a straightforward covered loss.
+    cites: ["TFPA HO 2024-10 I.perils.1"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling, personal_property]}
+    expect:
+      verdict: covered
+      clause_ids: [I.perils.1]
+
+  - id: tx-smoke-industrial-denied
+    kind: coverage
+    note: The smoke peril's own carve-out leaves out smoke from industrial or agricultural operations.
+    cites: ["TFPA HO 2024-10 I.perils.2"]
+    form: tfpa-ho-2024-10
+    facts: {cause: smoke, sudden: true, damaged: [dwelling], smoke_industrial: true}
+    expect: {verdict: not_covered, clause_ids: [I.perils.2]}
+
+  - id: tx-vehicle-of-occupant-denied
+    kind: coverage
+    note: The aircraft-and-vehicles peril does not cover a vehicle owned or driven by a resident.
+    cites: ["TFPA HO 2024-10 I.perils.5"]
+    form: tfpa-ho-2024-10
+    facts: {cause: vehicle, sudden: true, damaged: [dwelling], vehicle_of_occupant: true}
+    expect: {verdict: not_covered, clause_ids: [I.perils.5]}
+
+  - id: tx-vandalism-by-resident-denied
+    kind: coverage
+    note: Vandalism done by the policyholder, a tenant or a long-term guest is not covered.
+    cites: ["TFPA HO 2024-10 I.perils.6"]
+    form: tfpa-ho-2024-10
+    facts: {cause: vandalism, sudden: true, damaged: [dwelling], by_resident: true}
+    expect: {verdict: not_covered, clause_ids: [I.perils.6]}
+
+  - id: tx-intentional-loss-excluded
+    kind: coverage
+    note: Fire is a covered peril, but an intentional loss is excluded regardless.
+    cites: ["TFPA HO 2024-10 I.exclusions.8"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling], intentional: true}
+    expect: {verdict: not_covered, clause_ids: [I.perils.1, I.exclusions.8]}
+
+  - id: tx-vacancy-over-60-days-excluded
+    kind: coverage
+    note: A covered peril, but the home was vacant more than 60 days, which is excluded.
+    cites: ["TFPA HO 2024-10 I.exclusions.9"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling], vacant_days: 90}
+    expect: {verdict: not_covered, clause_ids: [I.perils.1, I.exclusions.9]}
+
+  - id: tx-mold-cost-capped
+    kind: coverage
+    note: The fire damage is paid, but the cost to test for or remove mold is not (a limit, not a denial).
+    cites: ["TFPA HO 2024-10 I.exclusions.6"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling], mold: true}
+    expect:
+      verdict: covered
+      clause_ids: [I.perils.1]
+      limits_cite: [I.exclusions.6]
+
+  - id: tx-rain-opening-unknown-need-facts
+    kind: coverage
+    note: >
+      Rain, but it is not yet known whether wind first made an opening. The walk cannot decide and
+      asks the question rather than guessing.
+    cites: ["TFPA HO 2024-10 I.perils.3.b"]
+    form: tfpa-ho-2024-10
+    facts: {cause: rain, sudden: true, damaged: [dwelling]}
+    expect: {verdict: need_facts, clause_ids: [I.perils.3, I.perils.3.b]}
+
+  # --- Deadlines: computed from the state rule files, checked to the day -------------------------
+  - id: tx-water-deadlines
+    kind: deadlines
+    note: >
+      Texas prompt-payment clock. Acknowledged in time; the accept/reject decision is past due as of
+      1 Mar; the outside limit to pay is still open.
+    cites: ["Tex. Ins. Code s. 542.055", "s. 542.056", "s. 542.058", "s. 542.060"]
+    state: TX
+    as_of: "2027-03-01"
+    events: {notice_received: "2027-01-04", acknowledged: "2027-01-08", all_items_received: "2027-01-15"}
+    flags: {}
+    expect:
+      - {id: tx.acknowledge, due: "2027-01-19", act_by: "2027-01-15", status: met}
+      - {id: tx.decide, due: "2027-02-09", act_by: "2027-02-05", status: overdue}
+      - {id: tx.delay_limit, due: "2027-03-16", act_by: "2027-03-16", status: open}
+
+  - id: fl-wind-deadlines
+    kind: deadlines
+    note: >
+      Florida windstorm claim with an information request and a mediation that pause the clock
+      (s. 627.70131(8)). The act-by date ignores the pauses, so it falls well before the due date.
+    cites: ["Fla. Stat. s. 627.70131(1)(a)", "(3)(a)", "(3)(b)", "(7)(a)", "(8)"]
+    state: FL
+    as_of: "2027-04-01"
+    events:
+      notice_received: "2027-01-04"
+      acknowledged: "2027-01-07"
+      proof_of_loss_received: "2027-01-11"
+      investigation_started: "2027-01-12"
+    flags: {physical_inspection: true}
+    info_requests:
+      - {sent: "2027-01-20", received_by_policyholder: "2027-01-22", info_received: "2027-02-15"}
+    mediation:
+      - {start: "2027-02-22", end: "2027-03-01"}
+    expect:
+      - {id: fl.acknowledge, due: "2027-01-11", act_by: "2027-01-11", status: met}
+      - {id: fl.begin_investigation, due: "2027-01-18", act_by: "2027-01-18", status: met}
+      - {id: fl.inspect, due: "2027-03-02", act_by: "2027-02-10", status: overdue}
+      - {id: fl.pay_or_deny, due: "2027-03-25", act_by: "2027-03-05", status: overdue}
+
+  - id: tx-decide-extended
+    kind: deadlines
+    note: >
+      Texas s. 542.056(d): the insurer told the claimant within the period that more time was
+      needed, so the accept/reject clock runs 45 days from that notice (25 Jan) instead.
+    cites: ["Tex. Ins. Code s. 542.056(a)", "s. 542.056(d)"]
+    state: TX
+    as_of: "2027-02-01"
+    events: {notice_received: "2027-01-04", all_items_received: "2027-01-15", extension_notice_sent: "2027-01-25"}
+    expect:
+      - {id: tx.decide, due: "2027-03-11", act_by: "2027-03-11", status: open, days_to_act: 38}
+
+  - id: tx-catastrophe-plus-15
+    kind: deadlines
+    note: >
+      Texas s. 542.059(b): a declared catastrophe adds 15 days to every deadline.
+    cites: ["Tex. Ins. Code s. 542.059(b)"]
+    state: TX
+    as_of: "2027-02-01"
+    flags: {catastrophe_declared: true}
+    events: {notice_received: "2027-01-04", all_items_received: "2027-01-15"}
+    expect:
+      - {id: tx.acknowledge, due: "2027-02-03", act_by: "2027-02-03", status: open}
+      - {id: tx.decide, due: "2027-02-24", act_by: "2027-02-19", status: open}
+      - {id: tx.delay_limit, due: "2027-03-31", act_by: "2027-03-31", status: open}
+
+  - id: tx-decide-missed
+    kind: deadlines
+    note: The decision was sent 20 Feb, 11 days after the 9 Feb due date — a missed deadline.
+    cites: ["Tex. Ins. Code s. 542.056(a)"]
+    state: TX
+    as_of: "2027-03-01"
+    events: {notice_received: "2027-01-04", all_items_received: "2027-01-15", decision_sent: "2027-02-20"}
+    expect:
+      - {id: tx.decide, due: "2027-02-09", act_by: "2027-02-05", status: missed, late_by: 11}
+
+  - id: fl-office-extension
+    kind: deadlines
+    note: >
+      Florida s. 627.70131(5)(a)1.: the Office of Insurance Regulation ordered 20 extra days, so
+      pay-or-deny is due 60 + 20 days after notice.
+    cites: ["Fla. Stat. s. 627.70131(7)(a)", "s. 627.70131(5)(a)1."]
+    state: FL
+    as_of: "2027-02-01"
+    oir_extension_days: 20
+    events: {notice_received: "2027-01-04"}
+    expect:
+      - {id: fl.pay_or_deny, due: "2027-03-25", act_by: "2027-03-25", status: open, days_left: 52}
+
+  # --- Payout: the settlement maths, checked to the cent -----------------------------------------
+  - id: tx-rain-payout-acv
+    kind: payout
+    note: Actual cash value settlement; the deductible comes off Coverage A. Nothing held back.
+    cites: ["TFPA HO 2024-10 I.conditions.4"]
+    state: TX
+    policy:
+      form: tfpa-ho-2024-10
+      limits: {dwelling: 180000, personal_property: 40000}
+      settlement: {dwelling: acv, personal_property: acv}
+      deductible: {amount: 1800}
+    estimate:
+      - {coverage: dwelling, item: "Tear off and replace 4 squares of shingles and decking", rcv: 3200, depreciation: {age: 12, life: 25}}
+      - {coverage: dwelling, item: "Replace and paint bedroom ceiling drywall, 160 SF", rcv: 1450}
+      - {coverage: personal_property, item: "Queen mattress", rcv: 900, depreciation: {age: 3, life: 10}}
+    expect:
+      net_now: "1944.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "3114.00", pay_now: "1314.00", pay_full: "1314.00"}
+        C: {acv: "630.00", pay_now: "630.00", pay_full: "630.00"}
+
+  - id: tx-water-payout-holdback
+    kind: payout
+    note: >
+      Replacement cost with holdback on the dwelling: pay actual cash value now, release the
+      recoverable depreciation ($1,254) as the repairs are done.
+    cites: ["Replacement-cost holdback"]
+    state: TX
+    policy:
+      limits: {dwelling: 350000, other_structures: 35000, personal_property: 175000, loss_of_use: 70000}
+      settlement: {dwelling: rc_holdback, other_structures: rc_holdback, personal_property: acv}
+      deductible: {amount: 1000}
+    estimate:
+      - {coverage: dwelling, item: "Remove and replace vinyl plank flooring, 220 SF", rcv: 4180, depreciation: {age: 6, life: 20}}
+      - {coverage: dwelling, item: "Detach and reset lower cabinets and toe kick", rcv: 1350}
+      - {coverage: dwelling, item: "Cut out and replace drywall to 2 ft, 48 LF", rcv: 1120}
+      - {coverage: dwelling, item: "Water mitigation: extraction and 3 days drying", rcv: 2650}
+      - {coverage: personal_property, item: "Kitchen area rug", rcv: 400, depreciation: {age: 4, life: 8}}
+    expect:
+      net_now: "7246.00"
+      held_back: "1254.00"
+      coverages:
+        A: {acv: "8046.00", pay_now: "7046.00", pay_full: "8300.00"}
+        C: {acv: "200.00", pay_now: "200.00", pay_full: "200.00"}
+
+  - id: payout-rc-no-holdback
+    kind: payout
+    note: Replacement cost paid now, nothing held back — the dwelling's full RC less the deductible.
+    cites: ["Replacement cost, no holdback"]
+    policy:
+      limits: {dwelling: 350000}
+      settlement: {dwelling: rc_no_holdback}
+      deductible: {amount: 1000}
+    estimate:
+      - {coverage: dwelling, item: "repairs", rcv: 9300, depreciation: 1254}
+    expect:
+      net_now: "8300.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "8046.00", pay_now: "8300.00", pay_full: "8300.00", capped: false}
+
+  - id: payout-capped-at-limit
+    kind: payout
+    note: The loss exceeds the Coverage A limit, so the payment is capped at the limit.
+    cites: ["Coverage limit"]
+    policy:
+      limits: {dwelling: 2000}
+      settlement: {dwelling: acv}
+      deductible: {amount: 0}
+    estimate:
+      - {coverage: dwelling, item: "repairs", rcv: 9300, depreciation: 0}
+    expect:
+      net_now: "2000.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "9300.00", pay_now: "2000.00", pay_full: "2000.00", capped: true}
+
+  - id: payout-non-recoverable-depreciation
+    kind: payout
+    note: >
+      Holdback with some non-recoverable depreciation: the $100 non-recoverable part is never paid,
+      the $200 recoverable part is held back until the work is done.
+    cites: ["Replacement-cost holdback, non-recoverable depreciation"]
+    policy:
+      limits: {dwelling: 350000}
+      settlement: {dwelling: rc_holdback}
+      deductible: {amount: 0}
+    estimate:
+      - {coverage: dwelling, item: "recoverable", rcv: 1000, depreciation: 200, recoverable: true}
+      - {coverage: dwelling, item: "non-recoverable", rcv: 500, depreciation: 100, recoverable: false}
+    expect:
+      net_now: "1200.00"
+      held_back: "200.00"
+      coverages:
+        A: {acv: "1200.00", pay_now: "1200.00", pay_full: "1400.00"}
+
+  - id: payout-fl-total-loss-dwelling
+    kind: payout
+    note: >
+      Florida s. 627.7011(3)(a): a total loss of the dwelling is paid at replacement cost with no
+      holdback, even though the policy settles the dwelling with holdback.
+    cites: ["Fla. Stat. s. 627.7011(3)(a)"]
+    state: FL
+    total_loss_dwelling: true
+    policy:
+      limits: {dwelling: 350000}
+      settlement: {dwelling: rc_holdback}
+      deductible: {amount: 1000}
+    estimate:
+      - {coverage: dwelling, item: "repairs", rcv: 9300, depreciation: 1254}
+    expect:
+      net_now: "8300.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "8046.00", pay_now: "8300.00", pay_full: "8300.00"}

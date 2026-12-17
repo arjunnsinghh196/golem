@@ -134,6 +134,42 @@ class WebApiTest(unittest.TestCase):
         r = self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "maybe"})
         self.assertEqual(r.status_code, 422)
 
+    # -- request validation -------------------------------------------------
+
+    def _post_decision(self, body):
+        return self.client.post(f"/api/claim/{RAIN}/decision", json=body)
+
+    def test_decision_rejects_a_malformed_amount(self):
+        # A non-numeric amount used to reach Decimal() and 500; now it's a clean 422.
+        r = self._post_decision({"decision": "pay_in_part", "amount": "lots"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_a_negative_amount(self):
+        r = self._post_decision({"decision": "pay_in_part", "amount": "-100"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_an_unknown_provider(self):
+        r = self._post_decision({"decision": "pay", "provider": "openai"})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_an_overlong_actor(self):
+        r = self._post_decision({"decision": "pay", "actor": "x" * 200})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_rejects_unknown_fields(self):
+        r = self._post_decision({"decision": "pay", "surprise": 1})
+        self.assertEqual(r.status_code, 422)
+
+    def test_decision_accepts_and_normalizes_a_valid_amount(self):
+        r = self._post_decision({"decision": "pay_in_part", "amount": "1234.5", "actor": "maya"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.json()["final"]["amount"], "1234.50")
+
+    def test_unknown_provider_on_a_read_is_422(self):
+        # Previously surfaced as a 503 (operator error); it's a caller error.
+        r = self.client.get(f"/api/claim/{RAIN}", params={"provider": "openai"})
+        self.assertEqual(r.status_code, 422)
+
     # -- read documents (upload -> facts -> walk) ---------------------------
 
     def _post_docs(self, claim_id, files, extraction):

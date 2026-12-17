@@ -13,13 +13,14 @@ data agreement covers real files.
 from __future__ import annotations
 
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Path as PathParam, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, field_validator
 
 from golem import audit
 from golem import deadlines as dl
@@ -47,6 +48,13 @@ UPLOADS_DIR = ENGINE_ROOT / "data" / "claims" / "uploads"   # gitignored: claim 
 MAX_FILES = 8
 MAX_FILE_BYTES = 4 * 1024 * 1024        # a text PDF loss notice or estimate fits comfortably
 MAX_TOTAL_BYTES = 16 * 1024 * 1024
+
+PROVIDERS = {"anthropic", "groq"}       # the model providers a caller may name
+MAX_ACTOR = 120                         # these go into the hash-chained audit trail; keep them sane
+MAX_REASON = 2000
+
+# A claim id is a short slug; cap it so a pathological path parameter can't reach the store or disk.
+ClaimId = Annotated[str, PathParam(max_length=128)]
 
 
 app = FastAPI(title="Golem workbench", version="0.1.0")
@@ -125,6 +133,8 @@ def _get_claim(tenant: str, claim_id: str) -> Claim:
 def _work(tenant: str, claim_id: str, as_of: str | None, from_documents: bool, provider: str | None,
           documents: dict[str, str] | None = None):
     claim = _get_claim(tenant, claim_id)
+    if provider is not None and provider.lower() not in PROVIDERS:
+        raise HTTPException(status_code=422, detail="provider must be anthropic or groq.")
     try:
         when = date.fromisoformat(as_of) if as_of else date.today()
     except ValueError:
@@ -238,7 +248,7 @@ def queue(as_of: str | None = None, tenant: str = Depends(current_tenant)) -> di
 
 
 @app.get("/api/claim/{claim_id}")
-def get_claim(claim_id: str, as_of: str | None = None,
+def get_claim(claim_id: ClaimId, as_of: str | None = None,
               from_documents: bool = False, provider: str | None = None,
               tenant: str = Depends(current_tenant)) -> dict:
     wf = _work(tenant, claim_id, as_of, from_documents, provider)
@@ -246,7 +256,7 @@ def get_claim(claim_id: str, as_of: str | None = None,
 
 
 @app.get("/api/claim/{claim_id}/letters")
-def get_letters(claim_id: str, as_of: str | None = None,
+def get_letters(claim_id: ClaimId, as_of: str | None = None,
                 from_documents: bool = False, provider: str | None = None,
                 tenant: str = Depends(current_tenant)) -> dict:
     wf = _work(tenant, claim_id, as_of, from_documents, provider)
@@ -261,6 +271,9 @@ def get_letters(claim_id: str, as_of: str | None = None,
 
 
 class DecisionIn(BaseModel):
+    # Reject unknown fields and trim whitespace, so the request contract is explicit.
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
     decision: str
     actor: str = "unknown"
     amount: str | None = None
@@ -268,6 +281,48 @@ class DecisionIn(BaseModel):
     as_of: str | None = None
     from_documents: bool = False
     provider: str | None = None
+
+    @field_validator("decision")
+    @classmethod
+    def _known_decision(cls, v: str) -> str:
+        if v not in GOLD_DECISIONS:
+            raise ValueError(f"decision must be one of {', '.join(GOLD_DECISIONS)}")
+        return v
+
+    @field_validator("actor")
+    @classmethod
+    def _bounded_actor(cls, v: str) -> str:
+        v = v or "unknown"
+        if len(v) > MAX_ACTOR:
+            raise ValueError(f"actor is too long (max {MAX_ACTOR} characters)")
+        return v
+
+    @field_validator("reason")
+    @classmethod
+    def _bounded_reason(cls, v: str) -> str:
+        if len(v) > MAX_REASON:
+            raise ValueError(f"reason is too long (max {MAX_REASON} characters)")
+        return v
+
+    @field_validator("amount")
+    @classmethod
+    def _valid_amount(cls, v: str | None) -> str | None:
+        if v in (None, ""):
+            return None
+        try:
+            parsed = money(v)
+        except (InvalidOperation, ValueError, ArithmeticError):
+            raise ValueError("amount must be a number like 1234.56") from None
+        if parsed < 0:
+            raise ValueError("amount must not be negative")
+        return str(parsed)
+
+    @field_validator("provider")
+    @classmethod
+    def _known_provider(cls, v: str | None) -> str | None:
+        if v is not None and v.lower() not in PROVIDERS:
+            raise ValueError("provider must be anthropic or groq")
+        return v
 
 
 def _decision_dict(d) -> dict:
@@ -288,10 +343,8 @@ def _final_fields(decision: str, amount: str | None, recommendation: dict) -> tu
 
 
 @app.post("/api/claim/{claim_id}/decision")
-def record_decision(claim_id: str, body: DecisionIn, tenant: str = Depends(current_tenant)) -> dict:
-    if body.decision not in GOLD_DECISIONS:
-        raise HTTPException(status_code=422,
-                            detail=f"decision must be one of {', '.join(GOLD_DECISIONS)}.")
+def record_decision(claim_id: ClaimId, body: DecisionIn,
+                    tenant: str = Depends(current_tenant)) -> dict:
     wf = _work(tenant, claim_id, body.as_of, body.from_documents, body.provider)
     rec = audit.recommendation(wf)
     action, is_correction, final = _final_fields(body.decision, body.amount, rec)
@@ -303,7 +356,7 @@ def record_decision(claim_id: str, body: DecisionIn, tenant: str = Depends(curre
 
 
 @app.get("/api/claim/{claim_id}/audit")
-def get_claim_audit(claim_id: str, tenant: str = Depends(current_tenant)) -> dict:
+def get_claim_audit(claim_id: ClaimId, tenant: str = Depends(current_tenant)) -> dict:
     t = tenant_store(tenant)
     entries = t.decisions(claim_id)
     problems = t.verify()   # the chain is tenant-wide; verify the whole trail
@@ -351,7 +404,7 @@ def _save_uploads(tenant: str, claim_id: str, docs: dict[str, str]) -> None:
 
 
 @app.post("/api/claim/{claim_id}/read-documents")
-async def read_documents(claim_id: str, files: list[UploadFile] = File(...),
+async def read_documents(claim_id: ClaimId, files: list[UploadFile] = File(...),
                          as_of: str | None = None, provider: str | None = None,
                          tenant: str = Depends(current_tenant)) -> dict:
     """Read uploaded documents for a claim: pull out the facts (each quote checked against the

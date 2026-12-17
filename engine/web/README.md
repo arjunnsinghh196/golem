@@ -119,6 +119,15 @@ How a request is scoped to a tenant depends on configuration (`golem/web/auth.py
 (The React `Login.tsx` is still a demo gate with no backend; wiring the UI to real keys comes with
 the frontend/deploy workstream.)
 
+### Request validation
+
+Bad input is rejected with a `422` and a clear message, never a `500`. The decision body
+(`POST /api/claim/{id}/decision`) is a strict model: unknown fields are refused, `decision` must be
+one of the known calls, `amount` must be a non-negative number (a malformed amount no longer reaches
+`Decimal()` and crashes), `actor` and `reason` are length-bounded (they go into the hash-chained
+audit trail), and `provider` must be `anthropic` or `groq`. `provider` and `as_of` are validated on
+every endpoint that takes them, and the `claim_id` path segment is length-capped.
+
 ### Model-call cost tracking
 
 When reading documents calls a model, the token usage is captured and written to the tenant's usage

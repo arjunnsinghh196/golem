@@ -349,11 +349,10 @@ def check_initial_payment(s: Settlement, proposed, state: str) -> list[str]:
 # Command line
 
 
-def settle_claim_file(path: str | Path) -> tuple[dict, Settlement]:
-    with open(path, encoding="utf-8") as f:
-        claim = yaml.safe_load(f)
+def settle_claim(claim: dict) -> tuple[dict, Settlement]:
+    """Settle an already-loaded claim dict. The file and store paths both land here."""
     if "policy" not in claim or "estimate" not in claim:
-        raise ValueError("the claim file needs 'policy' and 'estimate' sections")
+        raise ValueError("the claim needs 'policy' and 'estimate' sections")
     policy = Policy.from_dict(claim["policy"])
     items = [LineItem.from_dict(i) for i in claim["estimate"]]
     s = settle(
@@ -364,6 +363,12 @@ def settle_claim_file(path: str | Path) -> tuple[dict, Settlement]:
         prior_payments=claim.get("prior_payments", 0),
     )
     return claim, s
+
+
+def settle_claim_file(path: str | Path) -> tuple[dict, Settlement]:
+    with open(path, encoding="utf-8") as f:
+        claim = yaml.safe_load(f)
+    return settle_claim(claim)
 
 
 def render(claim: dict, s: Settlement) -> str:

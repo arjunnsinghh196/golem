@@ -328,13 +328,19 @@ def extract(documents: dict[str, str], client=None, provider: str | None = None)
     return check(raw, documents)
 
 
-def extract_claim_file(path: str | Path, client=None, provider: str | None = None) -> tuple[dict, Extraction]:
+def load_claim_documents(path: str | Path) -> tuple[dict, dict[str, str]]:
+    """Read a claim file and load the .txt documents in its documents_dir (next to the file)."""
     path = Path(path)
     claim = yaml.safe_load(path.read_text(encoding="utf-8"))
     folder = claim.get("documents_dir")
     if not folder:
         raise DataError(f"{path}: needs documents_dir, a folder of .txt documents next to it")
-    return claim, extract(load_documents(path.parent / folder), client, provider)
+    return claim, load_documents(path.parent / folder)
+
+
+def extract_claim_file(path: str | Path, client=None, provider: str | None = None) -> tuple[dict, Extraction]:
+    claim, documents = load_claim_documents(path)
+    return claim, extract(documents, client, provider)
 
 
 def render(ex: Extraction) -> str:

@@ -15,7 +15,6 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-import yaml
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -27,10 +26,12 @@ from golem.config import get_settings
 from golem.errors import ConfigError, DataError, ExtractionError, GolemError
 from golem.eval.baseline import GOLD_DECISIONS
 from golem.log import configure_logging, get_logger
+from golem.payout import money
 from golem.reason import coverage as cov
-from golem.reason import facts as factreader
+from golem.store import Claim, Store, TenantStore
+from golem.store.seed import seed_examples
 from golem.web import serialize
-from golem.workfile import coverage_letter, missing_documents_letter, work_file
+from golem.workfile import coverage_letter, missing_documents_letter, work_claim
 
 configure_logging()
 log = get_logger(__name__)
@@ -42,11 +43,6 @@ UPLOADS_DIR = ENGINE_ROOT / "data" / "claims" / "uploads"   # gitignored: claim 
 MAX_FILES = 8
 MAX_FILE_BYTES = 512 * 1024
 MAX_TOTAL_BYTES = 2 * 1024 * 1024
-
-
-def audit_log_path() -> Path:
-    """Where decisions are recorded. Overridable with GOLEM_AUDIT_LOG (tests point it elsewhere)."""
-    return get_settings().audit_log
 
 
 app = FastAPI(title="Golem workbench", version="0.1.0")
@@ -70,46 +66,58 @@ async def _golem_error(request: Request, exc: GolemError) -> JSONResponse:
 
 
 # ---------------------------------------------------------------------------
-# Finding a claim
+# The data store (one tenant until auth lands)
+
+_STORE: Store | None = None
+_STORE_URL: str | None = None
 
 
-def _claim_index() -> dict[str, Path]:
-    """Map a claim id (its `id` field, and its filename stem as a fallback) to its YAML path."""
-    index: dict[str, Path] = {}
-    for path in sorted(CLAIMS_DIR.glob("*.yaml")):
-        index.setdefault(path.stem, path)
-        try:
-            claim = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        except yaml.YAMLError:
-            continue
-        cid = claim.get("id")
-        if cid:
-            index[str(cid)] = path
-    return index
+def _store() -> TenantStore:
+    """The store scoped to the configured tenant, opened and seeded from the practice YAML on first
+    use. Re-opens when GOLEM_DATABASE_URL changes, so tests can point it at a throwaway db."""
+    global _STORE, _STORE_URL
+    s = get_settings()
+    if _STORE is None or _STORE_URL != s.database_url:
+        if _STORE is not None:
+            _STORE.close()
+        _STORE = Store.open(s.database_url)
+        seed_examples(_STORE, tenant_id=s.tenant)   # idempotent: creates the tenant, imports claims
+        _STORE_URL = s.database_url
+    return _STORE.tenant(s.tenant)
 
 
-def _resolve(claim_id: str) -> Path:
-    path = _claim_index().get(claim_id)
-    if path is None:
-        raise HTTPException(status_code=404, detail=f"No practice claim with id {claim_id!r}.")
-    # Defence in depth: never serve a file outside the examples folder.
-    resolved = path.resolve()
-    if CLAIMS_DIR not in resolved.parents:
-        raise HTTPException(status_code=404, detail="Claim is outside the examples folder.")
-    return resolved
+def reset_store() -> None:
+    """Close and forget the cached store. Tests call this between cases."""
+    global _STORE, _STORE_URL
+    if _STORE is not None:
+        _STORE.close()
+    _STORE, _STORE_URL = None, None
 
 
-def _work(claim_id: str, as_of: str | None, from_documents: bool, provider: str | None):
-    path = _resolve(claim_id)
+# ---------------------------------------------------------------------------
+# Finding and working a claim
+
+
+def _get_claim(claim_id: str) -> Claim:
+    claim = _store().get_claim(claim_id)
+    if claim is None:
+        raise HTTPException(status_code=404, detail=f"No claim with id {claim_id!r}.")
+    return claim
+
+
+def _work(claim_id: str, as_of: str | None, from_documents: bool, provider: str | None,
+          documents: dict[str, str] | None = None):
+    claim = _get_claim(claim_id)
     try:
         when = date.fromisoformat(as_of) if as_of else date.today()
     except ValueError:
         raise HTTPException(status_code=422, detail=f"Bad as_of date {as_of!r}; use YYYY-MM-DD.")
     try:
-        return work_file(path, as_of=when, from_documents=from_documents, provider=provider)
+        return work_claim(claim.data, as_of=when, from_documents=from_documents,
+                          documents=documents, provider=provider)
     except ConfigError as e:        # missing key / provider / SDK: an operator problem
         raise HTTPException(status_code=503, detail=str(e))
-    except DataError as e:          # the claim file is missing something it needs
+    except DataError as e:          # the claim is missing something it needs
         raise HTTPException(status_code=422, detail=str(e))
     except ExtractionError as e:    # the model call failed
         raise HTTPException(status_code=502, detail=f"Could not work the file: {e}")
@@ -129,25 +137,17 @@ def health() -> dict:
 
 @app.get("/api/claims")
 def list_claims() -> dict:
-    """The practice claims a junior can open, newest naming first."""
+    """The claims this tenant can open."""
     out = []
-    seen: set[Path] = set()
-    for path in sorted(CLAIMS_DIR.glob("*.yaml")):
-        if path in seen:
-            continue
-        seen.add(path)
-        try:
-            claim = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-        except yaml.YAMLError:
-            continue
-        policy = claim.get("policy") or {}
+    for c in _store().list_claims():
+        policy = c.data.get("policy") or {}
         out.append({
-            "id": str(claim.get("id", path.stem)),
-            "state": str(claim.get("state", "")).upper(),
-            "summary": str(claim.get("summary", "")).strip(),
+            "id": c.claim_id,
+            "state": c.state.upper(),
+            "summary": c.summary,
             "form": policy.get("form"),
-            "has_estimate": bool(claim.get("estimate")),
-            "has_documents": bool(claim.get("documents_dir")),
+            "has_estimate": bool(c.data.get("estimate")),
+            "has_documents": bool(c.documents_dir),
         })
     return {"claims": out}
 
@@ -240,38 +240,47 @@ class DecisionIn(BaseModel):
     provider: str | None = None
 
 
+def _decision_dict(d) -> dict:
+    return {
+        "seq": d.seq, "at": d.at, "claim_id": d.claim_id, "actor": d.actor, "action": d.action,
+        "is_correction": d.is_correction, "recommended": d.recommended, "final": d.final,
+        "reason": d.reason,
+    }
+
+
+def _final_fields(decision: str, amount: str | None, recommendation: dict) -> tuple[str, bool, dict]:
+    """Classify the adjuster's call against Golem's: an 'edit' (a correction) when the decision or
+    the amount differs, otherwise an 'approve'. Mirrors the old JSONL audit logic."""
+    final_amount = None if amount in (None, "") else str(money(amount))
+    changed = (decision != recommendation.get("decision")) or \
+              (final_amount is not None and final_amount != recommendation.get("amount"))
+    return ("edit" if changed else "approve"), changed, {"decision": decision, "amount": final_amount}
+
+
 @app.post("/api/claim/{claim_id}/decision")
 def record_decision(claim_id: str, body: DecisionIn) -> dict:
     if body.decision not in GOLD_DECISIONS:
         raise HTTPException(status_code=422,
                             detail=f"decision must be one of {', '.join(GOLD_DECISIONS)}.")
     wf = _work(claim_id, body.as_of, body.from_documents, body.provider)
-    entry = audit.record(
-        audit_log_path(), wf.claim_id, body.actor, body.decision,
-        audit.recommendation(wf), amount=body.amount, reason=body.reason,
+    rec = audit.recommendation(wf)
+    action, is_correction, final = _final_fields(body.decision, body.amount, rec)
+    d = _store().record_decision(
+        wf.claim_id, actor=body.actor or "unknown", action=action, recommended=rec,
+        final=final, is_correction=is_correction, reason=body.reason,
     )
-    return {
-        "seq": entry.seq,
-        "at": entry.at,
-        "claim_id": entry.claim_id,
-        "actor": entry.actor,
-        "action": entry.action,
-        "is_correction": entry.is_correction,
-        "recommended": entry.recommended,
-        "final": entry.final,
-        "reason": entry.reason,
-    }
+    return _decision_dict(d)
 
 
 @app.get("/api/claim/{claim_id}/audit")
 def get_claim_audit(claim_id: str) -> dict:
-    log_path = audit_log_path()
-    entries = [e for e in audit.load_log(log_path) if e.get("claim_id") == claim_id]
-    problems = audit.verify(log_path)
+    t = _store()
+    entries = t.decisions(claim_id)
+    problems = t.verify()   # the chain is tenant-wide; verify the whole trail
     return {
         "claim_id": claim_id,
-        "entries": entries,
-        "corrections": sum(1 for e in entries if e.get("is_correction")),
+        "entries": [_decision_dict(d) for d in entries],
+        "corrections": sum(1 for d in entries if d.is_correction),
         "chain_intact": not problems,
         "problems": problems,
     }
@@ -316,43 +325,29 @@ def _save_uploads(claim_id: str, docs: dict[str, str]) -> None:
 async def read_documents(claim_id: str, files: list[UploadFile] = File(...),
                          as_of: str | None = None, provider: str | None = None) -> dict:
     """Read uploaded documents for a claim: pull out the facts (each quote checked against the
-    document), then re-run the coverage walk with those facts. Facts typed into the claim file
-    still override what's read, so an adjuster's correction wins. Calls the model provider."""
-    path = _resolve(claim_id)
-    claim = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    form = (claim.get("policy") or {}).get("form")
-    if not form:
+    document), then re-work the claim with those facts. Facts typed into the claim still override
+    what's read, so an adjuster's correction wins. Calls the model provider."""
+    claim = _get_claim(claim_id)
+    if not (claim.data.get("policy") or {}).get("form"):
         raise HTTPException(status_code=422, detail="This claim has no policy form, so there's no coverage walk to run.")
 
     docs = _read_uploads(files)
-    try:
-        extraction = factreader.extract(docs, provider=provider)
-    except ConfigError as e:              # e.g. no GROQ_API_KEY
-        raise HTTPException(status_code=503, detail=str(e))
-    except ExtractionError as e:
-        raise HTTPException(status_code=502, detail=f"Could not read the documents: {e}")
+    _store().put_documents(claim_id, docs)   # keep the uploads in the store
+    _save_uploads(claim_id, docs)            # and a local copy for provenance
 
-    _save_uploads(claim_id, docs)
-
-    # Deadlines and payout don't depend on the documents; reuse them, then swap in the
-    # document-driven coverage walk and facts.
-    wf = _work(claim_id, as_of, False, None)
-    typed = {k: v for k, v in (claim.get("facts") or {}).items() if v is not None}
-    merged = {**extraction.values(), **typed}
-    wf.walk = cov.walk(merged, form, wf.claim_id)
-    wf.extraction = extraction
+    wf = _work(claim_id, as_of, True, provider, documents=docs)
     return serialize.workfile_to_dict(wf)
 
 
 @app.get("/api/audit")
 def get_audit() -> dict:
-    """The whole decision trail, with the chain-verify result."""
-    log_path = audit_log_path()
-    entries = audit.load_log(log_path)
-    problems = audit.verify(log_path)
+    """The whole decision trail for this tenant, with the chain-verify result."""
+    t = _store()
+    entries = t.decisions()
+    problems = t.verify()
     return {
-        "entries": entries,
-        "corrections": sum(1 for e in entries if e.get("is_correction")),
+        "entries": [_decision_dict(d) for d in entries],
+        "corrections": sum(1 for d in entries if d.is_correction),
         "chain_intact": not problems,
         "problems": problems,
     }

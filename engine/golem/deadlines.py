@@ -24,8 +24,22 @@ from pathlib import Path
 import yaml
 
 from golem.calendar import WEEKENDS, Calendar
+from golem.errors import DataError
 
 RULES_DIR = Path(__file__).parent / "rules"
+
+
+def _as_date(v: object) -> date | None:
+    """Coerce a date or an ISO (YYYY-MM-DD) string to a date; None stays None. Claim data that
+    comes back from the store (JSON) carries dates as strings, so the engine accepts both."""
+    if v is None or isinstance(v, date):
+        return v  # datetime is a date subclass; good enough for day-level deadlines
+    if isinstance(v, str):
+        try:
+            return date.fromisoformat(v)
+        except ValueError:
+            raise DataError(f"bad date {v!r}: use YYYY-MM-DD") from None
+    raise DataError(f"expected a date, got {type(v).__name__}: {v!r}")
 
 
 # ---------------------------------------------------------------------------
@@ -48,11 +62,16 @@ class Claim:
         return cls(
             id=str(d["id"]),
             state=str(d["state"]).upper(),
-            events={k: v for k, v in (d.get("events") or {}).items() if v is not None},
+            events={k: dt for k, v in (d.get("events") or {}).items()
+                    if v is not None and (dt := _as_date(v)) is not None},
             flags=d.get("flags") or {},
             oir_extension_days=int(d.get("oir_extension_days") or 0),
-            mediation=d.get("mediation") or [],
-            info_requests=d.get("info_requests") or [],
+            mediation=[{**m, "start": _as_date(m.get("start")), "end": _as_date(m.get("end"))}
+                       for m in (d.get("mediation") or [])],
+            info_requests=[{**r, "sent": _as_date(r.get("sent")),
+                            "received_by_policyholder": _as_date(r.get("received_by_policyholder")),
+                            "info_received": _as_date(r.get("info_received"))}
+                           for r in (d.get("info_requests") or [])],
         )
 
     @classmethod

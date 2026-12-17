@@ -292,20 +292,33 @@ def render(w: Walk) -> str:
     return "\n".join(out)
 
 
-def walk_claim_file(path: str | Path, from_documents: bool = False, client=None, provider: str | None = None):
-    """Walk a claim file. With from_documents, facts come from its documents first; facts typed
-    into the claim file override them (an adjuster's correction wins)."""
-    c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    form = (c.get("policy") or {}).get("form")
+def walk_claim(claim: dict, *, documents: dict[str, str] | None = None, client=None,
+               provider: str | None = None):
+    """Walk an already-loaded claim dict. With `documents`, facts come from them first; facts typed
+    into the claim override them (an adjuster's correction wins). The file and store paths both
+    land here."""
+    form = (claim.get("policy") or {}).get("form")
     if not form:
-        raise DataError(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
-    facts = c.get("facts") or {}
+        raise DataError("claim needs policy.form (an id from data/policies/index.yaml)")
+    facts = claim.get("facts") or {}
     extraction = None
-    if from_documents:
-        from golem.reason.facts import extract_claim_file
-        _, extraction = extract_claim_file(path, client, provider)
+    if documents is not None:
+        from golem.reason.facts import extract
+        extraction = extract(documents, client, provider)
         facts = {**extraction.values(), **{k: v for k, v in facts.items() if v is not None}}
-    return walk(facts, form, c.get("id", "")), extraction
+    return walk(facts, form, claim.get("id", "")), extraction
+
+
+def walk_claim_file(path: str | Path, from_documents: bool = False, client=None, provider: str | None = None):
+    """Walk a claim file, loading its documents from disk when from_documents is set."""
+    c = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    if not (c.get("policy") or {}).get("form"):
+        raise DataError(f"{path}: needs policy.form (an id from data/policies/index.yaml)")
+    documents = None
+    if from_documents:
+        from golem.reason.facts import load_claim_documents
+        _, documents = load_claim_documents(path)
+    return walk_claim(c, documents=documents, client=client, provider=provider)
 
 
 @cli_entry

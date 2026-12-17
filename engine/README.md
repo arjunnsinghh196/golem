@@ -200,6 +200,7 @@ read fresh each call, so a test can patch the environment and see the change. Th
 | `GOLEM_LOG_LEVEL` / `GOLEM_LOG_FORMAT` | logging level, `text` or `json` | `INFO` / `text` |
 | `GOLEM_AUDIT_LOG` | decision-log path (the JSONL log) | `data/audit/decisions.jsonl` |
 | `GOLEM_DATABASE_URL` | data store, `sqlite:///<path>` or `sqlite:///:memory:` | `data/golem.db` |
+| `GOLEM_TENANT` | the tenant the workbench serves (until auth lands) | `practice` |
 
 Errors the engine raises on purpose live in `golem/errors.py` under one base, `GolemError`
 (`ConfigError`, `DataError`, `ProviderError`, and `ExtractionError`/`GroqError`). Library code raises
@@ -222,8 +223,12 @@ seed — the practice claims import into a tenant:
 python -m golem.store --seed          # into data/golem.db, tenant "practice" (idempotent)
 ```
 
-The store is the planned system of record; the workbench API still reads the YAML claims and writes
-the JSONL log today (wiring it through the store is the next step).
+The workbench API runs off the store: it lists claims from the tenant, works each claim from the
+stored record, keeps uploaded documents there, and records every adjuster decision into the tenant's
+hash chain (`/api/audit` verifies it). The store opens and seeds itself from the practice YAML on
+first use, so `uvicorn golem.web.app:app` just works; `GOLEM_DATABASE_URL` and `GOLEM_TENANT` point
+it elsewhere. Until auth lands the API serves one tenant (`GOLEM_TENANT`, default `practice`). The
+standalone `golem-audit` CLI still keeps its own JSONL trail for the file-based workflow.
 
 ## How it works
 

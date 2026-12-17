@@ -1,5 +1,6 @@
 """Tests for the workbench API (golem/web). No model is called: the facts are the ones typed into
-the example claim files, so these run offline. The audit log is redirected to a temp file."""
+the example claim files, so these run offline. Each test runs against a throwaway store, seeded
+from the practice claims, so decisions don't leak between cases."""
 
 import os
 import tempfile
@@ -10,6 +11,7 @@ from unittest import mock
 from fastapi.testclient import TestClient
 
 from golem.reason.facts import Extraction, Fact
+from golem.web import app as webapp
 from golem.web.app import app
 
 RAIN = "TX-RAIN-TFPA-001"   # the handoff's covered example (wind made the opening)
@@ -19,16 +21,18 @@ ROOF = "TX-ROOF-TFPA-001"   # needs facts until documents are read
 class WebApiTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
-        self._log = Path(self._tmp.name) / "decisions.jsonl"
-        self._prev = os.environ.get("GOLEM_AUDIT_LOG")
-        os.environ["GOLEM_AUDIT_LOG"] = str(self._log)
+        self._db = Path(self._tmp.name) / "golem.db"
+        self._prev = os.environ.get("GOLEM_DATABASE_URL")
+        os.environ["GOLEM_DATABASE_URL"] = f"sqlite:///{self._db.as_posix()}"
+        webapp.reset_store()           # drop any cached store from another test
         self.client = TestClient(app)
 
     def tearDown(self):
+        webapp.reset_store()           # close the connection before the temp dir is removed
         if self._prev is None:
-            os.environ.pop("GOLEM_AUDIT_LOG", None)
+            os.environ.pop("GOLEM_DATABASE_URL", None)
         else:
-            os.environ["GOLEM_AUDIT_LOG"] = self._prev
+            os.environ["GOLEM_DATABASE_URL"] = self._prev
         self._tmp.cleanup()
 
     # -- reads ---------------------------------------------------------------
@@ -157,6 +161,23 @@ class WebApiTest(unittest.TestCase):
         files = [("files", ("note.txt", b"some text", "text/plain"))]
         r = self._post_docs("TX-WATER-001", files, Extraction())
         self.assertEqual(r.status_code, 422)
+
+    # -- the store is the system of record ----------------------------------
+
+    def test_decisions_persist_in_the_store(self):
+        self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "pay", "actor": "maya"})
+        t = webapp._store()
+        rows = t.decisions(RAIN)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0].actor, "maya")
+        self.assertEqual(t.verify(), [])            # the stored chain is intact
+
+    def test_uploaded_documents_land_in_the_store(self):
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "02-inspection.txt",
+                                             "shingles about 24 years old")})
+        files = [("files", ("note.txt", b"storm damaged the roof", "text/plain"))]
+        self._post_docs(ROOF, files, ex)
+        self.assertEqual(webapp._store().get_documents(ROOF)["note.txt"], "storm damaged the roof")
 
 
 if __name__ == "__main__":

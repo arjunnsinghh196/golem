@@ -18,6 +18,7 @@ Environment variables
   GOLEM_LOG_FORMAT      "text" or "json" (default: text)
   GOLEM_AUDIT_LOG       path to the decision log (default: <engine>/data/audit/decisions.jsonl)
   GOLEM_DATABASE_URL    data store, sqlite:///<path> or sqlite:///:memory: (default: <engine>/data/golem.db)
+  GOLEM_TENANT          the tenant the workbench serves until auth lands (default: practice)
 """
 
 from __future__ import annotations
@@ -52,6 +53,7 @@ class Settings:
     log_format: str
     audit_log: Path
     database_url: str
+    tenant: str
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -81,6 +83,7 @@ class Settings:
             log_format=(s("GOLEM_LOG_FORMAT", "text") or "text").lower(),
             audit_log=Path(s("GOLEM_AUDIT_LOG", str(DEFAULT_AUDIT_LOG)) or DEFAULT_AUDIT_LOG),
             database_url=s("GOLEM_DATABASE_URL") or DEFAULT_DATABASE_URL,
+            tenant=s("GOLEM_TENANT") or "practice",
         )
 
 

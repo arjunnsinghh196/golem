@@ -68,10 +68,11 @@ class WorkFile:
         return list(self.walk.confirm) if self.walk else []
 
 
-def work_file(path, as_of: date | None = None, from_documents: bool = False,
-              client=None, provider: str | None = None) -> WorkFile:
-    path = Path(path)
-    claim = yaml.safe_load(path.read_text(encoding="utf-8"))
+def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = False,
+               documents: dict[str, str] | None = None, client=None,
+               provider: str | None = None) -> WorkFile:
+    """Work an already-loaded claim dict end to end. When from_documents is set, `documents`
+    ({name: text}) supplies the facts. The file path and the store path both land here."""
     as_of = as_of or date.today()
     wf = WorkFile(
         claim_id=str(claim.get("id", "?")),
@@ -82,8 +83,8 @@ def work_file(path, as_of: date | None = None, from_documents: bool = False,
 
     # Coverage walk (and facts, if reading from documents).
     if (claim.get("policy") or {}).get("form"):
-        wf.walk, wf.extraction = cov.walk_claim_file(path, from_documents=from_documents,
-                                                     client=client, provider=provider)
+        wf.walk, wf.extraction = cov.walk_claim(
+            claim, documents=documents if from_documents else None, client=client, provider=provider)
     else:
         wf.notes.append("No policy form in the file, so no coverage walk.")
 
@@ -97,7 +98,7 @@ def work_file(path, as_of: date | None = None, from_documents: bool = False,
     # Payout.
     if claim.get("policy") and claim.get("estimate"):
         try:
-            wf.claim_dict, wf.settlement = po.settle_claim_file(path)
+            wf.claim_dict, wf.settlement = po.settle_claim(claim)
         except (ValueError, KeyError) as e:
             wf.notes.append(f"Payout not computed: {e}")
     else:
@@ -111,6 +112,19 @@ def work_file(path, as_of: date | None = None, from_documents: bool = False,
     wf.escalation = esc.from_workfile(wf, authority=authority)
 
     return wf
+
+
+def work_file(path, as_of: date | None = None, from_documents: bool = False,
+              client=None, provider: str | None = None) -> WorkFile:
+    """Work a claim file end to end, loading its documents from disk when from_documents is set."""
+    path = Path(path)
+    claim = yaml.safe_load(path.read_text(encoding="utf-8"))
+    documents = None
+    if from_documents and (claim.get("policy") or {}).get("form"):
+        from golem.reason.facts import load_claim_documents
+        _, documents = load_claim_documents(path)
+    return work_claim(claim, as_of=as_of, from_documents=from_documents,
+                      documents=documents, client=client, provider=provider)
 
 
 # ---------------------------------------------------------------------------

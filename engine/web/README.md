@@ -91,8 +91,10 @@ referenced; it can be removed in a later cleanup.)
 - `GET  /api/claim/{id}` — the full worksheet
 - `GET  /api/claim/{id}/letters` — the two draft letters
 - `POST /api/claim/{id}/read-documents` — upload documents, read facts, re-run coverage
-- `POST /api/claim/{id}/decision` — record an approve/edit to the audit log
+- `POST /api/claim/{id}/decision` — record an approve/edit to the tenant's decision trail
 - `GET  /api/claim/{id}/audit`, `GET /api/audit` — the decision trail + chain-verify
 
-Practice claims only: uploaded documents go to the model provider, and are kept locally
+The API runs off the data store (`golem/store`): claims, uploaded documents and the hash-chained
+decision trail all live there, scoped to one tenant (`GOLEM_TENANT`, default `practice`) until auth
+lands. Practice claims only: uploaded documents go to the model provider, and are also kept locally
 (gitignored) for provenance.

@@ -25,6 +25,11 @@ web = [
 anthropic = [
     "anthropic>=0.40",
 ]
+# Encryption of stored document text at rest (GOLEM_ENCRYPTION_KEY). Optional: the engine runs
+# without it, and only needs it when a key is set.
+crypto = [
+    "cryptography>=43",
+]
 # Everything needed to develop, lint, type-check and test the engine.
 dev = [
     "ruff>=0.6",
@@ -32,6 +37,7 @@ dev = [
     "pytest>=8",
     "hypothesis>=6.100",    # property-based tests for the deadline and payout maths
     "httpx==0.29.0",        # the FastAPI test client
+    "cryptography>=43",     # exercised by the encryption-at-rest tests
     "types-PyYAML>=6",
 ]
 
@@ -47,6 +53,7 @@ golem-review-sheet = "golem.review_sheet:main"
 golem-store = "golem.store.seed:main"
 golem-golden = "golem.eval.golden:main"
 golem-retention = "golem.retention:main"
+golem-encrypt = "golem.encrypt_store:main"
 
 [tool.setuptools.packages.find]
 include = ["golem*"]

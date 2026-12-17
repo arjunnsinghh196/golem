@@ -166,6 +166,18 @@ the claim and its decision history, and both record the deletion in the tamper-e
 The audit chain spans decisions and these events, and `GET /api/audit` still verifies end to end
 after a deletion — removing content never breaks the trail.
 
+### Encryption at rest
+
+Set `GOLEM_ENCRYPTION_KEY` (a 32-byte key, base64url or hex — generate one with `python -m
+golem.crypto`) and stored document text is encrypted at rest with AES-256-GCM. It's transparent: the
+store encrypts on write and decrypts on read, so the API is unchanged. Opt-in — unset, text is stored
+as plaintext, and the `cryptography` package (the `crypto` extra) is only needed when a key is set.
+
+A store can hold a mix: encrypted values carry a version prefix, and anything without it (older
+plaintext rows) still reads. After turning the key on, encrypt the rows already there with
+`golem-encrypt` (`python -m golem.encrypt_store`). **Keep the key safe — without it the encrypted
+text can't be read.**
+
 ### Auth and tenants
 
 How a request is scoped to a tenant depends on configuration (`golem/web/auth.py`):

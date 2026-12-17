@@ -260,6 +260,27 @@ class WebApiTest(unittest.TestCase):
         r = self.client.request("DELETE", "/api/claim/NO-SUCH-CLAIM/documents")
         self.assertEqual(r.status_code, 404)
 
+    def test_uploaded_documents_are_encrypted_at_rest(self):
+        from golem import crypto
+        prev = os.environ.get("GOLEM_ENCRYPTION_KEY")
+        os.environ["GOLEM_ENCRYPTION_KEY"] = crypto.new_key()
+        try:
+            ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "note.txt",
+                                                 "shingles about 24 years old")})
+            files = [("files", ("note.txt", b"shingles about 24 years old", "text/plain"))]
+            self._post_docs(ROOF, files, ex)
+            raw = webapp._open_store().conn.execute(
+                "SELECT content FROM documents WHERE tenant_id='practice' AND claim_id=? AND name='note.txt'",
+                (ROOF,)).fetchone()["content"]
+            self.assertTrue(crypto.is_encrypted(raw))                 # on disk: ciphertext
+            self.assertEqual(webapp.tenant_store("practice").get_documents(ROOF)["note.txt"],
+                             "shingles about 24 years old")           # read: plaintext
+        finally:
+            if prev is None:
+                os.environ.pop("GOLEM_ENCRYPTION_KEY", None)
+            else:
+                os.environ["GOLEM_ENCRYPTION_KEY"] = prev
+
     def test_read_documents_rejects_binary(self):
         files = [("files", ("scan.pdf", b"\xff\xfe\x00\x01binary", "application/pdf"))]
         r = self._post_docs(ROOF, files, Extraction())

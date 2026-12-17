@@ -20,7 +20,7 @@ WORKDIR /app/engine
 # Install the engine with its web extra. Editable + run from source, so the packaged data
 # (rules, forms, the practice claims) resolves by path at runtime.
 COPY engine/ ./
-RUN pip install --no-cache-dir -e ".[web]"
+RUN pip install --no-cache-dir -e ".[web,crypto]"
 # Drop in the frontend build; the app serves it from engine/web/dist by default.
 COPY --from=web /web/dist ./web/dist
 ENV GOLEM_LOG_FORMAT=json

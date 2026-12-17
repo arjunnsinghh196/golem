@@ -25,6 +25,8 @@ Environment variables
                         <engine>/web/dist). The API serves it when that folder has an index.html.
   GOLEM_RETENTION_DAYS  delete stored claim document text older than this many days when the
                         retention tool runs (golem-retention). Unset or 0 => keep indefinitely.
+  GOLEM_ENCRYPTION_KEY  32-byte key (base64url or hex) to encrypt stored document text at rest.
+                        Unset => stored as plaintext. Generate one with: python -m golem.crypto
 """
 
 from __future__ import annotations
@@ -82,6 +84,7 @@ class Settings:
     api_keys: dict[str, str]
     web_dist: str | None
     retention_days: int | None
+    encryption_key: str | None
 
     @property
     def auth_enabled(self) -> bool:
@@ -120,6 +123,7 @@ class Settings:
             api_keys=_parse_api_keys(s("GOLEM_API_KEYS")),
             web_dist=s("GOLEM_WEB_DIST"),
             retention_days=(lambda n: n if n and n > 0 else None)(num("GOLEM_RETENTION_DAYS", "0", int)),
+            encryption_key=s("GOLEM_ENCRYPTION_KEY"),
         )
 
 

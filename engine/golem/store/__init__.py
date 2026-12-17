@@ -29,6 +29,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+from golem import crypto
 from golem.config import get_settings
 from golem.errors import StoreError
 from golem.log import get_logger
@@ -197,6 +198,25 @@ class Store:
             raise StoreError(f"No tenant {tenant_id!r}")
         return TenantStore(self, tenant_id)
 
+    def reencrypt_documents(self) -> int:
+        """Re-write every document's content through the current encryption setting, across all
+        tenants. Returns how many rows changed. With a key set, encrypts any plaintext row at rest;
+        a no-op when encryption is off or everything is already encrypted. Used by `golem-encrypt`."""
+        rows = self.conn.execute(
+            "SELECT tenant_id, claim_id, name, content FROM documents").fetchall()
+        changed = 0
+        for r in rows:
+            if crypto.is_encrypted(r["content"]):
+                continue                           # already at rest: leave it (keeps this idempotent)
+            new = crypto.encrypt_text(r["content"])
+            if new != r["content"]:                # only differs when a key is set
+                self.conn.execute(
+                    "UPDATE documents SET content = ? WHERE tenant_id = ? AND claim_id = ? AND name = ?",
+                    (new, r["tenant_id"], r["claim_id"], r["name"]))
+                changed += 1
+        self.conn.commit()
+        return changed
+
 
 class TenantStore:
     """Everything one tenant can touch. Every statement is scoped to this tenant's id."""
@@ -251,13 +271,14 @@ class TenantStore:
 
     def put_document(self, claim_id: str, name: str, content: str) -> Document:
         at = _now()
-        size = len(content.encode("utf-8"))
+        size = len(content.encode("utf-8"))        # the plaintext size, before any encryption
+        stored = crypto.encrypt_text(content)      # encrypted at rest when GOLEM_ENCRYPTION_KEY is set
         self.conn.execute(
             """INSERT INTO documents (tenant_id, claim_id, name, content, byte_size, created_at)
                VALUES (?, ?, ?, ?, ?, ?)
                ON CONFLICT (tenant_id, claim_id, name) DO UPDATE SET
                    content=excluded.content, byte_size=excluded.byte_size""",
-            (self.tenant_id, claim_id, name, content, size, at))
+            (self.tenant_id, claim_id, name, stored, size, at))
         self.conn.commit()
         return Document(self.tenant_id, claim_id, name, content, size, at)
 
@@ -265,11 +286,12 @@ class TenantStore:
         return [self.put_document(claim_id, name, content) for name, content in documents.items()]
 
     def get_documents(self, claim_id: str) -> dict[str, str]:
-        """The claim's documents as {name: content}, the shape the fact reader wants."""
+        """The claim's documents as {name: content}, the shape the fact reader wants. Decrypts any
+        content stored at rest (plaintext rows pass straight through)."""
         rows = self.conn.execute(
             "SELECT name, content FROM documents WHERE tenant_id = ? AND claim_id = ? ORDER BY name",
             (self.tenant_id, claim_id)).fetchall()
-        return {r["name"]: r["content"] for r in rows}
+        return {r["name"]: crypto.decrypt_text(r["content"]) for r in rows}
 
     def delete_documents(self, claim_id: str) -> list[str]:
         """Delete all stored document content for a claim. Returns the names removed. Leaves the

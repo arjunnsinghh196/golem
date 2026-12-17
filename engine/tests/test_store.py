@@ -1,8 +1,10 @@
 """The data store: tenants, claims, documents, the decision chain, tenant isolation, and seeding."""
 
+import os
 import unittest
 from decimal import Decimal
 
+from golem import crypto
 from golem.errors import StoreError
 from golem.store import Store, connect
 from golem.store.seed import seed_examples
@@ -269,6 +271,54 @@ class DocumentDeletion(unittest.TestCase):
         self.assertEqual([d.action for d in self.t.decisions()], ["approve", "purge_documents"])
         self.assertEqual(self.t.verify(), [])               # the chain spans decisions and events
         self.assertEqual(len(self.t.corrections()), 0)      # an event is not a correction
+
+
+class EncryptionAtRest(unittest.TestCase):
+    def setUp(self):
+        self._prev = os.environ.get("GOLEM_ENCRYPTION_KEY")
+        os.environ["GOLEM_ENCRYPTION_KEY"] = crypto.new_key()
+        self.s = fresh()
+        self.s.create_tenant("acme", "Acme")
+        self.t = self.s.tenant("acme")
+
+    def tearDown(self):
+        self.s.close()
+        if self._prev is None:
+            os.environ.pop("GOLEM_ENCRYPTION_KEY", None)
+        else:
+            os.environ["GOLEM_ENCRYPTION_KEY"] = self._prev
+
+    def _raw(self, claim_id, name):
+        return self.s.conn.execute(
+            "SELECT content FROM documents WHERE tenant_id='acme' AND claim_id=? AND name=?",
+            (claim_id, name)).fetchone()["content"]
+
+    def test_content_is_ciphertext_at_rest_but_reads_back_plaintext(self):
+        self.t.put_document("C1", "fnol.txt", "supply line burst under the sink")
+        raw = self._raw("C1", "fnol.txt")
+        self.assertTrue(crypto.is_encrypted(raw))          # on disk: ciphertext
+        self.assertNotIn("supply line", raw)
+        self.assertEqual(self.t.get_documents("C1"),
+                         {"fnol.txt": "supply line burst under the sink"})   # read: plaintext
+
+    def test_byte_size_is_the_plaintext_size(self):
+        self.t.put_document("C1", "a.txt", "hello")
+        row = self.s.conn.execute(
+            "SELECT byte_size FROM documents WHERE tenant_id='acme' AND claim_id='C1' AND name='a.txt'"
+        ).fetchone()
+        self.assertEqual(row["byte_size"], 5)
+
+    def test_reencrypt_encrypts_existing_plaintext_rows(self):
+        # Write a plaintext row with encryption off, then turn it on and migrate.
+        os.environ.pop("GOLEM_ENCRYPTION_KEY", None)
+        self.t.put_document("C1", "old.txt", "written before encryption")
+        self.assertFalse(crypto.is_encrypted(self._raw("C1", "old.txt")))
+        os.environ["GOLEM_ENCRYPTION_KEY"] = crypto.new_key()
+        changed = self.s.reencrypt_documents()
+        self.assertEqual(changed, 1)
+        self.assertTrue(crypto.is_encrypted(self._raw("C1", "old.txt")))
+        self.assertEqual(self.t.get_documents("C1"), {"old.txt": "written before encryption"})
+        self.assertEqual(self.s.reencrypt_documents(), 0)   # idempotent: already encrypted
 
 
 if __name__ == "__main__":

@@ -33,8 +33,10 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
 - **Worksheet** — open a claim: a "needs attention now" triage, the facts (each with the quote the
   engine checked), the coverage walk (every step with its clause citation and the form's words),
   the deadlines table, and the payout maths.
-- **Read documents** — upload a claim's `.txt` documents (first notice of loss, inspection notes);
-  the fact reader pulls the facts, checks every quote, and the coverage walk re-runs.
+- **Read documents** — upload a claim's documents (first notice of loss, inspection notes), as `.txt`
+  or **PDF**; the fact reader pulls the facts, checks every quote, and the coverage walk re-runs.
+  PDF text is extracted with `pypdf`; a scanned PDF with no text layer is refused (OCR is out of
+  scope), as is any other binary. Up to 8 files, 4 MB each, 16 MB total.
 - **Who decides** — an escalation banner on the worksheet (and an *Escalate* tag on the queue row)
   when a senior must decide the file (missing facts, documents disagree, a deadline blown, an amount
   over authority) or should review it (an exclusion to confirm, a split loss, a payout issue). It
@@ -90,7 +92,7 @@ referenced; it can be removed in a later cleanup.)
 - `GET  /api/queue` — the queue rows
 - `GET  /api/claim/{id}` — the full worksheet
 - `GET  /api/claim/{id}/letters` — the two draft letters
-- `POST /api/claim/{id}/read-documents` — upload documents, read facts, re-run coverage
+- `POST /api/claim/{id}/read-documents` — upload documents (`.txt` or PDF), read facts, re-run coverage
 - `POST /api/claim/{id}/decision` — record an approve/edit to the tenant's decision trail
 - `GET  /api/claim/{id}/audit`, `GET /api/audit` — the decision trail + chain-verify
 - `GET  /api/health` — public (no key); reports `auth: enabled | disabled`

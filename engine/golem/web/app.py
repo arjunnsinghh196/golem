@@ -25,6 +25,7 @@ from golem import deadlines as dl
 from golem.config import get_settings
 from golem.errors import ConfigError, DataError, ExtractionError, GolemError
 from golem.eval.baseline import GOLD_DECISIONS
+from golem.ingest.documents import document_text
 from golem.log import configure_logging, get_logger
 from golem.payout import money
 from golem.reason import coverage as cov
@@ -42,8 +43,8 @@ CLAIMS_DIR = (ENGINE_ROOT / "data" / "claims" / "examples").resolve()
 UPLOADS_DIR = ENGINE_ROOT / "data" / "claims" / "uploads"   # gitignored: claim docs stay local
 
 MAX_FILES = 8
-MAX_FILE_BYTES = 512 * 1024
-MAX_TOTAL_BYTES = 2 * 1024 * 1024
+MAX_FILE_BYTES = 4 * 1024 * 1024        # a text PDF loss notice or estimate fits comfortably
+MAX_TOTAL_BYTES = 16 * 1024 * 1024
 
 
 app = FastAPI(title="Golem workbench", version="0.1.0")
@@ -314,8 +315,9 @@ def get_claim_audit(claim_id: str, tenant: str = Depends(current_tenant)) -> dic
 
 
 def _read_uploads(files: list[UploadFile]) -> dict[str, str]:
-    """Decode uploaded text documents to {filename: text}. Text only — a document that isn't
-    valid UTF-8 (a PDF, an image) is refused with a clear message, not silently dropped."""
+    """Read uploaded documents to {filename: text}. A PDF's text is extracted; a .txt is decoded.
+    Anything else (an image, a scanned PDF with no text layer) is refused with a clear message, not
+    silently dropped — the model must never "read" facts out of an empty document."""
     if not files:
         raise HTTPException(status_code=422, detail="No documents were uploaded.")
     if len(files) > MAX_FILES:
@@ -325,18 +327,15 @@ def _read_uploads(files: list[UploadFile]) -> dict[str, str]:
     for f in files:
         raw = f.file.read()
         total += len(raw)
+        name = Path(f.filename or "document").name
         if len(raw) > MAX_FILE_BYTES:
-            raise HTTPException(status_code=422, detail=f"{f.filename} is too large (max 512 KB).")
+            raise HTTPException(status_code=422, detail=f"{name} is too large (max 4 MB).")
         if total > MAX_TOTAL_BYTES:
-            raise HTTPException(status_code=422, detail="The documents are too large in total (max 2 MB).")
+            raise HTTPException(status_code=422, detail="The documents are too large in total (max 16 MB).")
         try:
-            text = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            raise HTTPException(status_code=422,
-                                detail=f"{f.filename} isn't a plain-text document. Upload the notes as .txt for now "
-                                       "(PDF reading comes later).")
-        name = Path(f.filename or "document.txt").name
-        docs[name] = text
+            docs[name] = document_text(name, raw)
+        except DataError as e:
+            raise HTTPException(status_code=422, detail=f"{name}: {e}")
     return docs
 
 

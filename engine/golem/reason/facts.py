@@ -33,6 +33,7 @@ import yaml
 from golem.cli import cli_entry
 from golem.config import get_settings
 from golem.errors import ConfigError, DataError, ExtractionError, GroqError
+from golem.ingest.documents import document_text
 from golem.log import get_logger
 from golem.reason.coverage import CAUSES
 
@@ -139,9 +140,10 @@ def quote_found(quote: str, text: str) -> bool:
 
 
 def load_documents(folder: Path) -> dict[str, str]:
-    docs = {p.name: p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.txt"))}
+    paths = sorted(p for p in folder.glob("*") if p.suffix.lower() in (".txt", ".pdf"))
+    docs = {p.name: document_text(p.name, p.read_bytes()) for p in paths}
     if not docs:
-        raise ValueError(f"No .txt documents in {folder}")
+        raise ValueError(f"No .txt or .pdf documents in {folder}")
     return docs
 
 

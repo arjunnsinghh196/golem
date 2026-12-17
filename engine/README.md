@@ -309,7 +309,8 @@ golem/
   review_sheet.py builds the adjuster's review spreadsheet
   rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
     forms/        one coverage map per policy form, citing its clause addresses
-  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
+  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses;
+                  documents.py: read a claim document (PDF via pypdf, or .txt) to text
   retrieve/       which clauses a claim's facts engage in a form (a queryable index over the map)
   reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
   escalate/       who decides: turns the scattered signals into one escalate/review call

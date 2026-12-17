@@ -156,6 +156,17 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(wf["coverage"]["verdict"], "not_covered")
         self.assertEqual(wf["recommendation"]["decision"], "deny")
 
+    def test_read_documents_accepts_a_pdf(self):
+        from tests.test_documents import make_pdf
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "inspection.pdf",
+                                             "shingles about 24 years old")})
+        pdf = make_pdf("Inspector found shingles about 24 years old")
+        files = [("files", ("inspection.pdf", pdf, "application/pdf"))]
+        r = self._post_docs(ROOF, files, ex)
+        self.assertEqual(r.status_code, 200)
+        stored = webapp.tenant_store("practice").get_documents(ROOF)
+        self.assertIn("shingles about 24 years old", stored["inspection.pdf"])
+
     def test_read_documents_rejects_binary(self):
         files = [("files", ("scan.pdf", b"\xff\xfe\x00\x01binary", "application/pdf"))]
         r = self._post_docs(ROOF, files, Extraction())

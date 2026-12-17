@@ -19,7 +19,7 @@ from typing import Annotated
 
 from fastapi import Depends, FastAPI, File, HTTPException, Path as PathParam, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from golem import audit
@@ -44,6 +44,7 @@ log = get_logger(__name__)
 ENGINE_ROOT = Path(__file__).resolve().parent.parent.parent
 CLAIMS_DIR = (ENGINE_ROOT / "data" / "claims" / "examples").resolve()
 UPLOADS_DIR = ENGINE_ROOT / "data" / "claims" / "uploads"   # gitignored: claim docs stay local
+DEFAULT_WEB_DIST = ENGINE_ROOT / "web" / "dist"             # the frontend build, when present
 
 MAX_FILES = 8
 MAX_FILE_BYTES = 4 * 1024 * 1024        # a text PDF loss notice or estimate fits comfortably
@@ -465,3 +466,34 @@ def get_usage(claim_id: str | None = None, tenant: str = Depends(current_tenant)
     the configured per-model price (golem/usage.py); token counts are exact."""
     t = tenant_store(tenant)
     return {"summary": t.usage_summary(), "entries": [_usage_dict(u) for u in t.usage(claim_id)]}
+
+
+# ---------------------------------------------------------------------------
+# Serving the built frontend. In a deploy this one process serves both /api and the app, so the SPA
+# talks to its own origin (no CORS, no separate static host). Enabled only when a build is present
+# (GOLEM_WEB_DIST, or engine/web/dist); in dev the Vite server serves the UI and this stays dormant.
+
+
+def _web_dist() -> Path | None:
+    cfg = get_settings()
+    base = Path(cfg.web_dist) if cfg.web_dist else DEFAULT_WEB_DIST
+    return base if (base / "index.html").is_file() else None
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def spa(full_path: str) -> FileResponse:
+    """Serve the built SPA: a real asset by its path, otherwise the app's index.html (the client
+    renders from there). Declared last, so every /api route is matched first."""
+    if full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Not found.")
+    dist = _web_dist()
+    if dist is None:
+        raise HTTPException(status_code=404, detail=(
+            "No built frontend to serve. Run `npm run build` in engine/web, or set GOLEM_WEB_DIST."))
+    root = dist.resolve()
+    if full_path:
+        asset = (dist / full_path).resolve()
+        # Serve it only if it's a real file inside the build (never escape the folder).
+        if asset.is_file() and (asset == root or root in asset.parents):
+            return FileResponse(asset)
+    return FileResponse(root / "index.html")

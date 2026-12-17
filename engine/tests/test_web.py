@@ -257,5 +257,69 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(webapp.tenant_store("practice").get_documents(ROOF)["note.txt"], "storm damaged the roof")
 
 
+class SpaServingTest(unittest.TestCase):
+    """The deploy mode where one process serves the API and the built frontend."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.dist = Path(self._tmp.name) / "dist"
+        (self.dist / "assets").mkdir(parents=True)
+        (self.dist / "index.html").write_text(
+            "<!doctype html><title>Golem</title><div id=\"root\"></div>", encoding="utf-8")
+        (self.dist / "assets" / "app.js").write_text("console.log('golem')", encoding="utf-8")
+        self._prev_dist = os.environ.get("GOLEM_WEB_DIST")
+        self._prev_keys = os.environ.get("GOLEM_API_KEYS")
+        os.environ["GOLEM_WEB_DIST"] = str(self.dist)
+        os.environ.pop("GOLEM_API_KEYS", None)
+        self.client = TestClient(app)
+
+    def tearDown(self):
+        if self._prev_dist is None:
+            os.environ.pop("GOLEM_WEB_DIST", None)
+        else:
+            os.environ["GOLEM_WEB_DIST"] = self._prev_dist
+        if self._prev_keys is not None:
+            os.environ["GOLEM_API_KEYS"] = self._prev_keys
+        self._tmp.cleanup()
+
+    def test_root_serves_the_spa_index(self):
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/html", r.headers["content-type"])
+        self.assertIn('<div id="root">', r.text)
+
+    def test_a_real_asset_is_served_with_its_type(self):
+        r = self.client.get("/assets/app.js")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("golem", r.text)
+        self.assertIn("javascript", r.headers["content-type"])
+
+    def test_unknown_path_falls_back_to_index(self):
+        r = self.client.get("/anything/not/a/file")
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('<div id="root">', r.text)
+
+    def test_api_routes_win_over_the_spa(self):
+        r = self.client.get("/api/health")
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["ok"])
+
+    def test_unknown_api_path_is_404_not_the_spa(self):
+        r = self.client.get("/api/does-not-exist")
+        self.assertEqual(r.status_code, 404)
+
+    def test_a_traversal_path_cannot_escape_the_build(self):
+        r = self.client.get("/../../etc/passwd")
+        # Normalised and served as the SPA entry, never a file outside the build.
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('<div id="root">', r.text)
+
+    def test_no_build_present_is_a_clear_404(self):
+        os.environ["GOLEM_WEB_DIST"] = str(Path(self._tmp.name) / "no-build-here")
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 404)
+        self.assertIn("No built frontend", r.json()["detail"])
+
+
 if __name__ == "__main__":
     unittest.main()

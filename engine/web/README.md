@@ -40,6 +40,38 @@ offline from the practice claims. Build with `npm run build` (runs `tsc` then Vi
     `X-API-Key` header ([`src/api.ts`](src/api.ts), [`src/auth.ts`](src/auth.ts)). A `401` on any
     call signs the tab out.
 
+## Deploy
+
+In production one process serves both the API and the built UI, so the SPA talks to its own origin
+(no CORS, no separate static host). Point the API at the build and it serves it:
+
+```
+# from engine/web/
+npm run build                 # -> engine/web/dist
+
+# from engine/, serve both /api and the app on one port
+python -m uvicorn golem.web.app:app --host 0.0.0.0 --port 8000
+```
+
+The API serves `engine/web/dist` by default; set `GOLEM_WEB_DIST` to point elsewhere. A real asset
+is served by its path; any other path returns the SPA's `index.html`. When no build is present, the
+root returns a clear `404` and `/api/...` keeps working. Enforce auth in production with
+`GOLEM_API_KEYS` (see **Auth and tenants** below).
+
+### Container
+
+The repo root has a [`Dockerfile`](../../Dockerfile) that does both stages — build the frontend, then
+run the API serving it:
+
+```
+docker build -t golem-workbench .
+docker run -p 8000:8000 golem-workbench                      # open dev mode
+docker run -p 8000:8000 -e GOLEM_API_KEYS="key:acme" golem-workbench   # enforce auth
+```
+
+The sqlite store is ephemeral inside the container; set `GOLEM_DATABASE_URL` to a mounted path to
+keep it. Practice claims only — no real policyholder data.
+
 ## What it shows
 
 - **Claims queue** — one row per practice claim, worked by the engine: coverage verdict, the

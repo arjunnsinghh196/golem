@@ -14,7 +14,7 @@
 # under test. When the engine's reading of a rule changes on purpose, update the expected value here
 # in the same change and bump `version`.
 
-version: "2026-12-17.2"
+version: "2026-12-18.1"
 
 cases:
   # --- Coverage: the TFPA named-perils walk, run on explicit facts -------------------------------
@@ -141,6 +141,238 @@ cases:
     facts: {cause: rain, sudden: true, damaged: [dwelling]}
     expect: {verdict: need_facts, clause_ids: [I.perils.3, I.perils.3.b]}
 
+  # Added 2026-12-18. Each was checked against the clause text in the parsed form, not only the map.
+
+  - id: tx-lightning-covered
+    kind: coverage
+    note: Lightning shares the first listed peril with fire ("Fire and Lightning"); the all-other-perils deductible applies.
+    cites: ["TFPA HO 2024-10 I.perils.1", "I.deductibles.deductible-clause-2-all-other-perils"]
+    form: tfpa-ho-2024-10
+    facts: {cause: lightning, sudden: true, damaged: [dwelling]}
+    expect: {verdict: covered, clause_ids: [I.perils.1], deductible: all_other}
+
+  - id: tx-hail-takes-the-wind-hail-deductible
+    kind: coverage
+    note: >
+      Hail is covered under Windstorm and Hail, and Deductible Clause 1 applies to "each loss ...
+      that results from windstorm or hail", not the all-other-perils deductible. In Texas that is
+      often a percentage of Coverage A, so picking the wrong one moves the payment a lot.
+    cites: ["TFPA HO 2024-10 I.perils.3", "I.deductibles.deductible-clause-1-windstorm-or-hail"]
+    form: tfpa-ho-2024-10
+    facts: {cause: hail, sudden: true, damaged: [dwelling]}
+    expect: {verdict: covered, clause_ids: [I.perils.3], deductible: wind_hail}
+
+  - id: tx-wind-damages-dwelling-and-fence
+    kind: coverage
+    note: >
+      Direct wind damage to the house and a detached structure. TFPA folds other structures into
+      Coverage A (Dwelling), so both rest on Coverage A's property clauses.
+    cites: ["TFPA HO 2024-10 I.perils.3", "I.coverage.coverage-a-dwelling.1", "I.coverage.coverage-a-dwelling.2"]
+    form: tfpa-ho-2024-10
+    facts: {cause: wind, sudden: true, damaged: [dwelling, other_structures]}
+    expect:
+      verdict: covered
+      clause_ids: [I.perils.3, I.coverage.coverage-a-dwelling.1, I.coverage.coverage-a-dwelling.2]
+      deductible: wind_hail
+
+  - id: tx-explosion-covered
+    kind: coverage
+    note: Explosion is listed peril 4. (Its carve-outs are all about water and freezing, which don't apply here.)
+    cites: ["TFPA HO 2024-10 I.perils.4"]
+    form: tfpa-ho-2024-10
+    facts: {cause: explosion, sudden: true, damaged: [dwelling]}
+    expect: {verdict: covered, clause_ids: [I.perils.4], deductible: all_other}
+
+  - id: tx-vehicle-of-a-stranger-covered
+    kind: coverage
+    note: >
+      The other side of the occupant carve-out: a car driven by someone who doesn't live there hits
+      the house. I.perils.5 excludes only "any vehicle owned or operated by an occupant".
+    cites: ["TFPA HO 2024-10 I.perils.5"]
+    form: tfpa-ho-2024-10
+    facts: {cause: vehicle, sudden: true, damaged: [dwelling], vehicle_of_occupant: false}
+    expect: {verdict: covered, clause_ids: [I.perils.5]}
+
+  - id: tx-vehicle-owner-unknown-need-facts
+    kind: coverage
+    note: A vehicle hit the house but who owned or drove it isn't known; the carve-out turns on that, so the walk asks.
+    cites: ["TFPA HO 2024-10 I.perils.5"]
+    form: tfpa-ho-2024-10
+    facts: {cause: vehicle, sudden: true, damaged: [dwelling]}
+    expect: {verdict: need_facts, clause_ids: [I.perils.5]}
+
+  - id: tx-aircraft-covered
+    kind: coverage
+    note: >
+      Debris from a light aircraft hits the roof. Covered under Aircraft and Vehicles; the occupant
+      carve-out speaks only of "any vehicle owned or operated by an occupant", so no question about
+      who flew it is needed.
+    cites: ["TFPA HO 2024-10 I.perils.5"]
+    form: tfpa-ho-2024-10
+    facts: {cause: aircraft, sudden: true, damaged: [dwelling]}
+    expect: {verdict: covered, clause_ids: [I.perils.5]}
+
+  - id: tx-riot-covered
+    kind: coverage
+    note: Riot and Civil Commotion is listed peril 7, with no carve-out.
+    cites: ["TFPA HO 2024-10 I.perils.7"]
+    form: tfpa-ho-2024-10
+    facts: {cause: riot, sudden: true, damaged: [dwelling]}
+    expect: {verdict: covered, clause_ids: [I.perils.7]}
+
+  - id: tx-theft-from-the-home-covered
+    kind: coverage
+    note: >
+      Personal property stolen from the residence premises. The theft carve-outs (I.perils.8.a-c:
+      property at another residence, left in an unlocked vehicle, building materials off-premises)
+      don't apply to theft from the home itself. The map does not model those carve-outs yet, so
+      this case deliberately stays on the premises.
+    cites: ["TFPA HO 2024-10 I.perils.8", "I.coverage.coverage-b-personal-property.1.a"]
+    form: tfpa-ho-2024-10
+    facts: {cause: theft, sudden: true, damaged: [personal_property]}
+    expect:
+      verdict: covered
+      clause_ids: [I.perils.8, I.coverage.coverage-b-personal-property.1.a]
+      deductible: all_other
+
+  - id: tx-vandalism-by-a-stranger-covered
+    kind: coverage
+    note: The other side of the resident carve-out in I.perils.6. Vandalism by a non-resident is covered.
+    cites: ["TFPA HO 2024-10 I.perils.6"]
+    form: tfpa-ho-2024-10
+    facts: {cause: vandalism, sudden: true, damaged: [dwelling], by_resident: false}
+    expect: {verdict: covered, clause_ids: [I.perils.6]}
+
+  - id: tx-household-smoke-covered
+    kind: coverage
+    note: Smoke from a fireplace puff-back, not industrial or agricultural, so I.perils.2's carve-out doesn't apply.
+    cites: ["TFPA HO 2024-10 I.perils.2"]
+    form: tfpa-ho-2024-10
+    facts: {cause: smoke, sudden: true, damaged: [dwelling], smoke_industrial: false}
+    expect: {verdict: covered, clause_ids: [I.perils.2]}
+
+  - id: tx-appliance-leak-denied
+    kind: coverage
+    note: >
+      A washing-machine hose bursts. Like the burst pipe, water from an appliance is not a listed
+      peril; the form mentions it only in I.perils.4.c, to keep it out of Explosion.
+    cites: ["TFPA HO 2024-10 I.perils", "I.perils.4.c"]
+    form: tfpa-ho-2024-10
+    facts: {cause: appliance_leak, sudden: true, damaged: [dwelling]}
+    expect: {verdict: not_covered, clause_ids: [I.perils, I.perils.4.c]}
+
+  - id: tx-frozen-pipes-denied
+    kind: coverage
+    note: Freezing of plumbing is not a listed peril; I.perils.4.b names it only to leave it out of Explosion.
+    cites: ["TFPA HO 2024-10 I.perils", "I.perils.4.b"]
+    form: tfpa-ho-2024-10
+    facts: {cause: freezing, sudden: true, damaged: [dwelling]}
+    expect: {verdict: not_covered, clause_ids: [I.perils, I.perils.4.b]}
+
+  - id: tx-sewer-backup-denied
+    kind: coverage
+    note: Sewage backing up is not a listed peril; I.perils.4.c names it only to leave it out of Explosion.
+    cites: ["TFPA HO 2024-10 I.perils", "I.perils.4.c"]
+    form: tfpa-ho-2024-10
+    facts: {cause: sewer_backup, sudden: true, damaged: [dwelling]}
+    expect: {verdict: not_covered, clause_ids: [I.perils, I.perils.4.c]}
+
+  - id: tx-foundation-settling-denied
+    kind: coverage
+    note: Settling is neither a listed peril nor "an abrupt, fortuitous event" (DEF.13).
+    cites: ["TFPA HO 2024-10 I.perils", "DEF.13"]
+    form: tfpa-ho-2024-10
+    facts: {cause: foundation_settling, damaged: [dwelling]}
+    expect: {verdict: not_covered, clause_ids: [I.perils, DEF.13]}
+
+  - id: tx-vacant-exactly-60-days-covered
+    kind: coverage
+    note: >
+      The boundary. I.exclusions.9 excludes a dwelling "vacant for more than 60 consecutive days".
+      Exactly 60 is not more than 60, so the fire is covered.
+    cites: ["TFPA HO 2024-10 I.exclusions.9", "I.perils.1"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling], vacant_days: 60}
+    expect: {verdict: covered, clause_ids: [I.perils.1]}
+
+  - id: tx-vacant-61-days-excluded
+    kind: coverage
+    note: One day past the boundary. 61 consecutive days is more than 60, so the vacancy exclusion applies.
+    cites: ["TFPA HO 2024-10 I.exclusions.9"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling], vacant_days: 61}
+    expect: {verdict: not_covered, clause_ids: [I.perils.1, I.exclusions.9]}
+
+  - id: tx-asbestos-cost-limited
+    kind: coverage
+    note: >
+      The fire damage is paid, including to materials that contain asbestos, but not "the additional
+      cost or expense to test for ... remove ... asbestos" (I.exclusions.7). A limit, not a denial.
+    cites: ["TFPA HO 2024-10 I.exclusions.7"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, sudden: true, damaged: [dwelling], asbestos: true}
+    expect: {verdict: covered, clause_ids: [I.perils.1], limits_cite: [I.exclusions.7]}
+
+  - id: tx-code-upgrade-capped
+    kind: coverage
+    note: >
+      Wind damage where the building code requires upgrades. Up to $5,000 for the increased cost
+      (I.exclusions.3.a), paid only once the repairs are actually done (I.exclusions.3.b).
+    cites: ["TFPA HO 2024-10 I.exclusions.3.a", "I.exclusions.3.b"]
+    form: tfpa-ho-2024-10
+    facts: {cause: wind, sudden: true, damaged: [dwelling], code_upgrade: true}
+    expect: {verdict: covered, clause_ids: [I.perils.3], limits_cite: [I.exclusions.3.a], deductible: wind_hail}
+
+  - id: tx-sudden-unknown-need-facts
+    kind: coverage
+    note: A fire, but whether it was one abrupt event isn't established. The insuring agreement covers only sudden and accidental loss, so the walk asks.
+    cites: ["TFPA HO 2024-10 I.perils", "DEF.13"]
+    form: tfpa-ho-2024-10
+    facts: {cause: fire, damaged: [dwelling]}
+    expect: {verdict: need_facts, clause_ids: [DEF.13, I.perils.1]}
+
+  - id: tx-flood-then-theft-partly-covered
+    kind: coverage
+    note: >
+      Flood waters force the family out, and the house is looted while it's empty. The flood damage
+      is excluded "under any and all circumstances", but the same clause continues: "We do cover
+      ensuing loss by the perils of Theft or attempted Theft." So the theft is covered and the flood
+      damage is not. The theft takes the all-other-perils deductible.
+    cites: ["TFPA HO 2024-10 I.exclusions.1.b", "I.perils.8"]
+    form: tfpa-ho-2024-10
+    facts: {cause: flood, sudden: true, damaged: [personal_property], ensuing: [theft]}
+    expect: {verdict: partly_covered, clause_ids: [I.perils, I.exclusions.1.b], deductible: all_other}
+
+  - id: tx-power-surge-then-fire-partly-covered
+    kind: coverage
+    note: >
+      A surge burns out the wiring and starts a fire. The electrical damage is excluded
+      (I.exclusions.1.a, "electricity other than lightning"), but I.exclusions.1 says these
+      exclusions "do not apply to an ensuing loss caused by fire, smoke or explosion".
+    cites: ["TFPA HO 2024-10 I.exclusions.1", "I.exclusions.1.a", "I.perils.1"]
+    form: tfpa-ho-2024-10
+    facts: {cause: power_surge, sudden: true, damaged: [dwelling], ensuing: [fire]}
+    expect: {verdict: partly_covered, clause_ids: [I.exclusions.1.a, I.exclusions.1], deductible: all_other}
+
+  - id: tx-power-surge-alone-denied
+    kind: coverage
+    note: The same surge with no fire after it. Not a listed peril, and I.exclusions.1.a excludes it anyway.
+    cites: ["TFPA HO 2024-10 I.perils", "I.exclusions.1.a"]
+    form: tfpa-ho-2024-10
+    facts: {cause: power_surge, sudden: true, damaged: [dwelling]}
+    expect: {verdict: not_covered, clause_ids: [I.perils, I.exclusions.1.a]}
+
+  - id: tx-government-order-denied
+    kind: coverage
+    note: >
+      The city orders an unsafe structure demolished. Excluded by I.exclusions.2. (The clause's own
+      exception, destruction ordered "at the time of a fire to prevent its spread", isn't modeled,
+      and this case has no fire.)
+    cites: ["TFPA HO 2024-10 I.perils", "I.exclusions.2"]
+    form: tfpa-ho-2024-10
+    facts: {cause: government_order, sudden: true, damaged: [dwelling]}
+    expect: {verdict: not_covered, clause_ids: [I.perils, I.exclusions.2]}
+
   # --- Deadlines: computed from the state rule files, checked to the day -------------------------
   - id: tx-water-deadlines
     kind: deadlines
@@ -229,6 +461,78 @@ cases:
     events: {notice_received: "2027-01-04"}
     expect:
       - {id: fl.pay_or_deny, due: "2027-03-25", act_by: "2027-03-25", status: open, days_left: 52}
+
+  # Added 2026-12-18. Dates counted by hand from the statute and the 2027 calendar; Texas holidays
+  # (Gov't Code s. 662.003) placed in the windows on purpose so business-day counting is exercised.
+
+  - id: tx-pay-five-business-days-over-a-holiday
+    kind: deadlines
+    note: >
+      Accepted Fri 26 Feb; pay "not later than the fifth business day" after. Tue 2 Mar is Texas
+      Independence Day, not a business day, so the 5th business day is Mon 8 Mar (Mar 1, 3, 4, 5,
+      8). The act-by date counts weekends only (Mar 1-5), so it is Fri 5 Mar.
+    cites: ["Tex. Ins. Code s. 542.057(a)", "s. 542.051(1)", "Tex. Gov't Code s. 662.003(b)"]
+    state: TX
+    as_of: "2027-03-03"
+    events: {acceptance_notice_sent: "2027-02-26"}
+    expect:
+      - {id: tx.pay, due: "2027-03-08", act_by: "2027-03-05", status: open, days_left: 5, days_to_act: 2}
+
+  - id: tx-pay-runs-from-the-condition
+    kind: deadlines
+    note: >
+      Payment was conditioned on the claimant signing a repair contract, so the 5 business days run
+      from when that was done (Fri 16 Apr), not from the acceptance. Wed 21 Apr is San Jacinto Day,
+      so the 5th business day is Mon 26 Apr. Paid Fri 23 Apr: met.
+    cites: ["Tex. Ins. Code s. 542.057(b)", "Tex. Gov't Code s. 662.003(b)"]
+    state: TX
+    as_of: "2027-05-01"
+    flags: {payment_conditioned: true}
+    events: {acceptance_notice_sent: "2027-02-01", condition_performed: "2027-04-16", paid: "2027-04-23"}
+    expect:
+      - {id: tx.pay, due: "2027-04-26", act_by: "2027-04-23", status: met}
+
+  - id: tx-surplus-lines-longer-clocks
+    kind: deadlines
+    note: >
+      An eligible surplus lines insurer gets 30 business days to acknowledge (not 15 calendar days)
+      and 20 business days to pay (not 5). Acknowledge: from Mon 4 Jan, skipping MLK Day (18 Jan),
+      Confederate Heroes Day (19 Jan) and Presidents' Day (15 Feb), the 30th business day is Thu
+      18 Feb. Pay: from Mon 3 May, skipping Memorial Day (31 May), the 20th is Tue 1 Jun.
+    cites: ["Tex. Ins. Code s. 542.055(a)", "s. 542.057(c)", "Tex. Gov't Code s. 662.003"]
+    state: TX
+    as_of: "2027-05-20"
+    flags: {surplus_lines: true}
+    events: {notice_received: "2027-01-04", acknowledged: "2027-02-10", acceptance_notice_sent: "2027-05-03"}
+    expect:
+      - {id: tx.acknowledge, due: "2027-02-18", act_by: "2027-02-12", status: met}
+      - {id: tx.pay, due: "2027-06-01", act_by: "2027-05-28", status: open, days_left: 12, days_to_act: 8}
+
+  - id: tx-arson-thirty-days
+    kind: deadlines
+    note: >
+      With a reasonable basis to suspect arson, the decision is due "not later than the 30th day"
+      after all items are received (calendar days), not 15 business days. Items received Fri 15 Jan
+      gives Sun 14 Feb. The act-by date steps back to the last business day before it, Fri 12 Feb.
+    cites: ["Tex. Ins. Code s. 542.056(b)"]
+    state: TX
+    as_of: "2027-02-01"
+    flags: {arson_suspected: true}
+    events: {notice_received: "2027-01-04", all_items_received: "2027-01-15"}
+    expect:
+      - {id: tx.decide, due: "2027-02-14", act_by: "2027-02-12", status: open, days_left: 13, days_to_act: 11}
+
+  - id: fl-estimate-sent-late
+    kind: deadlines
+    note: >
+      Florida: send the policyholder the adjuster's detailed estimate "within 7 days after the
+      estimate is generated". Generated Thu 4 Feb, so due Thu 11 Feb; sent Mon 15 Feb, 4 days late.
+    cites: ["Fla. Stat. s. 627.70131(3)(e)"]
+    state: FL
+    as_of: "2027-02-20"
+    events: {notice_received: "2027-01-28", estimate_generated: "2027-02-04", estimate_sent: "2027-02-15"}
+    expect:
+      - {id: fl.send_estimate, due: "2027-02-11", act_by: "2027-02-11", status: missed, late_by: 4}
 
   # --- Payout: the settlement maths, checked to the cent -----------------------------------------
   - id: tx-rain-payout-acv
@@ -346,3 +650,114 @@ cases:
       held_back: "0.00"
       coverages:
         A: {acv: "8046.00", pay_now: "8300.00", pay_full: "8300.00"}
+
+  # Added 2026-12-18. Worked to the cent by hand before running the engine.
+
+  - id: tx-hail-percent-deductible
+    kind: payout
+    note: >
+      A hail loss on a policy whose windstorm-or-hail deductible is 2% of Coverage A: 2% of $200,000
+      is $4,000. Roof: RCV $12,000, 10 years old on a 25-year life, so 40% depreciation ($4,800)
+      and ACV $7,200. Paid at ACV less the $4,000 deductible: $3,200.
+    cites: ["TFPA HO 2024-10 I.deductibles.deductible-clause-1-windstorm-or-hail", "I.conditions.4"]
+    state: TX
+    policy:
+      form: tfpa-ho-2024-10
+      limits: {dwelling: 200000}
+      settlement: {dwelling: acv}
+      deductible: {percent_of_A: 2}
+    estimate:
+      - {coverage: dwelling, item: "Tear off and replace hail-damaged shingle roof", rcv: 12000, depreciation: {age: 10, life: 25}}
+    expect:
+      net_now: "3200.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "7200.00", pay_now: "3200.00", pay_full: "3200.00"}
+
+  - id: tx-loss-under-the-deductible
+    kind: payout
+    note: >
+      The covered loss ($1,800 ACV) is smaller than the deductible ($2,500), so nothing is paid.
+      A common file to close without payment; the maths must not go negative.
+    cites: ["TFPA HO 2024-10 I.deductibles.deductible-clause-2-all-other-perils"]
+    state: TX
+    policy:
+      form: tfpa-ho-2024-10
+      limits: {dwelling: 200000}
+      settlement: {dwelling: acv}
+      deductible: {amount: 2500}
+    estimate:
+      - {coverage: dwelling, item: "Replace scorched kitchen cabinet run", rcv: 1800}
+    expect:
+      net_now: "0.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "1800.00", pay_now: "0.00", pay_full: "0.00"}
+
+  - id: tx-deductible-carries-into-personal-property
+    kind: payout
+    note: >
+      The deductible comes off "the combined amount of each loss under Coverage A (Dwelling) and
+      Coverage B (Personal Property)", taken once. Dwelling ACV $600 absorbs $600 of the $1,000
+      deductible; the other $400 comes off personal property ($900 ACV), leaving $500. Total $500.
+    cites: ["TFPA HO 2024-10 I.deductibles.deductible-clause-2-all-other-perils"]
+    state: TX
+    policy:
+      form: tfpa-ho-2024-10
+      limits: {dwelling: 200000, personal_property: 60000}
+      settlement: {dwelling: acv, personal_property: acv}
+      deductible: {amount: 1000}
+    estimate:
+      - {coverage: dwelling, item: "Patch and paint smoke-stained wall", rcv: 600}
+      - {coverage: personal_property, item: "Replace smoke-damaged sofa", rcv: 900}
+    expect:
+      net_now: "500.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "600.00", pay_now: "0.00", pay_full: "0.00"}
+        C: {acv: "900.00", pay_now: "500.00", pay_full: "500.00"}
+
+  - id: fl-law-and-ordinance-default-25-percent
+    kind: payout
+    note: >
+      Unless the policyholder refused it in writing, a Florida dwelling policy is "deemed to include
+      the law and ordinance coverage limited to 25 percent of the dwelling limit". On $300,000 that
+      is $75,000. Code-required work of $80,000 is capped there; the dwelling repair ($10,000 less
+      the $1,000 deductible) is paid in full. Total $84,000.
+    cites: ["Fla. Stat. s. 627.7011(2)", "s. 627.7011(1)(b)"]
+    state: FL
+    policy:
+      limits: {dwelling: 300000}
+      law_and_ordinance_percent: 25
+      settlement: {dwelling: acv, law_and_ordinance: acv}
+      deductible: {amount: 1000}
+    estimate:
+      - {coverage: dwelling, item: "Repair wind-damaged roof framing", rcv: 10000}
+      - {coverage: law_and_ordinance, item: "Bring the rebuilt section up to current wind code", rcv: 80000}
+    expect:
+      net_now: "84000.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "10000.00", pay_now: "9000.00", pay_full: "9000.00"}
+        LO: {acv: "80000.00", pay_now: "75000.00", pay_full: "75000.00", capped: true}
+
+  - id: tx-supplemental-payment-after-prior-payment
+    kind: payout
+    note: >
+      A supplemental payment on a file already partly paid. The settlement is $4,000 (ACV $5,000 less
+      the $1,000 deductible); $2,500 was paid earlier, so $1,500 is owed now.
+    cites: ["TFPA HO 2024-10 I.conditions.4"]
+    state: TX
+    prior_payments: 2500
+    policy:
+      form: tfpa-ho-2024-10
+      limits: {dwelling: 200000}
+      settlement: {dwelling: acv}
+      deductible: {amount: 1000}
+    estimate:
+      - {coverage: dwelling, item: "Replace wind-damaged siding, north elevation", rcv: 5000}
+    expect:
+      net_now: "1500.00"
+      held_back: "0.00"
+      coverages:
+        A: {acv: "5000.00", pay_now: "4000.00", pay_full: "4000.00"}

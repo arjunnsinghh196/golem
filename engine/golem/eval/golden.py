@@ -65,6 +65,13 @@ def score_coverage(case: dict) -> list[str]:
     for cite in exp.get("limits_cite", []):
         if not any(cite in lim for lim in w.limits):
             fails.append(f"missing limit citation: {cite}")
+    if "deductible" in exp:
+        # Named by the map's key (wind_hail, all_other); compared as the clause it resolves to.
+        want = cov.load_map(case["form"])["deductibles"].get(exp["deductible"])
+        if want is None:
+            raise DataError(f"case {case.get('id', '?')!r}: unknown deductible {exp['deductible']!r}")
+        if w.deductible != want:
+            fails.append(f"deductible: got {w.deductible or 'none'!r}, expected {want!r}")
     return fails
 
 
@@ -94,7 +101,8 @@ def score_payout(case: dict) -> list[str]:
     pol = pay.Policy.from_dict(case["policy"])
     items = [pay.LineItem.from_dict(i) for i in case["estimate"]]
     s = pay.settle(pol, items, state=case.get("state"),
-                   total_loss_dwelling=bool(case.get("total_loss_dwelling", False)))
+                   total_loss_dwelling=bool(case.get("total_loss_dwelling", False)),
+                   prior_payments=case.get("prior_payments", 0))
     exp = case["expect"]
     fails = []
     for name, got in (("net_now", s.net_now), ("held_back", s.held_back)):

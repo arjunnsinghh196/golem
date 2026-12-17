@@ -23,7 +23,9 @@ class WebApiTest(unittest.TestCase):
         self._tmp = tempfile.TemporaryDirectory()
         self._db = Path(self._tmp.name) / "golem.db"
         self._prev = os.environ.get("GOLEM_DATABASE_URL")
+        self._prev_keys = os.environ.get("GOLEM_API_KEYS")
         os.environ["GOLEM_DATABASE_URL"] = f"sqlite:///{self._db.as_posix()}"
+        os.environ.pop("GOLEM_API_KEYS", None)   # these cases run in open dev mode
         webapp.reset_store()           # drop any cached store from another test
         self.client = TestClient(app)
 
@@ -33,6 +35,8 @@ class WebApiTest(unittest.TestCase):
             os.environ.pop("GOLEM_DATABASE_URL", None)
         else:
             os.environ["GOLEM_DATABASE_URL"] = self._prev
+        if self._prev_keys is not None:
+            os.environ["GOLEM_API_KEYS"] = self._prev_keys
         self._tmp.cleanup()
 
     # -- reads ---------------------------------------------------------------
@@ -166,7 +170,7 @@ class WebApiTest(unittest.TestCase):
 
     def test_decisions_persist_in_the_store(self):
         self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "pay", "actor": "maya"})
-        t = webapp._store()
+        t = webapp.tenant_store("practice")
         rows = t.decisions(RAIN)
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0].actor, "maya")
@@ -177,7 +181,7 @@ class WebApiTest(unittest.TestCase):
                                              "shingles about 24 years old")})
         files = [("files", ("note.txt", b"storm damaged the roof", "text/plain"))]
         self._post_docs(ROOF, files, ex)
-        self.assertEqual(webapp._store().get_documents(ROOF)["note.txt"], "storm damaged the roof")
+        self.assertEqual(webapp.tenant_store("practice").get_documents(ROOF)["note.txt"], "storm damaged the roof")
 
 
 if __name__ == "__main__":

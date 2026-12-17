@@ -15,7 +15,7 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, Request, UploadFile
+from fastapi import Depends, FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
@@ -31,6 +31,7 @@ from golem.reason import coverage as cov
 from golem.store import Claim, Store, TenantStore
 from golem.store.seed import seed_examples
 from golem.web import serialize
+from golem.web.auth import current_tenant
 from golem.workfile import coverage_letter, missing_documents_letter, work_claim
 
 configure_logging()
@@ -66,24 +67,37 @@ async def _golem_error(request: Request, exc: GolemError) -> JSONResponse:
 
 
 # ---------------------------------------------------------------------------
-# The data store (one tenant until auth lands)
+# The data store. The open database holds every tenant; a request is scoped to one by its API key
+# (golem.web.auth). Each known tenant is seeded with the practice claims on first use.
 
 _STORE: Store | None = None
 _STORE_URL: str | None = None
 
 
-def _store() -> TenantStore:
-    """The store scoped to the configured tenant, opened and seeded from the practice YAML on first
-    use. Re-opens when GOLEM_DATABASE_URL changes, so tests can point it at a throwaway db."""
+def _known_tenants(s) -> list[str]:
+    """Every tenant the API may serve: the dev tenant plus any an API key maps to."""
+    return sorted({s.tenant, *s.api_keys.values()})
+
+
+def _open_store() -> Store:
+    """The open store, seeding each known tenant from the practice YAML on first use. Re-opens when
+    GOLEM_DATABASE_URL changes, so tests can point it at a throwaway db."""
     global _STORE, _STORE_URL
     s = get_settings()
     if _STORE is None or _STORE_URL != s.database_url:
         if _STORE is not None:
             _STORE.close()
         _STORE = Store.open(s.database_url)
-        seed_examples(_STORE, tenant_id=s.tenant)   # idempotent: creates the tenant, imports claims
+        for tenant_id in _known_tenants(s):
+            seed_examples(_STORE, tenant_id=tenant_id)   # idempotent: creates the tenant, imports claims
         _STORE_URL = s.database_url
-    return _STORE.tenant(s.tenant)
+    return _STORE
+
+
+def tenant_store(tenant_id: str) -> TenantStore:
+    """The store scoped to one tenant. The tenant has already been authenticated (auth.current_tenant)
+    and seeded (_open_store), so this only narrows the handle."""
+    return _open_store().tenant(tenant_id)
 
 
 def reset_store() -> None:
@@ -98,16 +112,16 @@ def reset_store() -> None:
 # Finding and working a claim
 
 
-def _get_claim(claim_id: str) -> Claim:
-    claim = _store().get_claim(claim_id)
+def _get_claim(tenant: str, claim_id: str) -> Claim:
+    claim = tenant_store(tenant).get_claim(claim_id)
     if claim is None:
         raise HTTPException(status_code=404, detail=f"No claim with id {claim_id!r}.")
     return claim
 
 
-def _work(claim_id: str, as_of: str | None, from_documents: bool, provider: str | None,
+def _work(tenant: str, claim_id: str, as_of: str | None, from_documents: bool, provider: str | None,
           documents: dict[str, str] | None = None):
-    claim = _get_claim(claim_id)
+    claim = _get_claim(tenant, claim_id)
     try:
         when = date.fromisoformat(as_of) if as_of else date.today()
     except ValueError:
@@ -132,14 +146,19 @@ def _work(claim_id: str, as_of: str | None, from_documents: bool, provider: str 
 
 @app.get("/api/health")
 def health() -> dict:
-    return {"ok": True, "claims_dir": str(CLAIMS_DIR), "decisions": GOLD_DECISIONS}
+    """Public: no API key needed. Reports whether auth is enabled, so a misconfigured (open)
+    deployment is visible at a glance."""
+    return {
+        "ok": True,
+        "auth": "enabled" if get_settings().auth_enabled else "disabled",
+        "decisions": GOLD_DECISIONS,
+    }
 
 
-@app.get("/api/claims")
-def list_claims() -> dict:
-    """The claims this tenant can open."""
+def _claims(tenant: str) -> list[dict]:
+    """The claims this tenant can open, as summary rows."""
     out = []
-    for c in _store().list_claims():
+    for c in tenant_store(tenant).list_claims():
         policy = c.data.get("policy") or {}
         out.append({
             "id": c.claim_id,
@@ -149,7 +168,13 @@ def list_claims() -> dict:
             "has_estimate": bool(c.data.get("estimate")),
             "has_documents": bool(c.documents_dir),
         })
-    return {"claims": out}
+    return out
+
+
+@app.get("/api/claims")
+def list_claims(tenant: str = Depends(current_tenant)) -> dict:
+    """The claims this tenant can open."""
+    return {"claims": _claims(tenant)}
 
 
 def _deadline_counts(wf) -> dict:
@@ -166,16 +191,16 @@ def _deadline_counts(wf) -> dict:
 
 
 @app.get("/api/queue")
-def queue(as_of: str | None = None) -> dict:
+def queue(as_of: str | None = None, tenant: str = Depends(current_tenant)) -> dict:
     """One summary row per practice claim, worked with the engine: verdict, recommendation, the
     state of its deadlines and what's payable now. Drives the claims-queue dashboard. Real data
     only — the practice claims, no invented rows."""
     rows = []
     agg = {"covered": 0, "partly_covered": 0, "not_covered": 0, "need_facts": 0, "no_walk": 0}
     attention = 0
-    for summary in list_claims()["claims"]:
+    for summary in _claims(tenant):
         try:
-            wf = _work(summary["id"], as_of, False, None)
+            wf = _work(tenant, summary["id"], as_of, False, None)
         except HTTPException:
             continue
         counts = _deadline_counts(wf)
@@ -211,15 +236,17 @@ def queue(as_of: str | None = None) -> dict:
 
 @app.get("/api/claim/{claim_id}")
 def get_claim(claim_id: str, as_of: str | None = None,
-              from_documents: bool = False, provider: str | None = None) -> dict:
-    wf = _work(claim_id, as_of, from_documents, provider)
+              from_documents: bool = False, provider: str | None = None,
+              tenant: str = Depends(current_tenant)) -> dict:
+    wf = _work(tenant, claim_id, as_of, from_documents, provider)
     return serialize.workfile_to_dict(wf)
 
 
 @app.get("/api/claim/{claim_id}/letters")
 def get_letters(claim_id: str, as_of: str | None = None,
-                from_documents: bool = False, provider: str | None = None) -> dict:
-    wf = _work(claim_id, as_of, from_documents, provider)
+                from_documents: bool = False, provider: str | None = None,
+                tenant: str = Depends(current_tenant)) -> dict:
+    wf = _work(tenant, claim_id, as_of, from_documents, provider)
     return {
         "missing_documents": missing_documents_letter(wf),
         "coverage": coverage_letter(wf),
@@ -258,14 +285,14 @@ def _final_fields(decision: str, amount: str | None, recommendation: dict) -> tu
 
 
 @app.post("/api/claim/{claim_id}/decision")
-def record_decision(claim_id: str, body: DecisionIn) -> dict:
+def record_decision(claim_id: str, body: DecisionIn, tenant: str = Depends(current_tenant)) -> dict:
     if body.decision not in GOLD_DECISIONS:
         raise HTTPException(status_code=422,
                             detail=f"decision must be one of {', '.join(GOLD_DECISIONS)}.")
-    wf = _work(claim_id, body.as_of, body.from_documents, body.provider)
+    wf = _work(tenant, claim_id, body.as_of, body.from_documents, body.provider)
     rec = audit.recommendation(wf)
     action, is_correction, final = _final_fields(body.decision, body.amount, rec)
-    d = _store().record_decision(
+    d = tenant_store(tenant).record_decision(
         wf.claim_id, actor=body.actor or "unknown", action=action, recommended=rec,
         final=final, is_correction=is_correction, reason=body.reason,
     )
@@ -273,8 +300,8 @@ def record_decision(claim_id: str, body: DecisionIn) -> dict:
 
 
 @app.get("/api/claim/{claim_id}/audit")
-def get_claim_audit(claim_id: str) -> dict:
-    t = _store()
+def get_claim_audit(claim_id: str, tenant: str = Depends(current_tenant)) -> dict:
+    t = tenant_store(tenant)
     entries = t.decisions(claim_id)
     problems = t.verify()   # the chain is tenant-wide; verify the whole trail
     return {
@@ -313,9 +340,10 @@ def _read_uploads(files: list[UploadFile]) -> dict[str, str]:
     return docs
 
 
-def _save_uploads(claim_id: str, docs: dict[str, str]) -> None:
-    """Keep a local copy of what was read, for provenance. Gitignored, never committed."""
-    folder = UPLOADS_DIR / claim_id
+def _save_uploads(tenant: str, claim_id: str, docs: dict[str, str]) -> None:
+    """Keep a local copy of what was read, for provenance, under the tenant's own folder.
+    Gitignored, never committed."""
+    folder = UPLOADS_DIR / tenant / claim_id
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in docs.items():
         (folder / name).write_text(text, encoding="utf-8")
@@ -323,26 +351,27 @@ def _save_uploads(claim_id: str, docs: dict[str, str]) -> None:
 
 @app.post("/api/claim/{claim_id}/read-documents")
 async def read_documents(claim_id: str, files: list[UploadFile] = File(...),
-                         as_of: str | None = None, provider: str | None = None) -> dict:
+                         as_of: str | None = None, provider: str | None = None,
+                         tenant: str = Depends(current_tenant)) -> dict:
     """Read uploaded documents for a claim: pull out the facts (each quote checked against the
     document), then re-work the claim with those facts. Facts typed into the claim still override
     what's read, so an adjuster's correction wins. Calls the model provider."""
-    claim = _get_claim(claim_id)
+    claim = _get_claim(tenant, claim_id)
     if not (claim.data.get("policy") or {}).get("form"):
         raise HTTPException(status_code=422, detail="This claim has no policy form, so there's no coverage walk to run.")
 
     docs = _read_uploads(files)
-    _store().put_documents(claim_id, docs)   # keep the uploads in the store
-    _save_uploads(claim_id, docs)            # and a local copy for provenance
+    tenant_store(tenant).put_documents(claim_id, docs)   # keep the uploads in the store
+    _save_uploads(tenant, claim_id, docs)                # and a local copy for provenance
 
-    wf = _work(claim_id, as_of, True, provider, documents=docs)
+    wf = _work(tenant, claim_id, as_of, True, provider, documents=docs)
     return serialize.workfile_to_dict(wf)
 
 
 @app.get("/api/audit")
-def get_audit() -> dict:
+def get_audit(tenant: str = Depends(current_tenant)) -> dict:
     """The whole decision trail for this tenant, with the chain-verify result."""
-    t = _store()
+    t = tenant_store(tenant)
     entries = t.decisions()
     problems = t.verify()
     return {

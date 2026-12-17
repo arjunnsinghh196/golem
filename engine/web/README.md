@@ -93,8 +93,24 @@ referenced; it can be removed in a later cleanup.)
 - `POST /api/claim/{id}/read-documents` — upload documents, read facts, re-run coverage
 - `POST /api/claim/{id}/decision` — record an approve/edit to the tenant's decision trail
 - `GET  /api/claim/{id}/audit`, `GET /api/audit` — the decision trail + chain-verify
+- `GET  /api/health` — public (no key); reports `auth: enabled | disabled`
 
 The API runs off the data store (`golem/store`): claims, uploaded documents and the hash-chained
-decision trail all live there, scoped to one tenant (`GOLEM_TENANT`, default `practice`) until auth
-lands. Practice claims only: uploaded documents go to the model provider, and are also kept locally
-(gitignored) for provenance.
+decision trail all live there, each request scoped to one tenant. Practice claims only: uploaded
+documents go to the model provider, and are also kept locally (gitignored) for provenance.
+
+### Auth and tenants
+
+How a request is scoped to a tenant depends on configuration (`golem/web/auth.py`):
+
+- **Authenticated** — set `GOLEM_API_KEYS="key1:tenantA,key2:tenantB"`. Every data endpoint then
+  needs its key (`Authorization: Bearer <key>` or `X-API-Key: <key>`); the request is scoped to that
+  key's tenant, and the store's tenant isolation keeps one firm's claims and decisions from another's.
+  A missing or unknown key is a `401`. Keys are compared in constant time.
+- **Dev (open)** — no keys set. The API is open and serves the single `GOLEM_TENANT` (default
+  `practice`), for local development and the example workbench. **Production must set
+  `GOLEM_API_KEYS`**; `GET /api/health` reports which mode is live so a misconfigured (open)
+  deployment is obvious.
+
+(The React `Login.tsx` is still a demo gate with no backend; wiring the UI to real keys comes with
+the frontend/deploy workstream.)

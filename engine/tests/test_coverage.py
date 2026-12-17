@@ -62,8 +62,17 @@ class Exclusions(unittest.TestCase):
     def test_flood(self):
         w = run(cause="flood", sudden=True)
         self.assertEqual(w.verdict, "not_covered")
-        # Flood is not a listed peril, so the walk stops there.
+        # Flood is not a listed peril, and the flood exclusion names it too: both are cited.
+        clauses = [s.clause for s in w.steps]
+        self.assertIn("I.perils", clauses)
+        self.assertIn("I.exclusions.1.b", clauses)
         self.assertEqual(w.steps[-1].outcome, "fails")
+
+    def test_flood_then_theft_gives_the_theft_back(self):
+        # I.exclusions.1.b: "We do cover ensuing loss by the perils of Theft or attempted Theft."
+        w = run(cause="flood", sudden=True, damaged=["personal_property"], ensuing=["theft"])
+        self.assertEqual(w.verdict, "partly_covered")
+        self.assertIn("I.exclusions.1.b", [s.clause for s in w.steps])
 
     def test_vacant_more_than_60_days(self):
         w = run(cause="hail", sudden=True, vacant_days=75)
@@ -81,8 +90,17 @@ class Exclusions(unittest.TestCase):
 
     def test_power_surge_with_ensuing_fire(self):
         w = run(cause="power_surge", sudden=True, ensuing=["fire"])
-        # Power surge is not a listed peril on this form: the surge damage is not covered.
+        # The surge damage itself is not covered (not a listed peril; I.exclusions.1.a), but
+        # I.exclusions.1 says these exclusions "do not apply to an ensuing loss caused by fire".
+        self.assertEqual(w.verdict, "partly_covered")
+        clauses = [s.clause for s in w.steps]
+        self.assertIn("I.exclusions.1.a", clauses)
+        self.assertIn("I.exclusions.1", clauses)
+
+    def test_power_surge_alone_is_not_covered(self):
+        w = run(cause="power_surge", sudden=True)
         self.assertEqual(w.verdict, "not_covered")
+        self.assertIn("I.exclusions.1.a", [s.clause for s in w.steps])
 
     def test_lightning_is_not_the_electrical_exclusion(self):
         self.assertEqual(run(cause="lightning", sudden=True, vacant_days=0, intentional=False).verdict, "covered")

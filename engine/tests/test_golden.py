@@ -48,6 +48,30 @@ class ScorerCatchesErrors(unittest.TestCase):
                 "expect": {"net_now": "999.99"}}  # true value is 1000.00
         self.assertTrue(golden.score_payout(case))
 
+    def test_wrong_deductible_fails(self):
+        case = {"id": "x", "kind": "coverage", "form": "tfpa-ho-2024-10",
+                "facts": {"cause": "hail", "sudden": True, "damaged": ["dwelling"]},
+                "expect": {"verdict": "covered", "deductible": "all_other"}}  # hail takes wind_hail
+        fails = golden.score_coverage(case)
+        self.assertTrue(any("deductible" in f for f in fails))
+
+    def test_unknown_deductible_key_is_a_clean_error(self):
+        from golem.errors import DataError
+        case = {"id": "x", "kind": "coverage", "form": "tfpa-ho-2024-10",
+                "facts": {"cause": "hail", "sudden": True, "damaged": ["dwelling"]},
+                "expect": {"verdict": "covered", "deductible": "nonsense"}}
+        with self.assertRaises(DataError):
+            golden.score_coverage(case)
+
+    def test_prior_payments_reduce_net_now(self):
+        case = {"id": "x", "kind": "payout", "prior_payments": 400,
+                "policy": {"settlement": {"dwelling": "acv"}, "deductible": {"amount": 0}},
+                "estimate": [{"coverage": "dwelling", "item": "x", "rcv": 1000}],
+                "expect": {"net_now": "1000.00"}}  # wrong on purpose: 400 was already paid
+        self.assertTrue(golden.score_payout(case))
+        case["expect"] = {"net_now": "600.00"}
+        self.assertEqual(golden.score_payout(case), [])
+
     def test_unknown_kind_is_rejected(self):
         from golem.errors import DataError
         with self.assertRaises(DataError):

@@ -201,6 +201,14 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
             step(f"Is {cause.replace('_', ' ')} a covered peril?", "No: it is not one of the listed perils.",
                  m["insuring_agreement"], "fails")
         w.verdict = "not_covered"
+        # Not a listed peril, but an exclusion may still name this cause, and give back a loss that
+        # followed it (theft after a flood, fire after a power surge). Only exclusions keyed on the
+        # cause apply here; the rest (vacancy, intent) are moot when no peril covers the loss.
+        ex = next((e for e in m.get("exclusions", [])
+                   if "cause" in e["when"] and matches(e["when"], facts)[0]), None)
+        if ex:
+            step(f"Does an exclusion apply? ({ex['name']})", "Yes.", ex["clause"], "fails")
+            _give_back(w, ex, facts, step)
         return _finish(w, m, None, facts, quote)
 
     step(f"Is {cause.replace('_', ' ')} a covered peril?", f"Yes: {peril['name']}.", peril["clause"])
@@ -229,14 +237,8 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
         if hit is None:
             w.confirm += [QUESTIONS.get(f, f"What is {f}?") for f in missing if QUESTIONS.get(f) not in w.confirm]
     if excluded:
-        ensuing = [e for e in facts.get("ensuing") or [] if e in excluded.get("ensuing_covered", [])]
-        if ensuing:
-            step("Is any loss that followed given back?",
-                 f"Yes: the {', '.join(ensuing)} damage that followed is covered; the rest is not.",
-                 excluded["ensuing_clauses"][-1])
-            w.verdict = "partly_covered"
-        else:
-            w.verdict = "not_covered"
+        w.verdict = "not_covered"
+        _give_back(w, excluded, facts, step)
         return _finish(w, m, peril, facts, quote)
     step("Does an exclusion apply?", "None found on the facts given." +
          (" Confirm the checks below before paying." if w.confirm else ""), m.get("exclusions_intro", ""))
@@ -244,6 +246,16 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
     if not w.verdict:
         w.verdict = "need_facts" if w.questions else "covered"
     return _finish(w, m, peril, facts, quote)
+
+
+def _give_back(w: Walk, excluded: dict, facts: dict, step) -> None:
+    """An exclusion can give back a loss that followed it. If one did, the claim is partly covered."""
+    ensuing = [e for e in facts.get("ensuing") or [] if e in excluded.get("ensuing_covered", [])]
+    if ensuing:
+        step("Is any loss that followed given back?",
+             f"Yes: the {', '.join(ensuing)} damage that followed is covered; the rest is not.",
+             excluded["ensuing_clauses"][-1])
+        w.verdict = "partly_covered"
 
 
 def _finish(w: Walk, m: dict, peril: dict | None, facts: dict, quote) -> Walk:

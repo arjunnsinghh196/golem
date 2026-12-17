@@ -52,7 +52,9 @@ perils:
     clause: I.perils.5
     causes: [aircraft, vehicle]
     not_covered:
-      - when: {vehicle_of_occupant: true}
+      # Scoped to vehicles: the carve-out speaks of "any vehicle owned or operated by an occupant",
+      # and the peril's own name ("Aircraft and Vehicles") treats aircraft separately.
+      - when: {cause: vehicle, vehicle_of_occupant: true}
         clause: I.perils.5
         why: Not covered when the vehicle is owned or driven by someone living at the home.
   - id: vandalism

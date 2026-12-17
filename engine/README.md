@@ -104,6 +104,11 @@ reviewer checks the answer against the law, not against anyone's say-so. This is
 + spot-check" ground truth in practice. A failing case means an outcome moved: if on purpose, update
 the expected value and bump `version`. `tests/test_golden.py` requires the whole set to pass.
 
+Coverage cases can also pin which deductible the walk picks (`expect.deductible: wind_hail` or
+`all_other`, the map's keys), and payout cases can state `prior_payments`. Check a new case against
+the clause *text* in the parsed form, not only the coverage map: the map can be wrong, and the golden
+set is how that gets caught.
+
 **7. Work a file end to end** (Achievement 4, the demo spine). Composes the pieces above for one
 claim — facts → coverage walk → deadlines → payout — into a single adjuster worksheet, with a
 "needs attention now" list at the top (urgent or missed deadlines, open questions, confirm-before-

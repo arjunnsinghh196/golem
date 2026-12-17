@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict, field_validator
 from golem import audit
 from golem import deadlines as dl
 from golem import usage
-from golem.config import get_settings
+from golem.config import DEFAULT_UPLOADS_DIR, get_settings
 from golem.errors import ConfigError, DataError, ExtractionError, GolemError
 from golem.eval.baseline import GOLD_DECISIONS
 from golem.ingest.documents import document_text
@@ -43,7 +43,7 @@ log = get_logger(__name__)
 
 ENGINE_ROOT = Path(__file__).resolve().parent.parent.parent
 CLAIMS_DIR = (ENGINE_ROOT / "data" / "claims" / "examples").resolve()
-UPLOADS_DIR = ENGINE_ROOT / "data" / "claims" / "uploads"   # gitignored: claim docs stay local
+UPLOADS_DIR = DEFAULT_UPLOADS_DIR                            # gitignored: claim docs stay local
 DEFAULT_WEB_DIST = ENGINE_ROOT / "web" / "dist"             # the frontend build, when present
 
 MAX_FILES = 8
@@ -370,6 +370,33 @@ def get_claim_audit(claim_id: ClaimId, tenant: str = Depends(current_tenant)) ->
     }
 
 
+@app.get("/api/audit/export")
+def export_audit(tenant: str = Depends(current_tenant)) -> dict:
+    """The tenant's whole audit trail as a portable, self-verifying document: the entries plus the
+    genesis and chain state. Keep a copy off-system; re-check it any time with
+    `golem.auditlog.verify_entries` (or `golem-audit-verify --file`), no store access needed."""
+    return tenant_store(tenant).export_audit()
+
+
+@app.delete("/api/claim/{claim_id}/documents")
+def erase_documents(claim_id: ClaimId, actor: str = "unknown", reason: str = "",
+                    tenant: str = Depends(current_tenant)) -> dict:
+    """Erase a claim's stored document text (store rows + the local provenance copies). The claim and
+    its decision history stay; the deletion is recorded as an `erase_documents` event in the
+    tamper-evident audit trail, so the chain shows what became of the data. Data-minimization and
+    right-to-erasure; retention-window purges run through `golem-retention`."""
+    _get_claim(tenant, claim_id)   # 404 if the claim isn't this tenant's
+    actor = (actor or "unknown").strip()[:MAX_ACTOR]
+    reason = (reason or "on request").strip()[:MAX_REASON]
+    t = tenant_store(tenant)
+    removed = t.delete_documents(claim_id)
+    _remove_upload_copies(tenant, claim_id)
+    if removed:
+        t.record_event(claim_id, actor=actor, action="erase_documents",
+                       detail={"documents": removed, "reason": reason}, reason=reason)
+    return {"claim_id": claim_id, "removed": removed, "count": len(removed)}
+
+
 def _read_uploads(files: list[UploadFile]) -> dict[str, str]:
     """Read uploaded documents to {filename: text}. A PDF's text is extracted; a .txt is decoded.
     Anything else (an image, a scanned PDF with no text layer) is refused with a clear message, not
@@ -402,6 +429,23 @@ def _save_uploads(tenant: str, claim_id: str, docs: dict[str, str]) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for name, text in docs.items():
         (folder / name).write_text(text, encoding="utf-8")
+
+
+def _remove_upload_copies(tenant: str, claim_id: str) -> None:
+    """Delete the local provenance copies of a claim's uploads (the store is authoritative)."""
+    folder = UPLOADS_DIR / tenant / claim_id
+    if not folder.is_dir():
+        return
+    for child in folder.iterdir():
+        try:
+            if child.is_file():
+                child.unlink()
+        except OSError as e:
+            log.warning("could not remove upload copy %s: %s", child, e)
+    try:
+        folder.rmdir()
+    except OSError:
+        pass
 
 
 @app.post("/api/claim/{claim_id}/read-documents")

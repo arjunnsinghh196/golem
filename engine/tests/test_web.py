@@ -229,6 +229,70 @@ class WebApiTest(unittest.TestCase):
         self.assertEqual(body["entries"][0]["claim_id"], ROOF)
         self.assertEqual(body["entries"][0]["provider"], "groq")
 
+    def test_erase_documents_deletes_content_and_audits_it(self):
+        ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "note.txt",
+                                             "shingles about 24 years old")})
+        files = [("files", ("note.txt", b"shingles about 24 years old", "text/plain"))]
+        uploads = Path(self._tmp.name) / "uploads"
+        with mock.patch("golem.web.app.UPLOADS_DIR", uploads), \
+             mock.patch("golem.reason.facts.extract", return_value=ex):
+            self.client.post(f"/api/claim/{ROOF}/read-documents", files=files)
+        t = webapp.tenant_store("practice")
+        self.assertIn("note.txt", t.get_documents(ROOF))
+        self.assertTrue((uploads / "practice" / ROOF / "note.txt").exists())
+
+        with mock.patch("golem.web.app.UPLOADS_DIR", uploads):
+            r = self.client.request("DELETE", f"/api/claim/{ROOF}/documents",
+                                    params={"actor": "maya", "reason": "erasure request"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("note.txt", r.json()["removed"])      # erases every stored document for the claim
+        self.assertEqual(t.get_documents(ROOF), {})                         # content gone
+        self.assertFalse((uploads / "practice" / ROOF / "note.txt").exists())  # disk copy gone
+
+        a = self.client.get(f"/api/claim/{ROOF}/audit").json()
+        self.assertTrue(a["chain_intact"])
+        erase = [e for e in a["entries"] if e["action"] == "erase_documents"]
+        self.assertEqual(len(erase), 1)
+        self.assertEqual(erase[0]["actor"], "maya")
+        self.assertIn("note.txt", erase[0]["final"]["documents"])
+
+    def test_audit_export_is_independently_verifiable(self):
+        from golem import auditlog
+        self.client.post(f"/api/claim/{RAIN}/decision", json={"decision": "pay", "actor": "maya"})
+        r = self.client.get("/api/audit/export")
+        self.assertEqual(r.status_code, 200)
+        doc = r.json()
+        self.assertEqual(doc["tenant"], "practice")
+        self.assertTrue(doc["chain_intact"])
+        self.assertEqual(doc["count"], 1)
+        # The exported trail verifies on its own, with only the entries and the algorithm.
+        self.assertEqual(auditlog.verify_entries(doc["entries"], doc["genesis"]), [])
+
+    def test_erase_unknown_claim_is_404(self):
+        r = self.client.request("DELETE", "/api/claim/NO-SUCH-CLAIM/documents")
+        self.assertEqual(r.status_code, 404)
+
+    def test_uploaded_documents_are_encrypted_at_rest(self):
+        from golem import crypto
+        prev = os.environ.get("GOLEM_ENCRYPTION_KEY")
+        os.environ["GOLEM_ENCRYPTION_KEY"] = crypto.new_key()
+        try:
+            ex = Extraction(facts={"cause": Fact("cause", "roof_wear", "note.txt",
+                                                 "shingles about 24 years old")})
+            files = [("files", ("note.txt", b"shingles about 24 years old", "text/plain"))]
+            self._post_docs(ROOF, files, ex)
+            raw = webapp._open_store().conn.execute(
+                "SELECT content FROM documents WHERE tenant_id='practice' AND claim_id=? AND name='note.txt'",
+                (ROOF,)).fetchone()["content"]
+            self.assertTrue(crypto.is_encrypted(raw))                 # on disk: ciphertext
+            self.assertEqual(webapp.tenant_store("practice").get_documents(ROOF)["note.txt"],
+                             "shingles about 24 years old")           # read: plaintext
+        finally:
+            if prev is None:
+                os.environ.pop("GOLEM_ENCRYPTION_KEY", None)
+            else:
+                os.environ["GOLEM_ENCRYPTION_KEY"] = prev
+
     def test_read_documents_rejects_binary(self):
         files = [("files", ("scan.pdf", b"\xff\xfe\x00\x01binary", "application/pdf"))]
         r = self._post_docs(ROOF, files, Extraction())

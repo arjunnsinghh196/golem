@@ -21,7 +21,6 @@ the `?` placeholders to `%s`, store the JSON columns as `jsonb`, and use `ON CON
 
 from __future__ import annotations
 
-import hashlib
 import json
 import sqlite3
 from collections.abc import Iterable
@@ -29,6 +28,8 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+from golem import auditlog, crypto
+from golem.auditlog import GENESIS
 from golem.config import get_settings
 from golem.errors import StoreError
 from golem.log import get_logger
@@ -37,8 +38,6 @@ from golem.store.models import Claim, Decision, Document, Tenant, Usage
 __all__ = ["Store", "TenantStore", "Tenant", "Claim", "Document", "Decision", "Usage", "connect"]
 
 log = get_logger(__name__)
-
-GENESIS = "0" * 64
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tenants (
@@ -130,21 +129,6 @@ def _now() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _canonical(entry: dict) -> str:
-    """One deterministic line, so the decision chain can be recomputed and verified."""
-    return json.dumps(entry, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-
-
-def _chain_hash(seq: int, at: str, claim_id: str, actor: str, action: str, recommended: dict,
-                final: dict, is_correction: bool, reason: str, prev_hash: str) -> str:
-    body = _canonical({
-        "seq": seq, "at": at, "claim_id": claim_id, "actor": actor, "action": action,
-        "recommended": recommended, "final": final, "is_correction": is_correction,
-        "reason": reason, "prev_hash": prev_hash,
-    })
-    return hashlib.sha256(body.encode("utf-8")).hexdigest()
-
-
 class Store:
     """A connection to the data store. Create tenants here, then work within one via `tenant()`."""
 
@@ -196,6 +180,35 @@ class Store:
         if self.get_tenant(tenant_id) is None:
             raise StoreError(f"No tenant {tenant_id!r}")
         return TenantStore(self, tenant_id)
+
+    def verify_all(self) -> dict[str, list[str]]:
+        """Verify every tenant's audit chain. Returns {tenant_id: problems}, only tenants with a
+        broken chain; empty means every trail is intact."""
+        broken: dict[str, list[str]] = {}
+        for tenant in self.tenants():
+            problems = self.tenant(tenant.id).verify()
+            if problems:
+                broken[tenant.id] = problems
+        return broken
+
+    def reencrypt_documents(self) -> int:
+        """Re-write every document's content through the current encryption setting, across all
+        tenants. Returns how many rows changed. With a key set, encrypts any plaintext row at rest;
+        a no-op when encryption is off or everything is already encrypted. Used by `golem-encrypt`."""
+        rows = self.conn.execute(
+            "SELECT tenant_id, claim_id, name, content FROM documents").fetchall()
+        changed = 0
+        for r in rows:
+            if crypto.is_encrypted(r["content"]):
+                continue                           # already at rest: leave it (keeps this idempotent)
+            new = crypto.encrypt_text(r["content"])
+            if new != r["content"]:                # only differs when a key is set
+                self.conn.execute(
+                    "UPDATE documents SET content = ? WHERE tenant_id = ? AND claim_id = ? AND name = ?",
+                    (new, r["tenant_id"], r["claim_id"], r["name"]))
+                changed += 1
+        self.conn.commit()
+        return changed
 
 
 class TenantStore:
@@ -251,13 +264,14 @@ class TenantStore:
 
     def put_document(self, claim_id: str, name: str, content: str) -> Document:
         at = _now()
-        size = len(content.encode("utf-8"))
+        size = len(content.encode("utf-8"))        # the plaintext size, before any encryption
+        stored = crypto.encrypt_text(content)      # encrypted at rest when GOLEM_ENCRYPTION_KEY is set
         self.conn.execute(
             """INSERT INTO documents (tenant_id, claim_id, name, content, byte_size, created_at)
                VALUES (?, ?, ?, ?, ?, ?)
                ON CONFLICT (tenant_id, claim_id, name) DO UPDATE SET
                    content=excluded.content, byte_size=excluded.byte_size""",
-            (self.tenant_id, claim_id, name, content, size, at))
+            (self.tenant_id, claim_id, name, stored, size, at))
         self.conn.commit()
         return Document(self.tenant_id, claim_id, name, content, size, at)
 
@@ -265,25 +279,62 @@ class TenantStore:
         return [self.put_document(claim_id, name, content) for name, content in documents.items()]
 
     def get_documents(self, claim_id: str) -> dict[str, str]:
-        """The claim's documents as {name: content}, the shape the fact reader wants."""
+        """The claim's documents as {name: content}, the shape the fact reader wants. Decrypts any
+        content stored at rest (plaintext rows pass straight through)."""
         rows = self.conn.execute(
             "SELECT name, content FROM documents WHERE tenant_id = ? AND claim_id = ? ORDER BY name",
             (self.tenant_id, claim_id)).fetchall()
-        return {r["name"]: r["content"] for r in rows}
+        return {r["name"]: crypto.decrypt_text(r["content"]) for r in rows}
 
-    # -- decisions (the hash-chained audit trail) -----------------------------
+    def delete_documents(self, claim_id: str) -> list[str]:
+        """Delete all stored document content for a claim. Returns the names removed. Leaves the
+        claim and the audit trail intact — the caller records the deletion as an audit event."""
+        rows = self.conn.execute(
+            "SELECT name FROM documents WHERE tenant_id = ? AND claim_id = ? ORDER BY name",
+            (self.tenant_id, claim_id)).fetchall()
+        names = [r["name"] for r in rows]
+        if names:
+            self.conn.execute("DELETE FROM documents WHERE tenant_id = ? AND claim_id = ?",
+                              (self.tenant_id, claim_id))
+            self.conn.commit()
+        return names
 
-    def record_decision(self, claim_id: str, *, actor: str, action: str, recommended: dict,
-                         final: dict, is_correction: bool, reason: str = "",
-                         at: str | None = None) -> Decision:
+    def documents_before(self, cutoff: str) -> dict[str, list[str]]:
+        """Stored documents created before `cutoff` (ISO string), as {claim_id: [names]}."""
+        rows = self.conn.execute(
+            "SELECT claim_id, name FROM documents WHERE tenant_id = ? AND created_at < ? "
+            "ORDER BY claim_id, name", (self.tenant_id, cutoff)).fetchall()
+        out: dict[str, list[str]] = {}
+        for r in rows:
+            out.setdefault(r["claim_id"], []).append(r["name"])
+        return out
+
+    def purge_documents_before(self, cutoff: str) -> dict[str, list[str]]:
+        """Delete stored documents created before `cutoff`. Returns what was removed, per claim, so
+        the caller can record each deletion in the audit trail. The audit trail is untouched."""
+        purged = self.documents_before(cutoff)
+        if purged:
+            self.conn.execute("DELETE FROM documents WHERE tenant_id = ? AND created_at < ?",
+                              (self.tenant_id, cutoff))
+            self.conn.commit()
+        return purged
+
+    # -- the hash-chained audit trail -----------------------------------------
+
+    def _append(self, claim_id: str, *, actor: str, action: str, recommended: dict, final: dict,
+                is_correction: bool, reason: str, at: str | None) -> Decision:
+        """Append one entry to this tenant's tamper-evident chain and return it."""
         at = at or _now()
         row = self.conn.execute(
             "SELECT seq, entry_hash FROM decisions WHERE tenant_id = ? ORDER BY seq DESC LIMIT 1",
             (self.tenant_id,)).fetchone()
         seq = (row["seq"] + 1) if row else 1
         prev_hash = row["entry_hash"] if row else GENESIS
-        entry_hash = _chain_hash(seq, at, claim_id, actor, action, recommended, final,
-                                 is_correction, reason, prev_hash)
+        entry_hash = auditlog.entry_hash({
+            "seq": seq, "at": at, "claim_id": claim_id, "actor": actor, "action": action,
+            "recommended": recommended, "final": final, "is_correction": is_correction,
+            "reason": reason, "prev_hash": prev_hash,
+        })
         self.conn.execute(
             """INSERT INTO decisions (tenant_id, seq, claim_id, actor, action, recommended, final,
                                       is_correction, reason, at, prev_hash, entry_hash)
@@ -293,6 +344,20 @@ class TenantStore:
         self.conn.commit()
         return Decision(self.tenant_id, seq, claim_id, actor, action, recommended, final,
                         is_correction, reason, at, prev_hash, entry_hash)
+
+    def record_decision(self, claim_id: str, *, actor: str, action: str, recommended: dict,
+                         final: dict, is_correction: bool, reason: str = "",
+                         at: str | None = None) -> Decision:
+        return self._append(claim_id, actor=actor, action=action, recommended=recommended,
+                            final=final, is_correction=is_correction, reason=reason, at=at)
+
+    def record_event(self, claim_id: str, *, actor: str, action: str, detail: dict | None = None,
+                     reason: str = "", at: str | None = None) -> Decision:
+        """Record a non-decision event (e.g. a document deletion) in the same tamper-evident chain,
+        so the trail shows not just who decided what but what became of the data. `detail` is kept
+        in the entry's `final` field; it is never a correction."""
+        return self._append(claim_id, actor=actor, action=action, recommended={},
+                            final=detail or {}, is_correction=False, reason=reason, at=at)
 
     def decisions(self, claim_id: str | None = None) -> list[Decision]:
         if claim_id is None:
@@ -307,21 +372,35 @@ class TenantStore:
     def corrections(self, claim_id: str | None = None) -> list[Decision]:
         return [d for d in self.decisions(claim_id) if d.is_correction]
 
+    @staticmethod
+    def _entry(d: Decision) -> dict:
+        """One audit entry as a plain dict, carrying everything needed to re-verify it."""
+        return {
+            "seq": d.seq, "at": d.at, "claim_id": d.claim_id, "actor": d.actor, "action": d.action,
+            "recommended": d.recommended, "final": d.final, "is_correction": d.is_correction,
+            "reason": d.reason, "prev_hash": d.prev_hash, "entry_hash": d.entry_hash,
+        }
+
     def verify(self) -> list[str]:
-        """Check this tenant's decision chain. Empty means intact; otherwise one problem per break."""
-        problems: list[str] = []
-        prev = GENESIS
-        for i, d in enumerate(self.decisions()):
-            if d.seq != i + 1:
-                problems.append(f"decision {i + 1}: seq is {d.seq}, expected {i + 1}")
-            if d.prev_hash != prev:
-                problems.append(f"decision {d.seq}: prev_hash does not match the entry before it")
-            recomputed = _chain_hash(d.seq, d.at, d.claim_id, d.actor, d.action, d.recommended,
-                                     d.final, d.is_correction, d.reason, d.prev_hash)
-            if recomputed != d.entry_hash:
-                problems.append(f"decision {d.seq}: entry_hash does not match its contents (row altered)")
-            prev = d.entry_hash
-        return problems
+        """Check this tenant's audit chain. Empty means intact; otherwise one problem per break."""
+        return auditlog.verify_entries([self._entry(d) for d in self.decisions()])
+
+    def export_audit(self) -> dict:
+        """The whole audit trail as a portable, self-verifying document: the entries plus the genesis
+        and the chain state. Anyone can re-check it with `golem.auditlog.verify_entries` and this
+        file alone — no access to the store needed."""
+        entries = [self._entry(d) for d in self.decisions()]
+        problems = auditlog.verify_entries(entries)
+        return {
+            "tenant": self.tenant_id,
+            "exported_at": _now(),
+            "algorithm": "sha256 over canonical JSON (sorted keys), prev_hash-chained",
+            "genesis": GENESIS,
+            "count": len(entries),
+            "chain_intact": not problems,
+            "problems": problems,
+            "entries": entries,
+        }
 
     @staticmethod
     def _decision(row: sqlite3.Row) -> Decision:

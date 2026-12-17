@@ -62,6 +62,9 @@ def score_coverage(case: dict) -> list[str]:
     missing = [c for c in exp.get("clause_ids", []) if c not in cited]
     if missing:
         fails.append(f"missing cited clauses: {missing}")
+    for cite in exp.get("limits_cite", []):
+        if not any(cite in lim for lim in w.limits):
+            fails.append(f"missing limit citation: {cite}")
     return fails
 
 
@@ -81,13 +84,17 @@ def score_deadlines(case: dict) -> list[str]:
                 fails.append(f"{exp['id']}.{fieldname}: got {getattr(d, fieldname)}, expected {want}")
         if d.status != exp["status"]:
             fails.append(f"{exp['id']}.status: got {d.status!r}, expected {exp['status']!r}")
+        for num in ("late_by", "days_to_act", "days_left"):
+            if num in exp and getattr(d, num) != exp[num]:
+                fails.append(f"{exp['id']}.{num}: got {getattr(d, num)}, expected {exp[num]}")
     return fails
 
 
 def score_payout(case: dict) -> list[str]:
     pol = pay.Policy.from_dict(case["policy"])
     items = [pay.LineItem.from_dict(i) for i in case["estimate"]]
-    s = pay.settle(pol, items, state=case.get("state"))
+    s = pay.settle(pol, items, state=case.get("state"),
+                   total_loss_dwelling=bool(case.get("total_loss_dwelling", False)))
     exp = case["expect"]
     fails = []
     for name, got in (("net_now", s.net_now), ("held_back", s.held_back)):
@@ -100,7 +107,10 @@ def score_payout(case: dict) -> list[str]:
             continue
         for fieldname, want in fields.items():
             got = getattr(c, fieldname)
-            if got != pay.money(want):
+            if fieldname == "capped":
+                if bool(got) != bool(want):
+                    fails.append(f"{letter}.capped: got {got}, expected {want}")
+            elif got != pay.money(want):
                 fails.append(f"{letter}.{fieldname}: got {got}, expected {pay.money(want)}")
     return fails
 

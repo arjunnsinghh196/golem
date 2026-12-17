@@ -17,6 +17,7 @@ Environment variables
   GOLEM_LOG_LEVEL       DEBUG | INFO | WARNING | ERROR (default: INFO)
   GOLEM_LOG_FORMAT      "text" or "json" (default: text)
   GOLEM_AUDIT_LOG       path to the decision log (default: <engine>/data/audit/decisions.jsonl)
+  GOLEM_DATABASE_URL    data store, sqlite:///<path> or sqlite:///:memory: (default: <engine>/data/golem.db)
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
 DEFAULT_GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 DEFAULT_ANTHROPIC_MODEL = "claude-opus-5-5"
 DEFAULT_AUDIT_LOG = ENGINE_ROOT / "data" / "audit" / "decisions.jsonl"
+DEFAULT_DATABASE_URL = f"sqlite:///{(ENGINE_ROOT / 'data' / 'golem.db').as_posix()}"
 
 
 @dataclass(frozen=True)
@@ -49,6 +51,7 @@ class Settings:
     log_level: str
     log_format: str
     audit_log: Path
+    database_url: str
 
     @classmethod
     def from_env(cls, env: dict[str, str] | None = None) -> Settings:
@@ -77,6 +80,7 @@ class Settings:
             log_level=(s("GOLEM_LOG_LEVEL", "INFO") or "INFO").upper(),
             log_format=(s("GOLEM_LOG_FORMAT", "text") or "text").lower(),
             audit_log=Path(s("GOLEM_AUDIT_LOG", str(DEFAULT_AUDIT_LOG)) or DEFAULT_AUDIT_LOG),
+            database_url=s("GOLEM_DATABASE_URL") or DEFAULT_DATABASE_URL,
         )
 
 

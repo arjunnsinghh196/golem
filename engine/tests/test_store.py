@@ -1,0 +1,181 @@
+"""The data store: tenants, claims, documents, the decision chain, tenant isolation, and seeding."""
+
+import unittest
+
+from golem.errors import StoreError
+from golem.store import Store, connect
+from golem.store.seed import seed_examples
+
+
+def fresh() -> Store:
+    return Store.open("sqlite:///:memory:")
+
+
+class Connect(unittest.TestCase):
+    def test_memory_and_bare_path_and_unsupported(self):
+        connect("sqlite:///:memory:").close()
+        connect(":memory:").close()
+        with self.assertRaises(StoreError):
+            connect("postgres://localhost/db")
+
+    def test_schema_is_idempotent(self):
+        s = fresh()
+        s.init_schema()   # second time is a no-op, not an error
+        s.close()
+
+
+class Tenants(unittest.TestCase):
+    def test_create_get_list(self):
+        s = fresh()
+        t = s.create_tenant("acme", "Acme Adjusting")
+        self.assertEqual(t.id, "acme")
+        self.assertIsNotNone(s.get_tenant("acme"))
+        self.assertEqual([x.id for x in s.tenants()], ["acme"])
+        s.close()
+
+    def test_duplicate_tenant_raises(self):
+        s = fresh()
+        s.create_tenant("acme", "Acme")
+        with self.assertRaises(StoreError):
+            s.create_tenant("acme", "Acme again")
+        s.close()
+
+    def test_tenant_view_requires_existing_tenant(self):
+        s = fresh()
+        with self.assertRaises(StoreError):
+            s.tenant("ghost")
+        s.close()
+
+
+class Claims(unittest.TestCase):
+    def setUp(self):
+        self.s = fresh()
+        self.s.create_tenant("acme", "Acme")
+        self.t = self.s.tenant("acme")
+
+    def tearDown(self):
+        self.s.close()
+
+    def test_put_get_roundtrip_including_json(self):
+        self.t.put_claim("C-1", state="TX", line="homeowners", peril="wind",
+                         summary="roof", documents_dir="c-1",
+                         data={"facts": {"cause": "rain"}, "policy": {"form": "f1"}})
+        got = self.t.get_claim("C-1")
+        self.assertIsNotNone(got)
+        self.assertEqual(got.state, "TX")
+        self.assertEqual(got.data["facts"]["cause"], "rain")
+        self.assertEqual(got.documents_dir, "c-1")
+
+    def test_upsert_replaces_not_duplicates(self):
+        self.t.put_claim("C-1", summary="first")
+        self.t.put_claim("C-1", summary="second")
+        self.assertEqual(len(self.t.list_claims()), 1)
+        self.assertEqual(self.t.get_claim("C-1").summary, "second")
+
+    def test_missing_claim_is_none(self):
+        self.assertIsNone(self.t.get_claim("nope"))
+
+    def test_documents_roundtrip(self):
+        self.t.put_claim("C-1")
+        self.t.put_documents("C-1", {"01.txt": "hello", "02.txt": "world"})
+        self.assertEqual(self.t.get_documents("C-1"), {"01.txt": "hello", "02.txt": "world"})
+
+
+class TenantIsolation(unittest.TestCase):
+    def test_one_tenant_cannot_see_anothers_rows(self):
+        s = fresh()
+        s.create_tenant("a", "A")
+        s.create_tenant("b", "B")
+        ta, tb = s.tenant("a"), s.tenant("b")
+        ta.put_claim("SHARED-ID", summary="A's claim")
+        ta.put_documents("SHARED-ID", {"doc.txt": "a-only"})
+        ta.record_decision("SHARED-ID", actor="maya", action="approve",
+                           recommended={"decision": "pay"}, final={"decision": "pay"},
+                           is_correction=False)
+        # Same claim id, different tenant: B sees nothing of A's.
+        self.assertIsNone(tb.get_claim("SHARED-ID"))
+        self.assertEqual(tb.list_claims(), [])
+        self.assertEqual(tb.get_documents("SHARED-ID"), {})
+        self.assertEqual(tb.decisions(), [])
+        # A still has its own.
+        self.assertEqual(ta.get_claim("SHARED-ID").summary, "A's claim")
+        self.assertEqual(len(ta.decisions()), 1)
+        s.close()
+
+    def test_each_tenant_has_its_own_decision_sequence(self):
+        s = fresh()
+        s.create_tenant("a", "A")
+        s.create_tenant("b", "B")
+        ta, tb = s.tenant("a"), s.tenant("b")
+        for _ in range(3):
+            ta.record_decision("C", actor="x", action="approve",
+                               recommended={}, final={}, is_correction=False)
+        d = tb.record_decision("C", actor="y", action="approve",
+                               recommended={}, final={}, is_correction=False)
+        self.assertEqual(d.seq, 1)                 # B's first, not 4
+        self.assertEqual([x.seq for x in ta.decisions()], [1, 2, 3])
+        self.assertEqual(ta.verify(), [])
+        self.assertEqual(tb.verify(), [])
+        s.close()
+
+
+class DecisionChain(unittest.TestCase):
+    def setUp(self):
+        self.s = fresh()
+        self.s.create_tenant("acme", "Acme")
+        self.t = self.s.tenant("acme")
+
+    def tearDown(self):
+        self.s.close()
+
+    def test_chain_links_and_verifies(self):
+        d1 = self.t.record_decision("C-1", actor="maya", action="approve",
+                                    recommended={"decision": "pay"}, final={"decision": "pay"},
+                                    is_correction=False)
+        d2 = self.t.record_decision("C-1", actor="sam", action="edit",
+                                    recommended={"decision": "pay"}, final={"decision": "deny"},
+                                    is_correction=True, reason="late notice")
+        self.assertEqual(d1.seq, 1)
+        self.assertEqual(d2.prev_hash, d1.entry_hash)
+        self.assertEqual(self.t.verify(), [])
+        self.assertEqual(len(self.t.corrections()), 1)
+        self.assertEqual(self.t.decisions("C-1"), [d1, d2])
+
+    def test_tampering_breaks_the_chain(self):
+        self.t.record_decision("C-1", actor="maya", action="approve",
+                               recommended={"decision": "pay"}, final={"decision": "pay"},
+                               is_correction=False)
+        self.t.record_decision("C-1", actor="sam", action="approve",
+                               recommended={"decision": "pay"}, final={"decision": "pay"},
+                               is_correction=False)
+        # Edit a past row directly, as an attacker would, without fixing the hashes.
+        self.t.conn.execute(
+            "UPDATE decisions SET final = ? WHERE tenant_id = ? AND seq = 1",
+            ('{"decision": "deny"}', "acme"))
+        self.t.conn.commit()
+        problems = self.t.verify()
+        self.assertTrue(problems)
+        self.assertTrue(any("seq 1" in p or "decision 1" in p for p in problems))
+
+
+class Seeding(unittest.TestCase):
+    def test_seeds_the_example_claims_idempotently(self):
+        s = fresh()
+        first = seed_examples(s)
+        self.assertGreaterEqual(first["claims"], 5)      # the five practice claims, at least
+        self.assertGreater(first["documents"], 0)
+        t = s.tenant(first["tenant"])
+        self.assertEqual(len(t.list_claims()), first["claims"])
+        # A claim keeps its rich shape.
+        roof = next((c for c in t.list_claims() if "ROOF" in c.claim_id.upper()), None)
+        self.assertIsNotNone(roof)
+        self.assertIn("policy", roof.data)
+        # Re-seeding replaces, doesn't duplicate.
+        second = seed_examples(s)
+        self.assertEqual(second["claims"], first["claims"])
+        self.assertEqual(len(t.list_claims()), first["claims"])
+        s.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

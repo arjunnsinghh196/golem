@@ -25,6 +25,10 @@ class ProviderError(GolemError):
     """A model-provider call failed (network, HTTP error, unusable response)."""
 
 
+class StoreError(GolemError):
+    """The data store couldn't do what was asked: an unknown tenant, a broken chain, a bad URL."""
+
+
 class ExtractionError(ProviderError):
     """Reading facts from a claim's documents failed."""
 

@@ -40,3 +40,10 @@ engine/data/audit/
 
 # Uploaded claim documents (read through the workbench) stay local, never in git.
 engine/data/claims/uploads/
+
+# The data store holds claim and decision data: it stays local, never in git.
+engine/data/*.db
+engine/data/*.db-journal
+engine/data/*.db-wal
+engine/data/*.sqlite
+engine/data/*.sqlite3

@@ -198,7 +198,8 @@ read fresh each call, so a test can patch the environment and see the change. Th
 | `GOLEM_GROQ_MODEL` / `GOLEM_ANTHROPIC_MODEL` | model ids | `openai/gpt-oss-120b` / `claude-opus-5-5` |
 | `GOLEM_GROQ_MAX_RETRIES` / `GOLEM_GROQ_MAX_WAIT` | 429 backoff | `5` / `65`s |
 | `GOLEM_LOG_LEVEL` / `GOLEM_LOG_FORMAT` | logging level, `text` or `json` | `INFO` / `text` |
-| `GOLEM_AUDIT_LOG` | decision-log path | `data/audit/decisions.jsonl` |
+| `GOLEM_AUDIT_LOG` | decision-log path (the JSONL log) | `data/audit/decisions.jsonl` |
+| `GOLEM_DATABASE_URL` | data store, `sqlite:///<path>` or `sqlite:///:memory:` | `data/golem.db` |
 
 Errors the engine raises on purpose live in `golem/errors.py` under one base, `GolemError`
 (`ConfigError`, `DataError`, `ProviderError`, and `ExtractionError`/`GroqError`). Library code raises
@@ -206,6 +207,23 @@ these instead of `SystemExit`; the CLIs wrap `main` with `golem/cli.py`'s `cli_e
 clean one-line message and exit 2, and the web API maps them to 503 / 422 / 502. Logging goes
 through `golem/log.py` — the engine is silent on import (a `NullHandler`) and an app calls
 `configure_logging()` once to turn it on.
+
+### The data store
+
+`golem/store/` is the engine's database: claims, their documents, and the decision trail, in
+SQLite today and Postgres-ready by design (all SQL lives in that one package behind a `connect(url)`
+seam). Every row belongs to a **tenant** (an adjusting firm or TPA); you don't query for a tenant's
+data directly, you take a `TenantStore` that scopes every statement, so one firm can't read or write
+another's claims. The `decisions` table keeps the same hash chain the JSONL audit log uses (seq /
+`prev_hash` / `entry_hash`), so `TenantStore.verify()` proves the trail is intact. YAML stays the
+seed — the practice claims import into a tenant:
+
+```
+python -m golem.store --seed          # into data/golem.db, tenant "practice" (idempotent)
+```
+
+The store is the planned system of record; the workbench API still reads the YAML claims and writes
+the JSONL log today (wiring it through the store is the next step).
 
 ## How it works
 
@@ -258,6 +276,8 @@ golem/
   errors.py       GolemError and its kinds, raised instead of SystemExit
   log.py          logging setup; the engine is silent until an app turns it on
   cli.py          cli_entry: wraps a tool's main to report engine errors cleanly
+  store/          the database: claims, documents, decisions; tenant-scoped, Postgres-ready
+    models.py     the rows as dataclasses; seed.py: import the practice claims from YAML
   calendar.py     business days and Texas holidays
   deadlines.py    the deadline calculator and command line
   payout.py       replacement cost, depreciation, deductible, limits, holdback

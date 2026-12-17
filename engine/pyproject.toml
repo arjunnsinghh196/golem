@@ -42,6 +42,7 @@ golem-workfile = "golem.workfile:main"
 golem-retrieve = "golem.retrieve:main"
 golem-audit = "golem.audit:main"
 golem-review-sheet = "golem.review_sheet:main"
+golem-store = "golem.store.seed:main"
 
 [tool.setuptools.packages.find]
 include = ["golem*"]

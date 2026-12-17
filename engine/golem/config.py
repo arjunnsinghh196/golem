@@ -21,6 +21,8 @@ Environment variables
   GOLEM_TENANT          the tenant the workbench serves in dev mode, when no API keys are set (default: practice)
   GOLEM_API_KEYS        workbench API keys, "key1:tenantA,key2:tenantB". Each key scopes a request to
                         its tenant. Unset => dev mode: the API is open and serves GOLEM_TENANT only.
+  GOLEM_WEB_DIST        folder of the built frontend to serve alongside the API (default:
+                        <engine>/web/dist). The API serves it when that folder has an index.html.
 """
 
 from __future__ import annotations
@@ -73,6 +75,7 @@ class Settings:
     database_url: str
     tenant: str
     api_keys: dict[str, str]
+    web_dist: str | None
 
     @property
     def auth_enabled(self) -> bool:
@@ -109,6 +112,7 @@ class Settings:
             database_url=s("GOLEM_DATABASE_URL") or DEFAULT_DATABASE_URL,
             tenant=s("GOLEM_TENANT") or "practice",
             api_keys=_parse_api_keys(s("GOLEM_API_KEYS")),
+            web_dist=s("GOLEM_WEB_DIST"),
         )
 
 

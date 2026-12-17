@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getClaim, getQueue } from './api'
+import { getClaim, getQueue, ApiError } from './api'
+import { clearApiKey, getApiKey } from './auth'
 import type { QueueResponse, QueueRow, WorkFile } from './types'
 import TopNav from './components/TopNav'
 import type { Note } from './components/TopNav'
@@ -26,7 +27,9 @@ function toNotes(rows: QueueRow[]): Note[] {
 }
 
 export default function App() {
-  const [authed, setAuthed] = useState(false)
+  // Resume an authenticated session if a key is already held for this tab; open dev mode has none,
+  // so it starts at the sign-in screen's "open workbench" button.
+  const [authed, setAuthed] = useState(() => getApiKey() !== null)
   const [queue, setQueue] = useState<QueueResponse | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
   const [wf, setWf] = useState<WorkFile | null>(null)
@@ -35,9 +38,21 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [attentionOnly, setAttentionOnly] = useState(false)
 
+  const signOut = () => { clearApiKey(); setAuthed(false); setQueue(null); setOpenId(null); setWf(null); setError(null) }
+
+  // A rejected key (401) can only mean this session is no longer signed in: drop it and go back.
+  const onError = (e: unknown) => {
+    if (e instanceof ApiError && e.status === 401) {
+      signOut()
+      setError('Your session was rejected. Sign in again.')
+    } else {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
   useEffect(() => {
     if (!authed) return
-    getQueue(AS_OF).then(setQueue).catch((e) => setError(String(e.message ?? e)))
+    getQueue(AS_OF).then(setQueue).catch(onError)
   }, [authed])
 
   useEffect(() => {
@@ -47,7 +62,7 @@ export default function App() {
     setWf(null)
     getClaim(openId, AS_OF)
       .then(setWf)
-      .catch((e) => setError(String(e.message ?? e)))
+      .catch(onError)
       .finally(() => setLoading(false))
   }, [openId])
 
@@ -55,7 +70,6 @@ export default function App() {
 
   const home = () => { setOpenId(null); setWf(null); setError(null) }
   const open = (id: string) => { setSearch(''); setOpenId(id) }
-  const signOut = () => { setAuthed(false); setQueue(null); home() }
 
   if (!authed) return <Login onSignIn={() => setAuthed(true)} />
 

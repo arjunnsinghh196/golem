@@ -1,0 +1,21 @@
+# Keep the build context small and reproducible. The frontend is rebuilt in the image, and local
+# state (db, uploads, audit log, downloaded policy PDFs) must never go in.
+.git
+**/node_modules
+**/dist
+**/__pycache__
+**/*.pyc
+**/.venv
+**/venv
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/*.egg-info
+engine/data/golem.db
+engine/data/audit
+engine/data/claims/uploads
+engine/data/forms
+site/
+.env
+.env.*
+!engine/web/.env.example

@@ -101,6 +101,7 @@ def settlement_to_dict(s: po.Settlement) -> dict:
         if cov_id in s.coverages
     ]
     return {
+        "currency": s.currency,
         "deductible": _money(s.deductible),
         "deductible_note": s.deductible_note,
         "prior_payments": _money(s.prior_payments),

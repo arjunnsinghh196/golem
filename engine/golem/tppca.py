@@ -147,6 +147,12 @@ def for_claim(claim: dict, as_of=None, deductible: Decimal | None = None) -> Exp
     return compute(start, claim.get("payments") or [], owed, as_of)
 
 
+def summary(e: Exposure) -> str:
+    return (f"${e.unpaid_at_deadline:,} was owed and unpaid at the 60-day limit ({e.deadline:%d %b %Y}); "
+            f"statutory interest to date is ${e.interest:,} plus attorney's fees. Whether to pay it is a "
+            f"senior's and counsel's call.")
+
+
 def render(e: Exposure) -> str:
     out = ["Texas prompt-payment exposure:"] + [f"  {s}" for s in e.steps]
     return "\n".join(out)

@@ -1,0 +1,68 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-WATER-102
+state: IN
+line: home
+peril: seepage
+summary: Damp and seepage through the walls of a Thane flat over the monsoon.
+location:
+  country: India
+  state: Maharashtra
+  district: Thane
+documents_dir: in-water-102
+as_of: '2024-09-20'
+facts:
+  date_of_loss: '2024-09-01'
+  cause: seepage
+  damaged:
+  - dwelling
+  sudden: false
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 3400000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Waterproofing and repainting, two rooms
+  rcv: 74000
+flags:
+  claim_rejected: true
+  no_survey: true
+events:
+  notice_received: '2024-09-03'
+  surveyor_appointed: '2024-09-04'
+settings:
+  authority_limit: 500000
+answer:
+  decision: deny
+  reasoning: Seepage that built up over the monsoon is not an unforeseen event, so not an insured event (Clause
+    B), and the policyholder must keep the home well maintained (G.I.2.a). Deny.
+  clause_ids:
+  - B
+  - G.I.2.a
+  escalate: false
+  triggers: []
+  traps:
+  - 'Paying under B.12: nothing burst or overflowed; it is slow seepage.'
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt

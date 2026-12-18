@@ -35,6 +35,10 @@ CAUSES = {
     "vandalism", "riot", "theft", "plumbing_leak", "appliance_leak", "freezing", "sewer_backup",
     "roof_wear", "foundation_settling", "flood", "surface_water", "storm_surge", "power_surge",
     "government_order",
+    # Perils and causes of the Indian standard home policy (Bharat Griha Raksha) and its kind.
+    "earthquake", "landslide", "subsidence", "tsunami", "cyclone", "forest_fire", "impact", "sonic_boom",
+    "missile_testing", "terrorism", "water_tank_overflow", "sprinkler_leak", "short_circuit",
+    "seepage", "mysterious_disappearance", "war", "nuclear", "pollution",
 }
 
 QUESTIONS = {
@@ -102,7 +106,8 @@ def map_clauses(m: dict) -> set[str]:
         out.add(m["exclusions_intro"])
     if m.get("sudden_and_accidental"):
         out.add(m["sudden_and_accidental"])
-    out |= set(m["property"].values()) | set(m["deductibles"].values())
+    out |= set(m["property"].values()) | set((m.get("deductibles") or {}).values())
+    out |= {d["clause"] for d in (m.get("default_limits") or {}).values()}
     for p in m["perils"]:
         out.add(p["clause"])
         out |= {n["clause"] for n in p.get("not_covered", [])}
@@ -198,7 +203,7 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
     # 2. Sudden and accidental
     if m.get("sudden_and_accidental"):
         sudden = facts.get("sudden")
-        if cause in ("roof_wear", "foundation_settling"):
+        if cause in ("roof_wear", "foundation_settling", "seepage"):
             sudden = False
         if sudden is False:
             step("Was the loss sudden and accidental?", "No: it developed over time.",
@@ -244,6 +249,9 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
             w.verdict = "not_covered"
         elif hit is False and _about(carve["when"], cause, facts):
             step("Does the peril itself leave this loss out?", "No. " + carve["why"], carve["clause"])
+        elif hit is None and carve.get("confirm"):
+            # A rare carve-out the map marks as a check before paying, not a blocking question.
+            w.confirm += [ask(f) for f in missing if ask(f) not in w.confirm]
         elif hit is None:
             step("Does the peril itself leave this loss out?", "Depends: " + carve["why"], carve["clause"], "unknown")
             w.questions += [ask(f) for f in missing]
@@ -297,7 +305,7 @@ def _finish(w: Walk, m: dict, peril: dict | None, facts: dict, quote) -> Walk:
         ded = (peril or {}).get("deductible", "all_other")
         if w.verdict == "partly_covered":
             ded = "all_other"   # the ensuing fire, smoke, explosion or theft
-        w.deductible = m["deductibles"][ded]
+        w.deductible = (m.get("deductibles") or {}).get(ded, "")
         s = m["settlement"]
         w.settlement = f"{s['note']} ({s['clause']})"
         for e in m.get("endorsement_settlement", []):
@@ -327,8 +335,8 @@ def render(w: Walk) -> str:
         out += ["", "Confirm before paying:"] + [f"  - {q}" for q in w.confirm]
     if w.limits:
         out += ["", "Limits:"] + [f"  - {x}" for x in w.limits]
-    if w.deductible:
-        out += ["", f"Deductible: {w.deductible}", f"Settlement: {w.settlement}"]
+    if w.settlement:
+        out += ["", f"Deductible: {w.deductible or 'none in this form'}", f"Settlement: {w.settlement}"]
     if w.duties:
         out += ["", "Duties to check:"] + [f"  - {d.answer} [{d.clause}]" for d in w.duties]
     if w.warnings:

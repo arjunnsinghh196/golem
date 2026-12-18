@@ -26,8 +26,8 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from golem import deadlines as dl
+    from golem import irdai, tppca
     from golem import payout as po
-    from golem import tppca
     from golem import weather as wx
     from golem.reason.coverage import Walk
     from golem.reason.facts import Extraction
@@ -74,7 +74,7 @@ def _dedupe(seq):
 def assess(walk: Walk | None = None, extraction: Extraction | None = None,
            deadlines: list[dl.Deadline] | None = None, settlement: po.Settlement | None = None,
            authority: float | None = None, weather: wx.WeatherCheck | None = None,
-           exposure: tppca.Exposure | None = None) -> Escalation:
+           exposure: tppca.Exposure | irdai.Exposure | None = None) -> Escalation:
     """Weigh the signals from a worked file into one escalation call. Every argument is optional,
     so the same logic serves the eval (which has only a Walk) and the full worksheet."""
     e = Escalation()
@@ -137,17 +137,15 @@ def assess(walk: Walk | None = None, extraction: Extraction | None = None,
                 f"authority (${authority:,.0f}).", []))
 
     if exposure is not None and exposure.exposed:
-        e.triggers.append(Trigger(
-            "statutory_interest", MUST,
-            f"${exposure.unpaid_at_deadline:,} was owed and unpaid at the 60-day limit "
-            f"({exposure.deadline:%d %b %Y}); statutory interest to date is ${exposure.interest:,} plus "
-            f"attorney's fees. Whether to pay it is a senior's and counsel's call.",
-            list(exposure.cites)))
+        from golem import irdai as _irdai  # noqa: PLC0415
+        from golem import tppca as _tppca  # noqa: PLC0415
+        detail = exposure.summary() if isinstance(exposure, _irdai.Exposure) else _tppca.summary(exposure)
+        e.triggers.append(Trigger("statutory_interest", MUST, detail, list(exposure.cites)))
 
     if weather is not None and weather.status == "no_record" and not (walk and walk.verdict == "not_covered"):
         e.triggers.append(Trigger(
             "weather_unconfirmed", SHOULD,
-            f"NOAA has no {weather.cause} report for {weather.county} County within {weather.window_days} "
+            f"{weather.source} has no {weather.cause} report for {weather.area} within {weather.window_days} "
             f"days of the loss; get a weather report for the address before paying.", []))
 
     return e

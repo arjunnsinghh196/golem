@@ -125,6 +125,7 @@ def known_events(rules: dict) -> set[str]:
                 names.add(v["trigger"])
         if "extension" in r:
             names.add(r["extension"]["trigger"])
+        names |= {t["event"] for t in r.get("trigger_any", [])}
     return names
 
 
@@ -264,11 +265,24 @@ def compute(claim: Claim, as_of: date) -> list[Deadline]:
         if rule.get("only_if") and not claim.flags.get(rule["only_if"]):
             d.status = "not_applicable"
             continue
-        if rule.get("skip_if") and claim.flags.get(rule["skip_if"]):
+        skips = rule.get("skip_if") or []
+        if any(claim.flags.get(f) for f in ([skips] if isinstance(skips, str) else skips)):
             d.status = "not_applicable"
             continue
 
         d.trigger_date = claim.events.get(trigger)
+        # "Within 7 days of the survey report, or of 15 days after the surveyor was appointed,
+        # whichever is earlier": the clock starts at the earliest of several events.
+        if rule.get("trigger_any"):
+            options = [(claim.events[t["event"]] + timedelta(days=t.get("after_days", 0)), t)
+                       for t in rule["trigger_any"] if claim.events.get(t["event"])]
+            if options:
+                start_on, chosen = min(options, key=lambda o: o[0])
+                d.trigger_date = start_on
+                if chosen["event"] != trigger or chosen.get("after_days"):
+                    d.adjustments.append(
+                        f"The clock started {start_on:%d %b}: {chosen.get('after_days', 0)} days after "
+                        f"'{_label(chosen['event'])}', the earlier of the events that start it.")
         if d.trigger_date is None:
             d.status = "waiting"
             continue
@@ -357,7 +371,7 @@ def compute(claim: Claim, as_of: date) -> list[Deadline]:
 # Command line
 
 
-STATE_NAMES = {"TX": "Texas", "FL": "Florida"}
+STATE_NAMES = {"TX": "Texas", "FL": "Florida", "IN": "India (IRDAI)"}
 
 
 def _fmt(d: date | None) -> str:
@@ -407,6 +421,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("claim", help="path to a claim YAML file")
     p.add_argument("--as-of", help="date to measure from, YYYY-MM-DD (default: today)")
     args = p.parse_args(argv)
+    from golem.cli import utf8_console  # noqa: PLC0415
+    utf8_console()
     as_of = date.fromisoformat(args.as_of) if args.as_of else date.today()
     claim = Claim.load(args.claim)
     print(render(claim, as_of, compute(claim, as_of)))

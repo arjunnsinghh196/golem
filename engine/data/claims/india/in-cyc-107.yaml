@@ -1,0 +1,67 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-CYC-107
+state: IN
+line: home
+peril: cyclone
+summary: 'A kutcha house near Jakhau destroyed by Biparjoy: a total loss.'
+location:
+  country: India
+  state: Gujarat
+  district: Kutch
+documents_dir: in-cyc-107
+as_of: '2023-07-20'
+facts:
+  date_of_loss: '2023-06-16'
+  cause: cyclone
+  damaged:
+  - dwelling
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 600000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: 'Total loss: rebuild mud-and-thatch house'
+  rcv: 720000
+events:
+  notice_received: '2023-06-17'
+  surveyor_appointed: '2023-06-18'
+  survey_report_received: '2023-06-29'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 600000.0
+  reasoning: 'The house was destroyed (B.5). A total loss pays the building sum insured, Rs 6,00,000 (C.5.d); the
+    higher rebuild estimate is not paid. Over the Rs 5 lakh authority: a senior signs.'
+  clause_ids:
+  - B.5
+  escalate: true
+  triggers:
+  - over_authority
+grounded_in:
+- IMD record IMD-2023-BIPARJOY-KUTCH-W
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

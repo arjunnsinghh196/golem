@@ -15,6 +15,12 @@ Statute text the rule files cite. Each file starts with where it came from and w
 | `fl-statutes-627.70131.txt` | Florida claim acknowledgement, investigation, pay or deny | Official 2026 text |
 | `fl-statutes-683.01.txt` | Florida legal holidays (reference only; Florida deadlines count calendar days) | Official 2026 text |
 | `fl-statutes-627.7011.txt` | Florida replacement cost: first payment at least ACV less deductible; no holdback on a total loss | Official 2026 text |
+| `irdai-master-circular-pphi-2024-extract.txt` | India: IRDAI Master Circular on Protection of Policyholders' Interests, 2024 (IRDAI/PP&GR/CIR/MISC/117/9/2024), Part C sections V–VI and Ch. VII para 25 | Official text, from irdai.gov.in |
+
+**India: the RBI Bank Rate.** `golem/rules/in.yaml` holds the Bank Rate (= the MSF rate) with the
+date each rate took effect, for interest under the IRDAI circular. Check it against RBI's policy
+statements before relying on it, and add each new rate when the MPC changes it. `bank_rate_checked`
+records when it was last checked.
 
 **Still to collect for the coverage walk (Achievement 1):**
 - Texas Insurance Code ch. 541 (unfair practices) and the TDI claim rules in 28 TAC ch. 21.
@@ -47,6 +53,14 @@ Carriers file their policy forms with each state. The filings are public.
   - The other TFPA endorsements (liability, community property, animals), which the property walk
     doesn't use.
   - Florida Citizens HO-3: Citizens does not post its form.
+- **India:** `nia-bgr-2021`, the Bharat Griha Raksha standard wording as filed by New India
+  Assurance (`policies/in/`, `parser: bgr`).
+  - IRDAI made this a standard product, so other insurers' Bharat Griha Raksha wordings should
+    follow the same clauses. Copies from Digit, IFFCO Tokio, Tata AIG, SBI General and Universal
+    Sompo were downloaded, but not yet compared clause by clause: check one before using this map
+    for another insurer.
+  - Known issue: in B.6 and B.14 the two table columns interleave in the quoted text. The
+    addresses are right.
 
 ## weather/: NOAA storm records
 
@@ -61,6 +75,16 @@ It was built by `tools/noaa/extract.py` from these NCEI files (sha256):
 
 It is incomplete: NOAA has no Harris County entry for Hurricane Beryl (8 Jul 2024). So a missing
 record is a reason to order a weather report, never to deny.
+
+`imd-events-in.csv` has the same columns and holds India Meteorological Department records, entered
+by hand. Each row cites its IMD document and page:
+- **Cyclone Michaung (Dec 2023):** 24-hour rainfall to 0830 IST on 4 Dec in Chennai, Tiruvallur,
+  Chengalpattu and Kancheepuram, and wind at Nellore and Bapatla. From IMD press releases and the
+  RSMC bulletins.
+- **Cyclone Biparjoy (June 2023):** wind and rain at landfall in Kutch, Devbhumi Dwarka and
+  Jamnagar. From IMD's review in Mausam 75(3), July 2024.
+- Areas are districts (`area_type: D`); magnitudes are in cm or kmph.
+- It covers named events only, so "no record" in India means ask for the district weather record.
 
 ## Court decisions
 
@@ -84,6 +108,8 @@ Read the full opinions before relying on them.
 - **How many:** 60 to start (water, wind, hail, theft; Texas and Florida).
 - **The test set:** as soon as 60 exist, move 30 at random into `claims/heldout/` and **never use
   them while building**. They only ever go through `golem/eval`. Record the split date here.
+- `india/` holds 33 Indian home claims under Bharat Griha Raksha, with real IMD weather and the
+  IRDAI timelines (see `claims/india/README.md`).
 - `examples/` holds demo claims for the deadline tool. Their facts are illustrative and their
   answers are not reviewed.
 

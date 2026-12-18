@@ -85,6 +85,7 @@ ignore = [
 "tests/*" = ["E501", "E731"]   # test fixtures embed long claim text and terse lambdas
 "tools/practice/*" = ["E501"]
 "tools/grounded/*" = ["E501"]  # the practice-claim generator holds long document prose
+"tools/india/*" = ["E501"]     # likewise, the Indian claims
 
 # --- Types ------------------------------------------------------------------
 [tool.mypy]

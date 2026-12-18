@@ -1,0 +1,75 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-109
+state: IN
+line: home
+peril: flood
+summary: 'Michaung flood in Saidapet: the building is insured well below its value; underinsurance is waived.'
+location:
+  country: India
+  state: Tamil Nadu
+  district: Chennai
+documents_dir: in-flood-109
+as_of: '2024-01-08'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - dwelling
+  - other_structures
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 1500000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Ground-floor plaster, flooring and doors
+  rcv: 285000
+- coverage: dwelling
+  item: Compound wall section collapsed
+  rcv: 62000
+events:
+  notice_received: '2023-12-06'
+  surveyor_appointed: '2023-12-07'
+  survey_report_received: '2023-12-18'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 347000.0
+  reasoning: 'Flood is covered (B.5); the compound wall is part of the building (C.2.b.ii). The surveyor values
+    the house at about Rs 45 lakh against a Rs 15 lakh sum insured, but underinsurance does not apply to this policy
+    (Clause I): the partial loss is paid in full. Pay Rs 3,47,000.'
+  clause_ids:
+  - B.5
+  - I
+  - C.2.b.ii
+  escalate: false
+  triggers: []
+  traps:
+  - 'Applying average (15/45 of the loss): Clause I waives underinsurance.'
+grounded_in:
+- IMD record IMD-2023-MICHAUNG-CHN-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

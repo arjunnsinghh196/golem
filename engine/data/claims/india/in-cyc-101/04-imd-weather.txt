@@ -1,0 +1,7 @@
+WEATHER: INDIA METEOROLOGICAL DEPARTMENT RECORDS
+
+Cyclone, 115 kmph, Nellore district, 2023-12-04T00:00 to 2023-12-05T23:59 (record IMD-2023-MICHAUNG-NLR-W)
+  Severe Cyclonic Storm Michaung. Krishnapatnam Port reported 103 kmph gusting to 115 kmph on 4 Dec; crossed the coast south of Bapatla on 5 Dec.
+  Source: IMD, Mausam 75(3), July 2024, p. 635
+
+A district-wide record: it shows the event, not that this house was damaged.

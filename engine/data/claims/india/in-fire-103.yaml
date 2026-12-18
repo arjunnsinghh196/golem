@@ -1,0 +1,80 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FIRE-103
+state: IN
+line: home
+peril: short_circuit
+summary: An air-conditioner short-circuited in Dwarka (Delhi) and the fire spread to the bedroom.
+location:
+  country: India
+  state: Delhi
+  district: South West Delhi
+documents_dir: in-fire-103
+as_of: '2024-06-25'
+facts:
+  date_of_loss: '2024-06-02'
+  cause: short_circuit
+  ensuing:
+  - fire
+  damaged:
+  - dwelling
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 3800000
+    personal_property: 700000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: personal_property
+  item: Split air-conditioner (origin of the fire)
+  rcv: 48000
+  special_limit: electrical_breakdown
+- coverage: dwelling
+  item: Bedroom ceiling, wiring, paint
+  rcv: 84000
+- coverage: personal_property
+  item: Bed, wardrobe and clothes burnt
+  rcv: 71000
+events:
+  notice_received: '2024-06-02'
+  surveyor_appointed: '2024-06-03'
+  survey_report_received: '2024-06-11'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay_in_part
+  amount: 155000.0
+  reasoning: 'F.5 excludes the air-conditioner that short-circuited, but only that machine: the fire that spread
+    from it is covered under B.1. Pay the bedroom and its contents, Rs 1,55,000, and not the AC.'
+  clause_ids:
+  - F.5
+  - B.1
+  escalate: false
+  triggers:
+  - partly_covered
+  traps:
+  - 'Denying it all under F.5: the exclusion is only for the machine itself.'
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 05-fire-brigade-report.txt

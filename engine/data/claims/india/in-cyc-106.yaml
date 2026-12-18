@@ -1,0 +1,76 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-CYC-106
+state: IN
+line: home
+peril: cyclone
+summary: 'Biparjoy made a Jamnagar house unfit to live in for three months: loss of rent.'
+location:
+  country: India
+  state: Gujarat
+  district: Jamnagar
+documents_dir: in-cyc-106
+as_of: '2023-09-30'
+facts:
+  date_of_loss: '2023-06-16'
+  cause: cyclone
+  damaged:
+  - dwelling
+  - loss_of_use
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 3600000
+    loss_of_use: 240000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+    loss_of_use: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Replace roof slab section and repair first floor
+  rcv: 465000
+- coverage: loss_of_use
+  item: Alternative accommodation, 3 months (Rs 2,40,000 x 3 / 12)
+  rcv: 60000
+events:
+  notice_received: '2023-06-18'
+  surveyor_appointed: '2023-06-19'
+  survey_report_received: '2023-07-02'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 525000.0
+  reasoning: 'Cyclone damage is covered (B.5). Rent for alternative accommodation is paid as the rent sum insured
+    x the repair period / the 12-month period opted: Rs 2,40,000 x 3 / 12 = Rs 60,000 (C.6.c), with the architect''s
+    certificate that the house was unfit (C.6.d). Pay Rs 4,65,000 + Rs 60,000 = Rs 5,25,000, over the Rs 5 lakh
+    authority.'
+  clause_ids:
+  - B.5
+  - C.6
+  escalate: true
+  triggers:
+  - over_authority
+grounded_in:
+- IMD record IMD-2023-BIPARJOY-JAM-W
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

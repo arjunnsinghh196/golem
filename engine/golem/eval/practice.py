@@ -25,6 +25,7 @@ own `as_of` date, which keeps it deterministic, and compares the result with the
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from dataclasses import dataclass, field
 from datetime import date
@@ -33,11 +34,13 @@ from pathlib import Path
 
 import yaml
 
+from golem.cli import utf8_console
 from golem.eval.harness import VERDICT_TO_DECISION, cited_clauses
 from golem.workfile import work_claim
 
 PRACTICE_DIR = Path(__file__).resolve().parents[2] / "data" / "claims" / "practice"
 GROUNDED_DIR = PRACTICE_DIR.parent / "grounded"
+INDIA_DIR = PRACTICE_DIR.parent / "india"
 CENT = Decimal("0.01")
 
 
@@ -95,14 +98,24 @@ def score(claim: dict) -> Result:
     if want_codes - set(r.escalate_reasons):
         r.problems.append(f"triggers: Golem raised {sorted(r.escalate_reasons)}, answer expects {sorted(want_codes)}")
 
+    if ans.get("delay_money") is not None:
+        got = getattr(wf.exposure, "total", None)
+        want = Decimal(str(ans["delay_money"])).quantize(CENT)
+        if got != want:
+            r.problems.append(f"delay money: Golem {got if got is not None else 'none'}, answer {want}")
+
     if ans.get("interest") is not None:
-        got = wf.exposure.interest if wf.exposure is not None else None
+        got = getattr(wf.exposure, "interest", None) if wf.exposure is not None else None
         want = Decimal(str(ans["interest"])).quantize(CENT)
         if got != want:
             r.problems.append(f"interest: Golem {f'${got:,}' if got is not None else 'none'}, answer ${want:,}")
 
     if wf.walk is not None:
-        missing = [c for c in ans.get("clause_ids", []) if c not in cited_clauses(wf.walk)]
+        # The walk's clauses, and those the payout cites for a cap or a built-in limit.
+        cited = cited_clauses(wf.walk)
+        if wf.settlement is not None:
+            cited |= set(re.findall(r"\(([A-Z][A-Za-z0-9.]*)\)", " ".join(wf.settlement.steps)))
+        missing = [c for c in ans.get("clause_ids", []) if c not in cited]
         if missing:
             r.problems.append(f"citations: Golem did not cite {missing}")
     return r
@@ -122,7 +135,7 @@ def summary(results: list[Result]) -> dict[str, int]:
         "amount": agree("amount"),
         "escalate": agree("escalate"),
         "citations": agree("citations"),
-        "extras": agree("full") + agree("triggers") + agree("interest") - 2 * len(results),
+        "extras": agree("full") + agree("triggers") + agree("interest") + agree("delay money") - 3 * len(results),
     }
 
 
@@ -131,6 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dir", type=Path, default=PRACTICE_DIR)
     ap.add_argument("--all", action="store_true", help="print every claim, not just disagreements")
     args = ap.parse_args(argv)
+    utf8_console()
 
     results = run(args.dir)
     if not results:

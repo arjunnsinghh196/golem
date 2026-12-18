@@ -1,0 +1,79 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-OMB-101
+state: IN
+line: home
+peril: flood
+summary: A Michaung contents claim rejected, then awarded by the Ombudsman, and paid 15 days late.
+location:
+  country: India
+  state: Tamil Nadu
+  district: Chennai
+documents_dir: in-omb-101
+as_of: '2024-08-20'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    personal_property: 250000
+  settlement:
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: personal_property
+  item: 'Ombudsman award: contents damaged by flood'
+  rcv: 140000
+flags:
+  claim_rejected: true
+events:
+  notice_received: '2023-12-08'
+  surveyor_appointed: '2023-12-09'
+  survey_report_received: '2023-12-20'
+  decision_sent: '2023-12-26'
+  award_received: '2024-07-01'
+  award_paid: '2024-08-15'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 140000.0
+  reasoning: 'The insurer rejected for want of documents, which the circular forbids (V.2.i); the Ombudsman awarded
+    Rs 1,40,000 on 1 Jul 2024. It had to be paid within 30 days (VI.4.i) but was paid on 15 Aug, 15 days late: Rs
+    5,000 a day, Rs 75,000, is payable to the complainant (VI.4.ii), on top of penal interest under the Ombudsman
+    Rules, which a senior works out with the award.'
+  clause_ids:
+  - B.5
+  escalate: true
+  triggers:
+  - missed_deadline
+  - statutory_interest
+  traps:
+  - 'Rejecting for want of documents: IRDAI forbids it (V.2.i).'
+  - Paying the award without the Rs 5,000-a-day penalty for the delay.
+  delay_money: 75000.0
+grounded_in:
+- IRDAI Master Circular 2024, Part C, V.2.i and VI.4; Insurance Ombudsman Rules, 2017, r. 17
+- IMD record IMD-2023-MICHAUNG-CHN-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

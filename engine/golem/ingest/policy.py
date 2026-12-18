@@ -264,7 +264,11 @@ def fetch(form_id: str) -> dict[str, Clause]:
         # An endorsement's clauses and their words live in golem/rules/endorsements/; the text
         # extracted here is what tests check those words against.
         return {}
-    clauses = parse(txt.read_text(encoding="utf-8"))
+    if f.get("parser") == "bgr":
+        from golem.ingest import bgr  # noqa: PLC0415  (bgr imports Clause from here)
+        clauses = bgr.parse(txt.read_text(encoding="utf-8"), f.get("strip"))
+    else:
+        clauses = parse(txt.read_text(encoding="utf-8"))
     js.write_text(json.dumps({a: asdict(c) for a, c in clauses.items()}, indent=1), encoding="utf-8")
     return clauses
 

@@ -1,0 +1,12 @@
+POLICY SCHEDULE (practice file: a fictional policy, not issued by any insurer)
+Policy wording: Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+Policy number: BGR-PR-6794167
+Insured: Shanthi Gopal
+Risk location: 44 Jones Road, Saidapet, Chennai district, Tamil Nadu
+Period: 01 Apr 2023 to 30 Mar 2024
+
+Home Building, sum insured (declared cost of construction): Rs 15,00,000.00
+Home Contents: built-in cover (20% of the building sum insured, at most Rs 10 lakh; Clause D.2.b)
+Optional cover for Valuable Contents: not opted
+Excess: nil
+Waiver of underinsurance: applies (Clause I)

@@ -1,0 +1,7 @@
+WEATHER: INDIA METEOROLOGICAL DEPARTMENT RECORDS
+
+Cyclone, 111 kmph, Jamnagar district, 2023-06-15T12:00 to 2023-06-16T06:00 (record IMD-2023-BIPARJOY-JAM-W)
+  Extremely Severe Cyclonic Storm Biparjoy. Sikka reported 111 kmph at landfall.
+  Source: IMD, Mausam 75(3), July 2024, p. 627
+
+A district-wide record: it shows the event, not that this house was damaged.

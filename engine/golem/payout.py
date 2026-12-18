@@ -30,6 +30,8 @@ from pathlib import Path
 import yaml
 
 from golem import endorsements as endorse
+from golem.cli import utf8_console
+from golem.currency import localize
 
 CENT = Decimal("0.01")
 COVERAGES = ("A", "B", "C", "D", "LO")
@@ -66,11 +68,24 @@ def _form_coverage_labels(form_id: str) -> dict[str, str]:
 
 @dataclass(frozen=True)
 class SpecialLimit:
-    """A per-loss cap on one category of personal property, from the form (e.g. $500 for theft of
-    jewelry). It caps the category's total; it never raises the coverage limit."""
-    amount: Decimal
+    """A per-loss cap on one category of property, from the form: a fixed amount (e.g. $500 for theft
+    of jewelry; 0 for property the form doesn't cover) or a share of the rest of the claim (e.g.
+    architects' fees up to 5% of the claim amount). It caps the category's total; it never raises
+    the coverage limit."""
+    amount: Decimal | None
     clause: str
     what: str
+    percent_of_claim: Decimal | None = None
+
+    def cap(self, rest_of_claim: Decimal) -> Decimal:
+        if self.percent_of_claim is not None:
+            return money(rest_of_claim * self.percent_of_claim / 100)
+        return self.amount if self.amount is not None else Decimal(0)
+
+    def describe(self) -> str:
+        if self.percent_of_claim is not None:
+            return f"{self.percent_of_claim:g}% of the rest of the claim"
+        return f"${self.amount:,} per loss"
 
 
 def _form_map(form_id: str) -> dict:
@@ -83,8 +98,13 @@ def _form_special_limits(form_id: str) -> dict[str, SpecialLimit]:
     if not path.exists():
         return {}
     m = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return {k: SpecialLimit(money(v["amount"]), str(v["clause"]), str(v.get("what", k)))
-            for k, v in (m.get("special_limits") or {}).items()}
+    out = {}
+    for k, v in (m.get("special_limits") or {}).items():
+        pct = v.get("percent_of_claim")
+        out[k] = SpecialLimit(money(v["amount"]) if v.get("amount") is not None else None,
+                              str(v["clause"]), " ".join(str(v.get("what", k)).split()),
+                              Decimal(str(pct)) if pct is not None else None)
+    return out
 
 
 FL_INITIAL_PAYMENT = "Fla. Stat. s. 627.7011(3)(a)"
@@ -154,6 +174,7 @@ class Policy:
     peril_paid_this_period: Decimal = Decimal(0)
     notes: list[tuple[str, str]] = field(default_factory=list)   # (coverage, text)
     issues: list[str] = field(default_factory=list)
+    currency: str = "USD"
 
     @classmethod
     def from_dict(cls, d: dict) -> Policy:
@@ -217,6 +238,30 @@ class Policy:
                                       f"is listed, but the claim says {basis}. Check the declarations page.")
         rc_dw = d.get("dwelling_replacement_cost")
 
+        fm = _form_map(form) if form else {}
+        if amount == 0 and "deductibles" in fm and not fm["deductibles"]:
+            note = "None: the form has no deductible."
+        # A cover the form builds in when none is declared (BGR: contents at 20% of the building
+        # sum insured, at most Rs 10 lakh, when both are insured).
+        for key, rule in (fm.get("default_limits") or {}).items():
+            cov, base = ALIASES.get(key, key), ALIASES.get(rule["percent_of"], rule["percent_of"])
+            if cov not in limits and base in limits:
+                amt = money(limits[base] * Decimal(str(rule["percent"])) / 100)
+                if rule.get("max") is not None:
+                    amt = min(amt, money(rule["max"]))
+                limits[cov] = amt
+                notes.append((cov, f"No {labels[cov]} sum insured declared: the built-in cover is "
+                                   f"{rule['percent']}% of the {labels[base]} sum insured"
+                                   + (f", at most ${money(rule['max']):,}" if rule.get("max") is not None else "")
+                                   + f", so ${amt:,} ({rule['clause']})."))
+        special = _form_special_limits(form) if form else {}
+        # The schedule can set a category's amount (the agreed value of an optional cover).
+        for cat, amt in (d.get("special_limits") or {}).items():
+            if cat not in special:
+                raise ValueError(f"policy.special_limits names {cat!r}, which the form doesn't list")
+            sp = special[cat]
+            special[cat] = SpecialLimit(money(amt), sp.clause, sp.what, None)
+
         return cls(
             limits=limits,
             settlement=settlement,
@@ -225,7 +270,7 @@ class Policy:
             deductible_order=tuple(ALIASES.get(c, c) for c in d.get("deductible_applies_to", ("A", "B", "C"))),
             deductible_before_limit=bool(d.get("deductible_before_limit", True)),
             coverage_labels=labels,
-            special_limits=_form_special_limits(d["form"]) if d.get("form") else {},
+            special_limits=special,
             endorsements=ends,
             acv_items=(end_s or {}).get("acv_items"),
             insurance_to_value=(end_s or {}).get("insurance_to_value"),
@@ -234,6 +279,7 @@ class Policy:
             peril_paid_this_period=money(d.get("peril_paid_this_period") or 0),
             notes=notes,
             issues=issues,
+            currency=str(fm.get("currency") or d.get("currency") or "USD"),
         )
 
 
@@ -270,6 +316,7 @@ class Settlement:
     steps: list[str] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     coverage_labels: dict[str, str] = field(default_factory=lambda: dict(COVERAGE_NAMES))
+    currency: str = "USD"
 
     @property
     def pay_now(self) -> Decimal:
@@ -431,6 +478,15 @@ def settle(
                 raise ValueError(f"{it.description!r} names the special limit {it.special_limit!r}, "
                                  f"which the policy form doesn't list")
             groups.setdefault((it.coverage, it.special_limit), []).append(it)
+    # A share-of-claim cap is measured against the coverage's lines that carry no special limit.
+    rest_now: dict[str, Decimal] = {c: Decimal(0) for c in res}
+    rest_full: dict[str, Decimal] = {c: Decimal(0) for c in res}
+    for it in items:
+        if not it.special_limit:
+            n, f = _bases(_item_basis(policy, it, res[it.coverage].settlement), it.rcv, it.depreciation,
+                          it.depreciation if not it.recoverable else Decimal(0))
+            rest_now[it.coverage] += n
+            rest_full[it.coverage] += f
     for (cov, cat), group in groups.items():
         spl = policy.special_limits[cat]
         kind = res[cov].settlement
@@ -439,13 +495,20 @@ def settle(
             n, f = _bases(kind, it.rcv, it.depreciation, it.depreciation if not it.recoverable else Decimal(0))
             now_cat += n
             full_cat += f
-        over_now, over_full = max(Decimal(0), now_cat - spl.amount), max(Decimal(0), full_cat - spl.amount)
+        cap_now, cap_full = spl.cap(rest_now[cov]), spl.cap(rest_full[cov])
+        over_now, over_full = max(Decimal(0), now_cat - cap_now), max(Decimal(0), full_cat - cap_full)
         now_basis[cov] -= over_now
         full_basis[cov] -= over_full
         if over_now or over_full:
+            if spl.percent_of_claim is not None:
+                cap_text = f"{spl.percent_of_claim:g}% of the ${rest_full[cov]:,} claim, ${cap_full:,}"
+            elif not cap_full:
+                cap_text = "nothing: not covered"
+            else:
+                cap_text = f"${cap_full:,} per loss"
             special_steps.append((cov,
-                f"Special limit, {spl.what}: ${max(now_cat, full_cat):,} claimed, capped at ${spl.amount:,} "
-                f"per loss ({spl.clause}); ${max(over_now, over_full):,} is not paid."))
+                f"Limit on {spl.what}: ${max(now_cat, full_cat):,} claimed, capped at {cap_text} "
+                f"({spl.clause}); ${max(over_now, over_full):,} is not paid."))
 
     ded_now = _apply_deductible(now_basis, policy.deductible, policy.deductible_order)
     ded_full = _apply_deductible(full_basis, policy.deductible, policy.deductible_order)
@@ -495,10 +558,11 @@ def settle(
             continue
         c = res[cov]
         name = policy.coverage_labels[cov]
-        steps.append(
-            f"{name}: replacement cost ${c.rcv:,} less depreciation ${c.depreciation:,} "
-            f"= actual cash value ${c.acv:,}."
-        )
+        if c.depreciation:
+            steps.append(f"{name}: replacement cost ${c.rcv:,} less depreciation ${c.depreciation:,} "
+                         f"= actual cash value ${c.acv:,}.")
+        else:
+            steps.append(f"{name}: repair or replacement cost ${c.rcv:,}, with no depreciation.")
         if c.nonrecoverable:
             steps.append(f"  ${c.nonrecoverable:,} of the depreciation is non-recoverable and is never paid.")
         steps += [f"  {text}" for where, text in special_steps if where == cov]
@@ -530,8 +594,10 @@ def settle(
                 f"receipts process the policyholder was told about before binding ({FL_CONTENTS}2.)."
             )
 
-    s = Settlement(res, policy.deductible, policy.deductible_note, money(prior_payments), steps, issues,
-                   coverage_labels=policy.coverage_labels)
+    cur = policy.currency
+    s = Settlement(res, policy.deductible, localize(policy.deductible_note, cur), money(prior_payments),
+                   [localize(x, cur) for x in steps], [localize(x, cur) for x in issues],
+                   coverage_labels=policy.coverage_labels, currency=cur)
     return s
 
 
@@ -626,13 +692,14 @@ def render(claim: dict, s: Settlement) -> str:
         out.append("")
         out.append("Check:")
         out += [f"  ! {line}" for line in s.issues]
-    return "\n".join(out)
+    return localize("\n".join(out), s.currency)
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Work out the payout for a claim file.")
     p.add_argument("claim", help="path to a claim YAML file with policy and estimate sections")
     args = p.parse_args(argv)
+    utf8_console()
     claim, s = settle_claim_file(args.claim)
     print(render(claim, s))
     return 0

@@ -1,0 +1,75 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FIRE-101
+state: IN
+line: home
+peril: fire
+summary: An LPG cylinder fire gutted a kitchen in Kothrud.
+location:
+  country: India
+  state: Maharashtra
+  district: Pune
+documents_dir: in-fire-101
+as_of: '2024-03-05'
+facts:
+  date_of_loss: '2024-02-11'
+  cause: fire
+  damaged:
+  - dwelling
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 4500000
+    personal_property: 800000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Kitchen platform, tiles, plaster, electricals
+  rcv: 186000
+- coverage: dwelling
+  item: Structural engineer's report
+  rcv: 12000
+  special_limit: professional_fees
+- coverage: personal_property
+  item: Refrigerator, microwave, utensils, dining table
+  rcv: 94000
+events:
+  notice_received: '2024-02-11'
+  surveyor_appointed: '2024-02-12'
+  survey_report_received: '2024-02-21'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 289300.0
+  reasoning: Fire is covered (B.1). The engineer's fee is capped at 5% of the Rs 1,86,000 building claim, Rs 9,300
+    (C.5.f.i). Pay Rs 1,86,000 + Rs 9,300 + Rs 94,000 = Rs 2,89,300.
+  clause_ids:
+  - B.1
+  - C.5.f.i
+  escalate: false
+  triggers: []
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 05-fire-brigade-report.txt

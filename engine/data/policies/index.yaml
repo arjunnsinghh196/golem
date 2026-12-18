@@ -59,3 +59,31 @@
 - {id: tfpa-ho-802, kind: endorsement, endorsement: ho-802, state: TX, issuer: Texas FAIR Plan Association, title: HO-802 Replacement Cost Coverage A (Dwelling), edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-802-Edition-Date-2-1-2017-1.pdf, sha256: 442633cdad3cca73e33aaa68caf037183521a2b3038f3d6272a8e3e736c891d4, downloaded: 2026-12-18}
 - {id: tfpa-ho-803, kind: endorsement, endorsement: ho-803, state: TX, issuer: Texas FAIR Plan Association, title: HO-803 Replacement Cost for Personal Property, edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-803-Edition-Date-2-1-2017-1.pdf, sha256: a900f0f8f13ac41aa807ebaaa70fd3a8b6ad82b2c5a337ad4501523a00b23bcb, downloaded: 2026-12-18}
 - {id: tfpa-ho-804, kind: endorsement, endorsement: ho-804, state: TX, issuer: Texas FAIR Plan Association, title: HO-804 Replacement Cost Coverage A (Dwelling) Except Roof Coverings, edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-804-Edition-Date-2-1-2017-1.pdf, sha256: 8c84f12f485fb95d76c6e2e7cccd6d7978923684273dd59a2813d3d549888c0d, downloaded: 2026-12-18}
+
+# --- India --------------------------------------------------------------------------------
+# IRDAI's standard home product (Bharat Griha Raksha, from 1 April 2021). Every general insurer
+# files its own copy under its own UIN; the cover is the same by regulation. Golem cites New
+# India Assurance's wording, the largest public-sector insurer's.
+- id: nia-bgr-2021
+  state: IN
+  issuer: The New India Assurance Company Limited
+  title: New India Bharat Griha Raksha Policy (standard policy wording)
+  edition: UIN IRDAN190RP0010V02202021
+  kind: named_perils
+  parser: bgr
+  strip:
+    - "^THE NEW INDIA ASSURANCE COMPANY LIMITED$"
+    - "^87, M\\.G\\. Road"
+    - "^New India Bharat Griha Raksha Policy$"
+    - "^\\d{1,3}$"
+  url: https://newindia.co.in/assets/docs/know-more/fire/new-india-bharat-griha-raksha-policy/Policy%20Wording.pdf
+  sha256: 18e43c78f8a7dd7888217e7315189638e29351280ac961d9427d1691b60f1892
+  downloaded: 2026-12-18
+  why: >
+    The standard home policy every Indian general insurer must offer. Named perils, flood and
+    earthquake included; no deductible; building at reinstatement (repair cost, no depreciation);
+    underinsurance waived (Clause I).
+  known_issues: >
+    The perils table (Clause B) is two columns, Covered and Not covered; in rows 6 and 14 the
+    extracted words of the two columns interleave. The addresses are right; the quotes there read
+    out of order.

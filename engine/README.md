@@ -241,6 +241,45 @@ workbench (9) show this at the top, and the eval harness (6) scores its escalate
 measures the same logic the product shows. An optional per-claim `settings.authority_limit` turns on
 the over-authority check.
 
+**12. India** (a second jurisdiction, built from public documents). A claim with `state: IN` is
+worked under Indian rules end to end:
+- **The policy.** It is the Bharat Griha Raksha standard home policy, which IRDAI made every insurer
+  offer from 1 April 2021, as filed by New India Assurance (UIN IRDAN190RP0010V02202021).
+  - `golem/ingest/bgr.py` splits it into 231 addressed clauses (`B.5`, `C.5.f.i`, `G.IV.4.a.i`).
+  - `golem/rules/forms/nia-bgr-2021.yaml` maps it:
+    - flood, cyclone and earthquake are insured events;
+    - theft is covered only within 7 days of an insured event;
+    - a short circuit is excluded for that machine only;
+    - there is no depreciation and no excess;
+    - fees are capped at 5% and debris removal at 2%;
+    - contents are built in at 20% of the building sum insured, at most Rs 10 lakh;
+    - jewellery is covered only under the optional Valuable Contents cover;
+    - underinsurance is waived.
+- **The timelines.** `golem/rules/in.yaml` holds the IRDAI Master Circular on Protection of
+  Policyholders' Interests, 2024:
+  - surveyor appointed within 24 hours;
+  - survey report within 15 days;
+  - decision within 7 days of the report, or of day 15 if earlier. This does not apply to
+    reinstatement-value building cover.
+  - complaints resolved in 14 days;
+  - an Ombudsman award paid within 30 days.
+- **What delay costs.** `golem/irdai.py` works out:
+  - interest at the RBI Bank Rate plus 2%, from intimation to payment, at the rate in force each day;
+  - Rs 500 a day for a late survey report;
+  - Rs 5,000 a day for an unpaid Ombudsman award.
+- **Weather.** India Meteorological Department records by district, for Cyclone Michaung (Chennai,
+  Dec 2023) and Cyclone Biparjoy (Kutch, June 2023).
+- **Currency.** Every amount is in rupees with Indian grouping (₹12,34,567.00), set by the form
+  map's `currency: INR`.
+
+```
+python -m golem.ingest.policy fetch nia-bgr-2021      # once: download and split the wording
+python -m golem.workfile data/claims/india/in-flood-107.yaml
+python -m golem.irdai data/claims/india/in-flood-107.yaml --as-of 2024-02-15
+python -m golem.weather IN Chennai 2023-12-04 flood
+python -m golem.eval.practice --dir data/claims/india
+```
+
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
 checks every clause it cites exists in the parsed form. The claim's facts (`cause`,
@@ -355,6 +394,10 @@ standalone `golem-audit` CLI still keeps its own JSONL trail for the file-based 
 | Condo unit additions vs contents | One Coverage B limit for both | Carried as two lines; give each its share of the limit in the claim |
 | Weather "no record" | Deny, or ask? | Ask: a senior reviews and a weather report is ordered |
 | Late-payment interest | Is a timely partial payment "reasonable" enough (Hinojos)? | Interest is computed on the shortfall; whether it is owed is a senior's and counsel's call |
+| India: decision timeline (IRDAI 2024, V.4.5) | "7 days of the survey report or after expiry of 15 days from allocation, whichever is earlier" | Due 7 days after the earlier of the report or day 15 from appointment |
+| India: interest (V.3.ii) | Which Bank Rate, when it changes mid-claim? | The rate in force on each day, simple interest, 365-day year |
+| India: reinstatement basis (V.4.5) | Which claims are on reinstatement value? | A Bharat Griha Raksha claim with building lines; contents-only claims keep the 7-day timeline |
+| India: rare peril carve-outs | Ask on every fire claim whether a public authority ordered the burning? | No: a check before paying (`confirm: true` in the map) |
 
 ## What's verified, and what isn't
 
@@ -383,13 +426,16 @@ golem/
   deadlines.py    the deadline calculator and command line
   payout.py       replacement cost, depreciation, deductible, limits, holdback, endorsement rules
   endorsements.py endorsements as data: remove or add a peril, change loss settlement
-  weather.py      NOAA Storm Events check for a claim's county and date
+  weather.py      weather check for a claim's county (NOAA) or Indian district (IMD) and date
   tppca.py        Texas late-payment interest (ss. 542.058, 542.060), with the court decisions
+  irdai.py        India: interest at Bank Rate + 2% and the IRDAI per-day penalties
+  currency.py     rupees and Indian digit grouping (12,34,567); dollars unchanged
   review_sheet.py builds the adjuster's review spreadsheet
-  rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
-    forms/        one coverage map per policy form (TFPA Homeowners, Tenant, Condominium)
+  rules/          tx.yaml, fl.yaml, in.yaml: deadlines as data, each with its statute or circular section
+    forms/        one coverage map per policy form (TFPA Homeowners, Tenant, Condominium; Bharat Griha Raksha)
     endorsements/ one file per endorsement, with its own words (HO-140, 400, 401, 802, 803, 804)
-  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses;
+  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
+                  (bgr.py: the parser for IRDAI standard wordings);
                   documents.py: read a claim document (PDF via pypdf, or .txt) to text
   usage.py        model-call token usage + an estimated (configurable) per-model cost
   retention.py    delete stored document text past GOLEM_RETENTION_DAYS, auditing each deletion
@@ -408,8 +454,9 @@ golem/
 data/
   sources/        statute text the rules cite
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
-  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92), grounded/ (44, real storms and forms)
-  weather/        NOAA Storm Events extract, Texas and Florida 2024-2025 (public domain)
+  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92), grounded/ (44, real storms and forms),
+                  india/ (33, IMD cyclones and the Bharat Griha Raksha wording)
+  weather/        NOAA Storm Events extract, Texas and Florida 2024-2025 (public domain); IMD cyclone records
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite
 ```

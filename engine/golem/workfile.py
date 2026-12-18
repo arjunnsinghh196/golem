@@ -27,10 +27,11 @@ import yaml
 
 from golem import deadlines as dl
 from golem import escalate as esc
+from golem import irdai, tppca
 from golem import payout as po
-from golem import tppca
 from golem import weather as wx
 from golem.cli import cli_entry
+from golem.currency import localize
 from golem.reason import coverage as cov
 from golem.reason.facts import Extraction
 from golem.reason.facts import render as render_facts
@@ -56,7 +57,8 @@ class WorkFile:
     settlement: po.Settlement | None = None
     escalation: esc.Escalation | None = None
     weather: wx.WeatherCheck | None = None
-    exposure: tppca.Exposure | None = None
+    exposure: tppca.Exposure | irdai.Exposure | None = None
+    currency: str = "USD"
     notes: list[str] = field(default_factory=list)   # why a section is missing
 
     @property
@@ -85,8 +87,18 @@ def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = Fa
         as_of=as_of,
     )
 
+    form = (claim.get("policy") or {}).get("form")
+    fmap = cov.load_map(form) if form else {}
+    wf.currency = str(fmap.get("currency") or "USD")
+    # A building claim under a reinstatement-value form: India's 7-day decision timeline doesn't
+    # apply to it (IRDAI Master Circular 2024, Part C, V.4.5). A flag typed into the file wins.
+    rb = set(fmap.get("reinstatement_basis") or ())
+    flags = claim.get("flags") or {}
+    if rb and "reinstatement_basis" not in flags and any(i.get("coverage") in rb for i in claim.get("estimate") or []):
+        claim = {**claim, "flags": {**flags, "reinstatement_basis": True}}
+
     # Coverage walk (and facts, if reading from documents).
-    if (claim.get("policy") or {}).get("form"):
+    if form:
         wf.walk, wf.extraction = cov.walk_claim(
             claim, documents=documents if from_documents else None, client=client, provider=provider)
     else:
@@ -114,9 +126,13 @@ def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = Fa
     if (claim.get("facts") or {}).get("cause") in wx.EVENTS_FOR_CAUSE:
         wf.weather = wx.check_claim(claim)
 
-    # Texas prompt-payment exposure, once an amount owed is known (an appraisal award, say).
-    ded = wf.settlement.deductible if wf.settlement is not None else None
-    wf.exposure = tppca.for_claim(claim, as_of, ded)
+    # Late-payment exposure: Texas prompt-payment interest once an amount owed is known (an
+    # appraisal award, say); in India, IRDAI's interest and per-day penalties.
+    if wf.state == "IN":
+        wf.exposure = irdai.for_claim(claim, as_of, wf.settlement, wf.deadlines)
+    else:
+        ded = wf.settlement.deductible if wf.settlement is not None else None
+        wf.exposure = tppca.for_claim(claim, as_of, ded)
 
     # Who decides: consolidate the escalation signals once the pieces are in.
     authority = None
@@ -124,6 +140,8 @@ def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = Fa
     if "authority_limit" in settings:
         authority = float(settings["authority_limit"])
     wf.escalation = esc.from_workfile(wf, authority=authority)
+    for t in wf.escalation.triggers:
+        t.detail = localize(t.detail, wf.currency)
 
     return wf
 
@@ -133,7 +151,7 @@ def _deductible_key(walk: cov.Walk | None, claim: dict) -> str | None:
     form = (claim.get("policy") or {}).get("form")
     if walk is None or not walk.deductible or not form:
         return None
-    return next((k for k, v in cov.load_map(form)["deductibles"].items() if v == walk.deductible), None)
+    return next((k for k, v in (cov.load_map(form).get("deductibles") or {}).items() if v == walk.deductible), None)
 
 
 def work_file(path, as_of: date | None = None, from_documents: bool = False,
@@ -202,20 +220,22 @@ def render(wf: WorkFile) -> str:
         out += ["", _rule("-"), "PAYOUT", _rule("-"), "", po.render(wf.claim_dict, wf.settlement)]
 
     if wf.exposure is not None:
-        out += ["", _rule("-"), "LATE-PAYMENT EXPOSURE", _rule("-"), "", tppca.render(wf.exposure)]
+        text = irdai.render(wf.exposure) if isinstance(wf.exposure, irdai.Exposure) else tppca.render(wf.exposure)
+        out += ["", _rule("-"), "LATE-PAYMENT EXPOSURE", _rule("-"), "", text]
 
     if wf.weather is not None:
-        out += ["", _rule("-"), "WEATHER (NOAA)", _rule("-"), "", wf.weather.summary()]
+        out += ["", _rule("-"), f"WEATHER ({wf.weather.source})", _rule("-"), "", wf.weather.summary()]
         out += [f"  - {e.describe()}" for e in wf.weather.events[:5]]
         if wf.weather.events:
-            out.append(f"  Source: {wx.SOURCE}, {wx.SOURCE_URL}")
+            _, name, url = wx.source_for(wf.state)
+            out.append(f"  Source: {name}, {url}")
 
     if wf.notes:
         out += ["", _rule("-"), "NOT IN THIS FILE", _rule("-")] + [f"  - {n}" for n in wf.notes]
 
     out += ["", _rule(), "Draft letters: run again with --letters.",
             "A licensed adjuster makes the coverage decision and signs what goes out.", _rule()]
-    return "\n".join(out)
+    return localize("\n".join(out), wf.currency)
 
 
 # ---------------------------------------------------------------------------

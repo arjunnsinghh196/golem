@@ -1,0 +1,104 @@
+# How to walk a naturalization applicant through the eligibility tests for Form N-400.
+# Every clause address below must exist in the parsed sources (a test checks this), and the
+# eligibility walk quotes each one from the primary source it points at.
+#
+# IMPORTANT — this is a TOOL for a licensed attorney or a DOJ-accredited representative. Preparing an
+# immigration application for someone else is the practice of law. Golem never advises the applicant
+# and never decides eligibility: it lays out the statutory tests, does the date arithmetic, cites and
+# quotes the law, and routes every discretionary judgement (good moral character, attachment, the
+# exam itself) to the human who signs the case.
+
+form: uscis-n400
+title: Form N-400, Application for Naturalization
+disclaimer: >-
+  A tool for a licensed attorney or DOJ-accredited representative. Golem does not advise the
+  applicant, practice law, or decide eligibility; the signing representative does. Discretionary
+  questions (good moral character, attachment to the Constitution) and the English/civics exam are
+  the human's call and are flagged, not answered.
+
+# The two bases this slice covers. Physical-presence day counts are the USCIS Policy Manual's
+# ("at least half": 913 days of the 5 years, 548 days of the 3 years).
+bases:
+  five_year:
+    label: Five years as a lawful permanent resident (INA 316)
+    years: 5
+    physical_presence_days: 913
+    cites: [ina-316.a, ina-316.a.1, 8cfr-316.2.a.3, 8cfr-316.2.a.4, pm-12-d-4.A.p1]
+  three_year:
+    label: Three years as the spouse of a U.S. citizen (INA 319(a))
+    years: 3
+    physical_presence_days: 548
+    cites: [ina-319.a, 8cfr-319.1.a, pm-12-d-4.A.p1]
+
+# Day-count rules, from the Policy Manual and the regulation (quoted, not invented).
+rules:
+  physical_presence_day_rule:
+    # The departure day and the return day both count as days of physical presence, so only the
+    # full days abroad are absence (absence = days_between(depart, return) - 1).
+    cites: [pm-12-d-4.A.p3]
+  continuous_residence:
+    # "More than 6 months but less than 1 year" raises a rebuttable presumption the residence broke;
+    # "1 year or more" breaks it (unless Form N-470 preserved it).
+    presumption_break_min_days: 181
+    hard_break_min_days: 365
+    cites: [ina-316.b, 8cfr-316.5, pm-12-d-3.A]
+    six_to_twelve_months: {cites: [8cfr-316.5.c.1.i, pm-12-d-3.C.1]}
+    one_year_or_more: {cites: [8cfr-316.5.c.1.ii, pm-12-d-3.C.2]}
+    n470: {cites: [8cfr-316.5.d, pm-12-d-3.D]}
+  early_filing:
+    # May file up to 90 days before completing the required years as an LPR.
+    days_before: 90
+    cites: [8cfr-334.2.b, n400-instr.early-filing]
+  state_residence:
+    # At least three months in the state/district where the application is filed.
+    months: 3
+    cites: [ina-316.a.1, 8cfr-316.2.a.5, 8cfr-334.2.b, n400-instr.3-month-residency-in-a-uscis-district-or-u-s-sta]
+
+# The gates the walk runs, in order. Each cites the law it rests on; the walk supplies the math.
+gates:
+  - id: lpr
+    name: Lawful permanent resident
+    cites: [ina-316.a, 8cfr-316.2.a.2, pm-12-d-2.A, n400-instr.lawful-admission-for-permanent-residence]
+  - id: continuous_residence
+    name: Continuous residence
+    cites: [ina-316.a.1, 8cfr-316.2.a.3, pm-12-d-3.A, n400-instr.continuous-residence]
+  - id: physical_presence
+    name: Physical presence
+    cites: [ina-316.a.1, 8cfr-316.2.a.4, pm-12-d-4.A.p1, n400-instr.physical-presence]
+  - id: early_filing
+    name: Early filing (90-day rule)
+    cites: [8cfr-334.2.b, n400-instr.early-filing]
+  - id: state_residence
+    name: Three months in the state or district
+    cites: [ina-316.a.1, 8cfr-316.2.a.5, n400-instr.3-month-residency-in-a-uscis-district-or-u-s-sta]
+  - id: english
+    name: English language
+    cites: [ina-312.a.1, 8cfr-312.1.a, n400-instr.naturalization-testing-and-exceptions]
+    exceptions:
+      - id: age_50_20
+        min_age: 50
+        min_lpr_years: 20
+        why: Over 50 and an LPR living in the U.S. for at least 20 years — exempt from English (civics in the applicant's language).
+        cites: [ina-312.b.2.A, 8cfr-312.1.b.1]
+      - id: age_55_15
+        min_age: 55
+        min_lpr_years: 15
+        why: Over 55 and an LPR living in the U.S. for at least 15 years — exempt from English (civics in the applicant's language).
+        cites: [ina-312.b.2.B, 8cfr-312.1.b.2]
+  - id: civics
+    name: Civics (U.S. history and government)
+    cites: [ina-312.a.2, 8cfr-312.2.a]
+    special_consideration:
+      id: age_65_20
+      min_age: 65
+      min_lpr_years: 20
+      why: Over 65 and an LPR for at least 20 years — special consideration on the civics test.
+      cites: [ina-312.b.3]
+  - id: good_moral_character
+    name: Good moral character
+    discretionary: true
+    cites: [ina-316.a.3, 8cfr-316.10.a, n400-instr.good-moral-character]
+  - id: attachment_and_oath
+    name: Attachment to the Constitution and the Oath of Allegiance
+    discretionary: true
+    cites: [ina-316.a.3, 8cfr-316.11.a, n400-instr.oath-of-allegiance]

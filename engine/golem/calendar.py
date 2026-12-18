@@ -64,6 +64,34 @@ def texas_holidays(year: int) -> dict[date, str]:
     return days
 
 
+def add_months(d: date, months: int) -> date:
+    """Shift a date by whole months, clamping the day to the target month's length
+    (31 Jan + 1 month -> 28/29 Feb). Used for the naturalization month-based rules."""
+    total = (d.year * 12 + (d.month - 1)) + months
+    year, month = divmod(total, 12)
+    month += 1
+    # days in the target month
+    nxt = date(year + (month == 12), month % 12 + 1, 1)
+    last_day = (nxt - timedelta(days=1)).day
+    return date(year, month, min(d.day, last_day))
+
+
+def add_years(d: date, years: int) -> date:
+    """Shift a date by whole years (29 Feb -> 28 Feb in a non-leap year)."""
+    try:
+        return d.replace(year=d.year + years)
+    except ValueError:            # 29 February in a year that has none
+        return d.replace(year=d.year + years, day=28)
+
+
+def months_before(d: date, months: int) -> date:
+    return add_months(d, -months)
+
+
+def years_before(d: date, years: int) -> date:
+    return add_years(d, -years)
+
+
 class Calendar:
     """Knows which days are business days."""
 

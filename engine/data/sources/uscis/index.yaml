@@ -1,0 +1,122 @@
+# The N-400 (naturalization) rulebook Golem has read. The downloaded sources and their extracted
+# text stay out of git (see ../../README.md and ../../../.gitignore); this index is enough to fetch
+# the same bytes again and prove they are the same.
+#
+#   python -m golem.ingest.rulebook fetch 8cfr-316
+#   python -m golem.ingest.rulebook fetch-all
+#
+# Every eligibility-map clause address must exist in the parsed sources (a test checks this).
+# We never hand-type statutory or regulatory text: it is parsed from the primary source below.
+#
+# kind:
+#   usc                 a section of the U.S. Code (the INA, as enacted), official GPO HTML granule
+#   cfr                 a part of Title 8 CFR, official eCFR versioner XML (pinned to a date)
+#   policy_manual       a chapter of the USCIS Policy Manual (public HTML on uscis.gov)
+#   form_instructions   the official Form N-400 instructions PDF
+
+- id: ina-312
+  kind: usc
+  ina: "312"
+  usc: 8 U.S.C. 1423
+  title: Requirements as to understanding the English language, history, principles and form of government
+  url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap12-subchapIII-partII-sec1423.htm
+  edition: "United States Code, 2024 Edition"
+  sha256: 3fd9da49fdee9f98db26f4236776ddc11ebd588166b8e2fdc13c40273ec214f7
+  downloaded: 2026-12-18
+
+- id: ina-316
+  kind: usc
+  ina: "316"
+  usc: 8 U.S.C. 1427
+  title: Requirements of naturalization (residence, physical presence, good moral character)
+  url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap12-subchapIII-partII-sec1427.htm
+  edition: "United States Code, 2024 Edition"
+  sha256: dbb194275ccbda52b563d84e78f7c74130f16cdb3b5fceb7ec3c47950fcf3720
+  downloaded: 2026-12-18
+
+- id: ina-319
+  kind: usc
+  ina: "319"
+  usc: 8 U.S.C. 1430
+  title: Married persons and employees of certain nonprofit organizations
+  url: https://www.govinfo.gov/content/pkg/USCODE-2024-title8/html/USCODE-2024-title8-chap12-subchapIII-partII-sec1430.htm
+  edition: "United States Code, 2024 Edition"
+  sha256: 3aee3a3c6e66c5ed449636fac36fb1cf36c92dff419c705a4d3a07d0538095c9
+  downloaded: 2026-12-18
+
+- id: 8cfr-312
+  kind: cfr
+  part: "312"
+  title: Educational requirements for naturalization
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-01-01/title-8.xml?part=312
+  edition: "eCFR as of 2026-01-01"
+  sha256: 769a5406055d33e6645b82cc342587a57515abd961946db52af6805ea1f3ad65
+  downloaded: 2026-12-18
+
+- id: 8cfr-316
+  kind: cfr
+  part: "316"
+  title: General requirements for naturalization
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-01-01/title-8.xml?part=316
+  edition: "eCFR as of 2026-01-01"
+  sha256: 87e1a639dbd492df48556e915ddd05850726ff6081ba26a8487213f97d6c742b
+  downloaded: 2026-12-18
+
+- id: 8cfr-319
+  kind: cfr
+  part: "319"
+  title: Special classes of persons who may be naturalized (spouses of citizens)
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-01-01/title-8.xml?part=319
+  edition: "eCFR as of 2026-01-01"
+  sha256: 0de18c7a327fc53d7899c25f7888c27563a4d8356f60796eb4e21b2b1af95283
+  downloaded: 2026-12-18
+
+- id: 8cfr-334
+  kind: cfr
+  part: "334"
+  title: Application for naturalization (including the 90-day early-filing rule, 334.2(b))
+  url: https://www.ecfr.gov/api/versioner/v1/full/2026-01-01/title-8.xml?part=334
+  edition: "eCFR as of 2026-01-01"
+  sha256: 49f7f25e00de47dddfb1de7cfe36d7c88708263b26b420c1cf224d7314633748
+  downloaded: 2026-12-18
+
+- id: pm-12-d-1
+  kind: policy_manual
+  citation: 12 USCIS-PM D.1
+  title: Volume 12, Part D, Chapter 1 — Purpose and Background
+  url: https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-1
+  sha256: 49d3d1f637a349d44c79f54abdd062caf6b4ffe2a0c4153868315a7e0fef48a2
+  downloaded: 2026-12-18
+
+- id: pm-12-d-2
+  kind: policy_manual
+  citation: 12 USCIS-PM D.2
+  title: Volume 12, Part D, Chapter 2 — Lawful Permanent Resident Admission for Naturalization
+  url: https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-2
+  sha256: 1287cec68a9809a8b5011d8f6c862956b2bfad0fe8a9ed9e6cbd9943ef2a4536
+  downloaded: 2026-12-18
+
+- id: pm-12-d-3
+  kind: policy_manual
+  citation: 12 USCIS-PM D.3
+  title: Volume 12, Part D, Chapter 3 — Continuous Residence
+  url: https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-3
+  sha256: 7faa62c23b11020d18d16c007731043c5dbd8979202bad5a3eed6bf865712faf
+  downloaded: 2026-12-18
+
+- id: pm-12-d-4
+  kind: policy_manual
+  citation: 12 USCIS-PM D.4
+  title: Volume 12, Part D, Chapter 4 — Physical Presence
+  url: https://www.uscis.gov/policy-manual/volume-12-part-d-chapter-4
+  sha256: aea18bda6052165e65f7279902d2f520042ffd6fc9779cb9219816dcf380be56
+  downloaded: 2026-12-18
+
+- id: n400-instr
+  kind: form_instructions
+  citation: Form N-400 Instructions
+  title: Instructions for Application for Naturalization (Form N-400)
+  url: https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf
+  edition: "downloaded 2026-12-18"
+  sha256: 49396a232dce35cf0ddd9c6a59734fbcf82ffc8cdeebff07d7170a87478d88a3
+  downloaded: 2026-12-18

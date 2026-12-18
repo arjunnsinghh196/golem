@@ -2,7 +2,9 @@
 format without a network; the AgainstSources class checks the eligibility map against the real
 parsed sources when they have been fetched on this machine (mirrors test_coverage)."""
 
+import json
 import unittest
+from pathlib import Path
 
 from golem.ingest.rulebook import (
     load_all,
@@ -12,6 +14,9 @@ from golem.ingest.rulebook import (
     parse_usc,
 )
 from golem.reason.eligibility import load_map, map_clauses
+
+CITED_FIXTURE = Path(__file__).resolve().parent / "fixtures" / "n400_cited_clauses.json"
+_FX = json.loads(CITED_FIXTURE.read_text(encoding="utf-8"))
 
 USC = """<h3 class="section-head">&sect;1427. Requirements of naturalization</h3>
 <!-- field-start:statute -->
@@ -111,6 +116,29 @@ class InstructionsParser(unittest.TestCase):
         self.assertIn("naturalized U.S. citizen", c["n400-instr.what-is-the-purpose-of-form-n-400"].text)
 
 
+class CitedClausesOffline(unittest.TestCase):
+    """Runs with no fetched sources, so CI catches a typo'd or stale cited clause address. The
+    committed fixture holds every cited clause whose source is reachable offline (INA + 8 CFR); its
+    "covers" lists those source ids. Policy-Manual and form-instructions addresses are outside
+    "covers" and are checked by AgainstSources on a full local fetch instead."""
+
+    def test_covered_cited_addresses_are_in_the_fixture(self):
+        covers = set(_FX["covers"])
+        for addr in sorted(map_clauses(load_map())):
+            if addr.split(".", 1)[0] in covers:
+                self.assertIn(addr, _FX["clauses"],
+                              f"{addr} is cited but missing from the fixture; regenerate with "
+                              "python -m golem.ingest.rulebook cited-fixture")
+
+    def test_fixture_has_no_stale_entries(self):
+        cited = map_clauses(load_map())
+        self.assertEqual(sorted(a for a in _FX["clauses"] if a not in cited), [],
+                         "fixture lists clauses the map no longer cites")
+
+    def test_covers_matches_the_fixture_clauses(self):
+        self.assertEqual(set(_FX["covers"]), {a.split(".", 1)[0] for a in _FX["clauses"]})
+
+
 @unittest.skipIf(load_all() is None, "sources not fetched (python -m golem.ingest.rulebook fetch-all)")
 class AgainstSources(unittest.TestCase):
     def test_every_cited_clause_exists(self):
@@ -124,6 +152,19 @@ class AgainstSources(unittest.TestCase):
         self.assertIn("90 days", clauses["8cfr-334.2.b"].text)
         self.assertIn("fifty-five years", clauses["ina-312.b.2.B"].text)
         self.assertIn("55 years", clauses["8cfr-312.1.b.2"].text)
+
+    def test_fixture_matches_the_real_sources(self):
+        clauses = load_all()
+        for addr, fx in _FX["clauses"].items():
+            self.assertIn(addr, clauses, f"fixture address {addr} is not in the parsed sources")
+            self.assertEqual(clauses[addr].cite, fx["cite"], f"fixture cite drifted for {addr}")
+            self.assertEqual(clauses[addr].quote(), fx["quote"], f"fixture quote drifted for {addr}")
+
+    def test_fixture_is_complete_for_covered_sources(self):
+        covers = set(_FX["covers"])
+        for addr in map_clauses(load_map()):
+            if addr.split(".", 1)[0] in covers:
+                self.assertIn(addr, _FX["clauses"], f"{addr} cited but not in the fixture")
 
 
 if __name__ == "__main__":

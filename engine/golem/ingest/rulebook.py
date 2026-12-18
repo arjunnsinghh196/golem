@@ -39,6 +39,7 @@ import yaml
 
 ENGINE = Path(__file__).resolve().parents[2]
 SOURCES = ENGINE / "data" / "sources" / "uscis"
+CITED_FIXTURE = ENGINE / "tests" / "fixtures" / "n400_cited_clauses.json"
 
 # Roman numerals used as sub-clause markers in the statute and regulation.
 ROMAN = {"i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x",
@@ -413,15 +414,41 @@ def load(source_id: str) -> dict[str, Clause] | None:
 
 
 def load_all() -> dict[str, Clause] | None:
-    """Every parsed clause across all sources, or None if nothing has been fetched on this machine."""
+    """Every parsed clause across all sources, or None unless *every* indexed source has been
+    fetched on this machine. Returning a partial dict would make the integrity test (AgainstSources)
+    report the clauses of the un-fetched sources as missing — a confusing failure that looks like a
+    broken citation map rather than an incomplete fetch."""
     out: dict[str, Clause] = {}
-    any_loaded = False
     for sid in index():
         c = load(sid)
-        if c is not None:
-            any_loaded = True
-            out.update(c)
-    return out if any_loaded else None
+        if c is None:
+            return None
+        out.update(c)
+    return out or None
+
+
+def write_cited_fixture() -> int:
+    """Rebuild the committed CI fixture of the clauses the N-400 map cites, from whatever sources are
+    fetched on this machine. Only citations whose source is present are written; their source ids go
+    under "covers" so the offline test checks exactly those and leaves the rest to AgainstSources.
+    Run after `fetch-all` (ideally with every source reachable) whenever the citation map changes."""
+    from golem.reason.eligibility import load_map, map_clauses  # lazy: eligibility imports this module
+    cited = sorted(map_clauses(load_map()))
+    have: dict[str, Clause] = {}
+    for sid in index():
+        c = load(sid)
+        if c:
+            have.update(c)
+    clauses = {a: {"cite": have[a].cite, "quote": have[a].quote()} for a in cited if a in have}
+    covers = sorted({a.split(".", 1)[0] for a in clauses})
+    out = {"_note": ("CI fixture: the cited N-400 clauses from sources reachable offline. Regenerate "
+                     "with: python -m golem.ingest.rulebook cited-fixture. Citations whose source id "
+                     "is not under \"covers\" are verified only by the sources-gated AgainstSources "
+                     "test, because those hosts block automated fetches."),
+           "covers": covers, "clauses": clauses}
+    CITED_FIXTURE.parent.mkdir(parents=True, exist_ok=True)
+    CITED_FIXTURE.write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    return len(clauses)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -429,6 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("fetch").add_argument("source")
     sp.add_parser("fetch-all")
+    sp.add_parser("cited-fixture")
     s = sp.add_parser("show")
     s.add_argument("prefix")
     sp.add_parser("dump")
@@ -440,6 +468,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "fetch-all":
         for sid in index():
             print(f"{sid}: {len(fetch(sid))} clauses")
+        return 0
+    if a.cmd == "cited-fixture":
+        print(f"{write_cited_fixture()} cited clauses -> {CITED_FIXTURE}")
         return 0
     clauses = load_all()
     if clauses is None:

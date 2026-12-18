@@ -59,10 +59,14 @@ class Trip:
 
     def absent_days(self, period_start: date, filing_date: date) -> int:
         """Days of absence for physical presence, clipped to the statutory period. The day of
-        departure and the day of return both count as physical presence (12 USCIS-PM D.4(A))."""
-        dep = max(self.depart, period_start)
-        ret = min(self.back, filing_date)
-        return max(0, (ret - dep).days - 1)
+        departure and the day of return both count as physical presence (12 USCIS-PM D.4(A)), so
+        the fully-absent days are those strictly between them: [depart+1, back-1]. Only the part of
+        that span inside the period the day count measures — [period_start, filing_date) — counts, so
+        a trip that began before the period (or ends after filing) no longer gets a spurious
+        present-day credit for an endpoint that falls outside the window."""
+        lo = max(self.depart + timedelta(days=1), period_start)
+        hi = min(self.back - timedelta(days=1), filing_date - timedelta(days=1))
+        return max(0, (hi - lo).days + 1)
 
 
 @dataclass
@@ -133,7 +137,10 @@ def _as_date(v: object) -> date | None:
     if isinstance(v, date):
         return v
     if isinstance(v, str) and v.strip():
-        return date.fromisoformat(v.strip())
+        try:
+            return date.fromisoformat(v.strip())
+        except ValueError as ex:
+            raise DataError(f"bad date {v!r}: expected an ISO date like 2026-01-31") from ex
     return None
 
 
@@ -263,47 +270,59 @@ def _gate_continuous_residence(w: _Walk, e: Eligibility, filing: date, trips: li
     g = w.gate_from("continuous_residence")
     cr = w.m["rules"]["continuous_residence"]
     pmin, hard = cr["presumption_break_min_days"], cr["hard_break_min_days"]
+    ordered = sorted(trips, key=lambda x: x.length_days, reverse=True)
+    hard_trips = [t for t in ordered if t.length_days >= hard]
+    pres_trips = [t for t in ordered if pmin <= t.length_days < hard]
+
+    def span(t: Trip) -> str:
+        return f"{t.length_days}-day ({t.depart}->{t.back})"
+
     status = PASS
-    detail = "No single absence long enough to break continuity on the dates given."
+    details: list[str] = []
     cites = list(g["cites"])
     quote_addrs = g["cites"]
-    for t in sorted(trips, key=lambda x: x.length_days, reverse=True):
-        L = t.length_days
-        if L >= hard:
-            cites = cr["one_year_or_more"]["cites"] + cr["n470"]["cites"]
-            quote_addrs = cr["one_year_or_more"]["cites"]
-            if n470:
-                status = REVIEW
-                detail = (f"A {L}-day absence ({t.depart}->{t.back}) is one year or more. Form N-470 "
-                          "is claimed as preserving residence — verify the N-470 approval covers it.")
-                e.escalation.triggers.append(Trigger(
-                    "continuous_residence_n470", SHOULD,
-                    "An absence of a year or more is claimed preserved by Form N-470; verify the approval.",
-                    cites))
-            else:
-                status = FAIL
-                detail = (f"A {L}-day absence ({t.depart}->{t.back}) is one year or more: it breaks "
-                          "continuous residence (no Form N-470). A new period runs from the return.")
-                e.escalation.triggers.append(Trigger(
-                    "continuous_residence_break", MUST,
-                    "An absence of a year or more breaks continuous residence; whether Form N-470 or a "
-                    "new accrued period applies is the representative's call.", cites))
-                e.questions.append("Was Form N-470 approved to preserve residence for the year-plus absence?")
-            break
-        if L >= pmin:
+
+    if hard_trips:
+        cites = cr["one_year_or_more"]["cites"] + cr["n470"]["cites"]
+        quote_addrs = cr["one_year_or_more"]["cites"]
+        listed = "; ".join(span(t) for t in hard_trips)
+        if n470:
+            status = REVIEW
+            details.append(f"Absence(s) of one year or more: {listed}. Form N-470 is claimed as "
+                           "preserving residence — verify the N-470 approval covers each.")
+            e.escalation.triggers.append(Trigger(
+                "continuous_residence_n470", SHOULD,
+                "An absence of a year or more is claimed preserved by Form N-470; verify the approval.",
+                cites))
+        else:
+            status = FAIL
+            details.append(f"Absence(s) of one year or more break continuous residence (no Form N-470): "
+                           f"{listed}. A new period runs from each return.")
+            e.escalation.triggers.append(Trigger(
+                "continuous_residence_break", MUST,
+                "An absence of a year or more breaks continuous residence; whether Form N-470 or a "
+                "new accrued period applies is the representative's call.", cites))
+            e.questions.append("Was Form N-470 approved to preserve residence for the year-plus absence?")
+
+    if pres_trips:
+        if status == PASS:
             status = REVIEW
             cites = cr["six_to_twelve_months"]["cites"]
             quote_addrs = cr["six_to_twelve_months"]["cites"]
-            detail = (f"A {L}-day absence ({t.depart}->{t.back}) is more than six months but less than a "
-                      "year: a rebuttable presumption that continuous residence broke.")
+        listed = "; ".join(span(t) for t in pres_trips)
+        details.append(f"Absence(s) of more than six months but less than a year raise a rebuttable "
+                       f"presumption that continuous residence broke: {listed}.")
+        for t in pres_trips:
             e.escalation.triggers.append(Trigger(
                 "continuous_residence_presumption", SHOULD,
-                f"A {L}-day absence raises a rebuttable presumption the continuous residence broke; "
-                "the applicant must overcome it with ties to the U.S.", cites))
+                f"A {t.length_days}-day absence raises a rebuttable presumption the continuous residence "
+                "broke; the applicant must overcome it with ties to the U.S.",
+                cr["six_to_twelve_months"]["cites"]))
             e.questions.append(
-                f"Can the applicant rebut the presumption that residence broke during the {L}-day absence "
-                "(kept a job, home, family and tax ties in the U.S.)?")
-            break
+                f"Can the applicant rebut the presumption that residence broke during the {t.length_days}-day "
+                "absence (kept a job, home, family and tax ties in the U.S.)?")
+
+    detail = " ".join(details) or "No single absence long enough to break continuity on the dates given."
     q, cite = w.best_quote(quote_addrs)
     e.gates.append(Gate("continuous_residence", g["name"], status, detail, cites, q, cite))
 

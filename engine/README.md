@@ -294,6 +294,35 @@ python -m golem.weather IN Chennai 2023-12-04 flood
 python -m golem.eval.practice --dir data/claims/india
 ```
 
+**13. Immigration Desk — N-400 eligibility** (a second vertical, first slice). The same
+rules-as-data + citations shape, pointed at U.S. naturalization. `golem.ingest.rulebook` reads the
+primary sources into addressed, citable clauses — the statute (INA §§312/316/319, as codified in
+8 U.S.C. §§1423/1427/1430), the regulation (8 CFR parts 312/316/319 and 334.2(b)'s 90-day rule), the
+USCIS Policy Manual (Vol. 12, Part D), and the official Form N-400 instructions — with the same
+local-bytes + committed-index + sha256 discipline as the policy forms. `golem.reason.eligibility`
+then walks an applicant through the eligibility tests: each statutory element is a gate that cites
+**and quotes** its source; the date engine (on `golem/calendar.py`) runs the trip ledger → physical-
+presence day count (913 days of 5 years, 548 of 3), the 6-to-12-month rebuttable continuous-residence
+presumption, the one-year break (with the Form N-470 question), the 90-day early-filing window, the
+three-month state-residence rule, and the 50/20 & 55/15 English/civics age exceptions. A missing date
+or fact becomes a question; good moral character, attachment and the exam itself are discretionary and
+route to `golem.escalate` (11). **Golem never advises the applicant or decides eligibility** —
+preparing an application for someone else is the practice of law, so this is a tool for a licensed
+attorney or DOJ-accredited representative, who signs.
+
+```
+python -m golem.ingest.rulebook fetch-all      # once per machine: download, check, parse the sources
+python -m golem.reason.eligibility data/cases/naturalization/nat-5yr-clear.yaml      # meets the tests
+python -m golem.reason.eligibility data/cases/naturalization/nat-5yr-trip-13mo.yaml  # a 1-year break; escalates
+python -m golem.reason.eligibility data/cases/naturalization/nat-5yr-gmc-trap.yaml   # a GMC trap -> refer to the human
+```
+
+Seven hand-computed practice cases under `data/cases/naturalization/` (clear approve; a 7-month trip;
+a 13-month trip; physical presence short by one day; the 90-day edge; a 55/15 exception; a GMC trap)
+pin the expected verdicts and day counts; `tests/test_eligibility.py` checks them with no network, and
+`tests/test_rulebook.py` checks every clause the map cites exists in the parsed sources (when fetched).
+The map is `golem/rules/forms/uscis-n400.yaml`; the source index is `data/sources/uscis/index.yaml`.
+
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
 checks every clause it cites exists in the parsed form. The claim's facts (`cause`,
@@ -448,10 +477,12 @@ golem/
   currency.py     rupees and Indian digit grouping (12,34,567); dollars unchanged
   review_sheet.py builds the adjuster's review spreadsheet
   rules/          tx.yaml, fl.yaml, in.yaml: deadlines as data, each with its statute or circular section
-    forms/        one coverage map per policy form (TFPA Homeowners, Tenant, Condominium; Bharat Griha Raksha)
+    forms/        one coverage map per policy form (TFPA Homeowners, Tenant, Condominium; Bharat Griha
+                  Raksha; uscis-n400: the N-400 eligibility map)
     endorsements/ one file per endorsement, with its own words (HO-140, 400, 401, 802, 803, 804)
   ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
                   (bgr.py: the parser for IRDAI standard wordings);
+                  rulebook.py: the N-400 rulebook (INA, 8 CFR, Policy Manual, form instructions) as clauses;
                   documents.py: read a claim document (PDF via pypdf, or .txt) to text
   usage.py        model-call token usage + an estimated (configurable) per-model cost
   retention.py    delete stored document text past GOLEM_RETENTION_DAYS, auditing each deletion
@@ -459,7 +490,8 @@ golem/
   auditlog.py     the tamper-evident audit-chain algorithm, standalone (verifies an exported trail)
   audit_verify.py golem-audit-verify: verify the live chain, or an exported trail file, exit non-zero
   retrieve/       which clauses a claim's facts engage in a form (a queryable index over the map)
-  reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked
+  reason/         coverage.py: the coverage walk; facts.py: facts from documents, quotes checked;
+                  eligibility.py: the N-400 naturalization eligibility walk + date engine
   escalate/       who decides: turns the scattered signals into one escalate/review call
   eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims;
                   golden.py: the deterministic regression gate (data/eval/golden.yaml)
@@ -468,10 +500,11 @@ golem/
   audit.py        append-only, hash-chained log of decisions and corrections
   web/            the workbench API: FastAPI over the engine (app.py), JSON serialization (serialize.py)
 data/
-  sources/        statute text the rules cite
+  sources/        statute text the rules cite; sources/uscis/: the N-400 rulebook index (bytes local)
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
   claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92), grounded/ (44, real storms and forms),
                   india/ (33, IMD cyclones and the Bharat Griha Raksha wording)
+  cases/          naturalization/: hand-computed N-400 eligibility cases
   weather/        NOAA Storm Events extract, Texas and Florida 2024-2025 (public domain); IMD cyclone records
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite

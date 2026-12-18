@@ -1,0 +1,15 @@
+# Hand-computed N-400 practice case. Illustrative facts (no real applicant).
+# Expected: meets_tests. A clean 5-year LPR, one short vacation, no bars flagged.
+#   period 2021-03-02 -> 2026-03-02 = 1826 days; one 14-day trip = 13 days absent;
+#   present 1813 of 913 required.
+id: nat-5yr-clear
+basis: five_year
+filing_date: 2026-03-02
+facts:
+  lpr_since: 2018-03-01
+  birth_date: 1986-05-20
+  state_residence_since: 2023-01-01
+  n470_approved: false
+  gmc_issues: []
+  trips:
+    - {depart: 2023-06-01, return: 2023-06-15, purpose: family vacation}

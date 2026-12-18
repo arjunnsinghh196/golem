@@ -35,6 +35,16 @@ engine/data/policies/**/*.pdf
 engine/data/policies/**/*.txt
 engine/data/policies/**/*.clauses.json
 
+# Downloaded N-400 rulebook sources (statute, regulation, Policy Manual, form instructions) and
+# their extracted text and parsed clauses stay local (see engine/data/sources/uscis/index.yaml);
+# only the index is committed, so the repo doesn't redistribute the bytes. The checksum proves a
+# re-fetch matches.
+engine/data/sources/uscis/*.html
+engine/data/sources/uscis/*.xml
+engine/data/sources/uscis/*.pdf
+engine/data/sources/uscis/*.txt
+engine/data/sources/uscis/*.clauses.json
+
 # Audit logs are claim decisions: they stay local, never in git.
 engine/data/audit/
 

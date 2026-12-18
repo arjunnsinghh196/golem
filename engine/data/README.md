@@ -27,6 +27,26 @@ records when it was last checked.
 - Florida s. 626.9541(1)(i) (unfair claim settlement practices) and s. 627.70132 (notice of claim deadlines for policyholders).
 - The NAIC Unfair Claims Settlement Practices Model Act.
 
+## sources/uscis/: the N-400 (naturalization) rulebook
+
+The primary sources for the Immigration Desk eligibility walk, as data. `index.yaml` records each
+one — the statute (INA §§312/316/319 = 8 U.S.C. §§1423/1427/1430, from GPO's govinfo), the regulation
+(8 CFR parts 312/316/319/334, from the eCFR versioner API, pinned to a date), the USCIS Policy Manual
+(Vol. 12 Part D, public HTML), and the official Form N-400 instructions (PDF) — with its source URL,
+edition and sha256.
+
+- `python -m golem.ingest.rulebook fetch-all` downloads each, checks the checksum, and parses it into
+  addressed, citable clauses (e.g. `ina-316.a`, `8cfr-316.5.c.1.i`, `pm-12-d-4.A.p1`).
+- The downloaded bytes, extracted text and parsed clauses are gitignored; only `index.yaml` is
+  committed, so the repo doesn't redistribute anyone's document and the checksum proves a re-fetch
+  matches. **We never hand-type statutory or regulatory text.**
+
+## cases/naturalization/: practice N-400 cases
+
+Fictional applicants (no real data), each with the facts and the hand-computed expected verdict and
+day counts. They prove the eligibility walk the way the practice claims prove coverage; the tests run
+them without a network.
+
 ## policies/: homeowners policy forms (to collect)
 
 Carriers file their policy forms with each state. The filings are public.

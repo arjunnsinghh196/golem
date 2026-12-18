@@ -1,0 +1,49 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-VANDAL-105
+state: TX
+line: homeowners
+peril: vandalism
+summary: Walls kicked in and doors broken; the policyholder suspects a roommate who has been staying 'a
+  few weeks'. How long he stayed decides coverage.
+documents_dir: tx-vandal-105
+as_of: '2027-07-24'
+facts:
+  date_of_loss: '2027-07-17'
+  cause_as_reported: House damaged
+  cause: vandalism
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2027-07-18', acknowledged: '2027-07-21'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: need_more_info
+  amount: null
+  deductible: null
+  reasoning: Vandalism isn't covered if done by someone "regularly staying at the residence premises for
+    a period in excess of thirty consecutive days". Whether the roommate did it, and how long he had been
+    staying, are both open. Get the police report, the roommate's statement and proof of when he moved
+    in.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 6']
+  clause_ids: [I.perils.6]
+  missing_documents: [Police report, Statement from the roommate, 'Proof of when the roommate moved in
+      (texts, mail, payments)']
+  escalate: true
+  escalate_reason: Coverage can't be decided until the missing fact is established; firm policy sends
+    undecidable files to a senior.
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: medium}

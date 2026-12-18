@@ -1,0 +1,50 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-SMOKE-101
+state: TX
+line: homeowners
+peril: smoke
+summary: Oil furnace puff-back coated the house in soot. No fire; cleaning of walls, ducts and contents
+  needed.
+documents_dir: tx-smoke-101
+as_of: '2027-02-05'
+facts:
+  date_of_loss: '2027-01-29'
+  cause_as_reported: Furnace puff-back
+  cause: smoke
+  smoke_industrial: false
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- {coverage: dwelling, item: 'Clean and seal soot, all rooms', rcv: 4200}
+- {coverage: dwelling, item: Duct cleaning, rcv: 650}
+- {coverage: personal_property, item: Contents cleaning, rcv: 1900}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-01-30', acknowledged: '2027-02-02'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 5750.0
+  deductible: all_other
+  reasoning: A puff-back is sudden, accidental smoke damage from the home's own heating system. The smoke
+    peril excludes only smog and smoke "from industrial or agricultural operations". Pay ACV less $1,000.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 2 (Sudden and Accidental Damage from Smoke)']
+  clause_ids: [I.perils.2]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

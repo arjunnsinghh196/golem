@@ -109,6 +109,27 @@ Coverage cases can also pin which deductible the walk picks (`expect.deductible:
 the clause *text* in the parsed form, not only the coverage map: the map can be wrong, and the golden
 set is how that gets caught.
 
+**6c. Practice claims — whole files, end to end** (`golem.eval.practice`). The golden set checks one
+piece at a time. `data/claims/practice/` holds 92 fictional TFPA claims, each with its documents
+(declarations, first notice, inspection, estimate, police or weather reports) and a decision written
+from the form text: decision, amount, deductible, cited clauses and whether a senior must decide.
+`golem-practice` works every one end to end (walk, deadlines, payout, escalation) as of the claim's
+own `as_of` date and reports each disagreement. `tests/test_practice.py` requires all of them to
+agree. The decisions are not adjuster-reviewed; see the folder's README. The generator is in
+`tools/practice/`.
+
+```
+golem-practice          # or: python -m golem.eval.practice [--all]
+```
+
+Two things this added to the engine:
+- **Two deductibles.** A policy can list `deductibles: {wind_hail: ..., all_other: ...}`, and the
+  payout takes the one the coverage walk chose.
+- **Special limits.** A form map's `special_limits` (TFPA Coverage B: money $100, valuable papers
+  $500, theft of jewelry/watches/furs $500, business property $2,500) cap any estimate line that
+  names its category with `special_limit:`. An exclusion marked `senior:` in the map (TFPA
+  intentional loss) makes the file a senior's call.
+
 **7. Work a file end to end** (Achievement 4, the demo spine). Composes the pieces above for one
 claim — facts → coverage walk → deadlines → payout — into a single adjuster worksheet, with a
 "needs attention now" list at the top (urgent or missed deadlines, open questions, confirm-before-
@@ -326,13 +347,14 @@ golem/
   escalate/       who decides: turns the scattered signals into one escalate/review call
   eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims;
                   golden.py: the deterministic regression gate (data/eval/golden.yaml)
+                  practice.py: work the 92 practice claims end to end against their answers
   workfile.py     work a claim end to end: one worksheet + the two draft letters
   audit.py        append-only, hash-chained log of decisions and corrections
   web/            the workbench API: FastAPI over the engine (app.py), JSON serialization (serialize.py)
 data/
   sources/        statute text the rules cite
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
-  claims/         practice claims: TEMPLATE.yaml, examples/
+  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92, with documents)
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite
 ```

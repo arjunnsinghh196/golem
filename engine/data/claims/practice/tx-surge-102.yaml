@@ -1,0 +1,55 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-SURGE-102
+state: TX
+line: homeowners
+peril: fire
+summary: A utility surge burned out the furnace control board and started a fire in the utility closet.
+  The surge damage is excluded, the fire is not.
+documents_dir: tx-surge-102
+as_of: '2027-12-10'
+facts:
+  date_of_loss: '2027-12-03'
+  cause_as_reported: Surge, then fire
+  cause: power_surge
+  ensuing: [fire]
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 164000, personal_property: 66000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- {coverage: dwelling, item: Rebuild utility closet framing and drywall (fire), rcv: 2200}
+- coverage: dwelling
+  item: Replace furnace cabinet and ductwork damaged by fire
+  rcv: 2800
+  depreciation: {age: 8, life: 20}
+- {coverage: dwelling, item: 'Smoke cleaning, hall and two bedrooms', rcv: 1400}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-utility-letter.txt]
+events: {notice_received: '2027-12-04', acknowledged: '2027-12-07'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay_in_part
+  amount: 4280.0
+  deductible: all_other
+  reasoning: The surge damage to the furnace electronics is excluded by I.exclusions.1.a and is not estimated.
+    I.exclusions.1 says these exclusions "do not apply to an ensuing loss caused by fire", so the fire
+    damage is covered at ACV less $1,000.
+  clauses: ['TFPA HO Section I, Exclusions, 1.a (electricity other than lightning)', 'TFPA HO Section
+      I, Exclusions, 1 (''do not apply to an ensuing loss caused by fire'')']
+  clause_ids: [I.exclusions.1.a, I.exclusions.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: [Denying the fire because it began with an excluded surge.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

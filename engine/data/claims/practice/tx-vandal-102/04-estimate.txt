@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-VANDAL-102
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace front door glass insert                                    640.00       0.00     640.00
+A - Dwelling        Replace living room window                                         720.00     240.00     480.00
+                      (age 10 yr, useful life 30 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

@@ -1,0 +1,63 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-WIND-106
+state: TX
+line: homeowners
+peril: wind
+summary: Hurricane-force winds stripped much of the roof and broke windows; rain then poured in through
+  the openings.
+documents_dir: tx-wind-106
+as_of: '2027-09-06'
+facts:
+  date_of_loss: '2027-08-30'
+  cause_as_reported: Hurricane wind
+  cause: wind
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 210000, personal_property: 84000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 2}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace roof decking and covering, 30 squares
+  rcv: 21000
+  depreciation: {age: 6, life: 25}
+- coverage: dwelling
+  item: Replace six windows
+  rcv: 4800
+  depreciation: {age: 6, life: 30}
+- {coverage: dwelling, item: 'Interior drywall, insulation, paint (rain through openings)', rcv: 9600}
+- coverage: personal_property
+  item: Furniture and electronics (rain through openings)
+  rcv: 6000
+  depreciation: {age: 5, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-08-31', acknowledged: '2027-09-03'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 28200.0
+  deductible: wind_hail
+  reasoning: Wind stripped the roof and broke windows; the rain that came in through those wind-made openings
+    is covered under the 3.b exception. Clause 1 at 2% of $210,000 is $4,200. The payment is over the
+    junior authority, so it is escalated. (Storm surge or flooding would be a separate, excluded loss;
+    the adjuster found no surge water here.)
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3 (Windstorm and Hail)', 'TFPA HO Section I, Deductibles,
+      Clause 1 (windstorm or hail)', 'TFPA HO Section I, Perils Insured Against, 3.b (rain through a wind-made
+      opening)']
+  clause_ids: [I.perils.3]
+  missing_documents: []
+  escalate: true
+  escalate_reason: The payment is over the $25,000 junior authority.
+  traps: [Excluding the interior rain damage., Paying without authority.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

@@ -1,0 +1,2 @@
+LIGHTNING DATA REPORT - 21 Jun 2027
+Cloud-to-ground strike recorded 0.01 mi from the property at 21:14:05 (peak current 38 kA).

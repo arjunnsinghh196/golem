@@ -1,0 +1,9 @@
+ESTIMATE OF LOSS - Claim TX-HAIL-107
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace shingle roof, 20 squares                                12,000.00   3,600.00   8,400.00
+                      (age 9 yr, useful life 30 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

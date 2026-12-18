@@ -1,0 +1,56 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-106
+state: TX
+line: homeowners
+peril: fire
+summary: Chimney fire spread into the attic framing. Roof decking, rafters and the upstairs ceiling damaged;
+  heavy smoke.
+documents_dir: tx-fire-106
+as_of: '2027-12-26'
+facts:
+  date_of_loss: '2027-12-19'
+  cause_as_reported: Chimney fire
+  cause: fire
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 245000, personal_property: 98000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1500}
+estimate:
+- {coverage: dwelling, item: 'Replace fire-damaged rafters and roof decking, 6 squares', rcv: 8400}
+- coverage: dwelling
+  item: Reroof affected slopes, 9 squares
+  rcv: 6300
+  depreciation: {age: 11, life: 25}
+- {coverage: dwelling, item: 'Replace upstairs ceiling drywall and insulation, 420 SF', rcv: 4410}
+- {coverage: dwelling, item: Rebuild chimney chase framing and flashing, rcv: 3900}
+- {coverage: dwelling, item: 'Smoke cleaning and sealing, whole house', rcv: 4200}
+- {coverage: personal_property, item: 'Contents cleaning (smoke), upstairs', rcv: 1800}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-fire-department-report.txt]
+events: {notice_received: '2027-12-20', acknowledged: '2027-12-23'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 24738.0
+  deductible: all_other
+  reasoning: A chimney fire that escaped into the attic is a fire, the first listed peril. Paid at ACV
+    less the $1,500 all-other-perils deductible. The total stays under the $25,000 junior authority, so
+    no escalation.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1 (Fire and Lightning)']
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: ['Excluding the chimney itself as ''wear'': the damage is from fire, not deterioration.']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

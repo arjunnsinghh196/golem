@@ -1,0 +1,14 @@
+ESTIMATE OF LOSS - Claim TX-FIRE-104
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace drywall and outlet box, living room wall, 96 SF          1,150.00       0.00   1,150.00
+A - Dwelling        Electrician: replace damaged branch circuit                        860.00       0.00     860.00
+A - Dwelling        Paint living room                                                  920.00       0.00     920.00
+B - Pers. Prop.     Entertainment center                                               900.00     480.00     420.00
+                      (age 8 yr, useful life 15 yr)
+B - Pers. Prop.     55-inch television                                                 700.00     300.00     400.00
+                      (age 3 yr, useful life 7 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

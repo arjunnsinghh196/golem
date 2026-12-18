@@ -123,6 +123,12 @@ exclusions:
     name: Intentional loss
     clause: I.exclusions.8
     when: {intentional: true}
+    # The clause excepts an insured who didn't take part, reported it to the police and cooperates,
+    # limited to their interest. Whether a co-insured qualifies is a person's call, and the file
+    # needs a special investigations referral, so a senior decides before any letter goes out.
+    senior: >-
+      An intentional-loss denial: check the innocent-insured exception in this clause for every
+      other insured, and refer the file to special investigations before any letter goes out.
   - id: vacancy
     name: Vacant more than 60 days
     clause: I.exclusions.9
@@ -142,6 +148,27 @@ limits:
     clause: I.exclusions.3.a
     when: {code_upgrade: true}
     effect: Up to $5,000 extra for work the building code requires, paid only once the repairs are done (3.b).
+
+# Coverage B (personal property) special limits: "the total limit for each loss for all property in
+# that category". They don't raise the Coverage B limit. An estimate line names its category with
+# `special_limit: <key>`; the payout caps the category's total before the deductible.
+special_limits:
+  money:
+    clause: I.coverage.special-limits-of-liability.1
+    amount: 100
+    what: money or numismatic property, or theft or unauthorized use of bank fund transfer cards
+  valuable_papers:
+    clause: I.coverage.special-limits-of-liability.2
+    amount: 500
+    what: bullion, manuscripts, securities, stamps, deeds, passports, tickets and other valuable papers
+  jewelry_theft:
+    clause: I.coverage.special-limits-of-liability.3
+    amount: 500
+    what: theft of gems, watches, jewelry or furs
+  business:
+    clause: I.coverage.special-limits-of-liability.4
+    amount: 2500
+    what: business property on the residence premises
 
 deductibles:
   wind_hail: I.deductibles.deductible-clause-1-windstorm-or-hail

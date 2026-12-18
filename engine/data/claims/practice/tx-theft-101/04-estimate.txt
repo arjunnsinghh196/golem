@@ -1,0 +1,15 @@
+ESTIMATE OF LOSS - Claim TX-THEFT-101
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace back entry door, frame and lockset                       1,150.00     345.00     805.00
+                      (age 9 yr, useful life 30 yr)
+B - Pers. Prop.     55-inch television                                                 650.00     185.71     464.29
+                      (age 2 yr, useful life 7 yr)
+B - Pers. Prop.     Laptop computer                                                  1,100.00     220.00     880.00
+                      (age 1 yr, useful life 5 yr)
+B - Pers. Prop.     Game console and controllers                                       550.00     183.33     366.67
+                      (age 2 yr, useful life 6 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

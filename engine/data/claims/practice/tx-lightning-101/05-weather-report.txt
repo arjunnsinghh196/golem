@@ -1,0 +1,3 @@
+LIGHTNING DATA REPORT - 9 May 2027, 15:50-16:30
+Cloud-to-ground strikes within 0.25 mi of the property: 3. Nearest: 0.04 mi at 16:10:22.
+Maximum wind gust at the nearest station during the period: 31 mph.

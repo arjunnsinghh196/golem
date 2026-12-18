@@ -1,0 +1,52 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-THEFT-104
+state: TX
+line: homeowners
+peril: theft
+summary: Two bicycles taken from the back porch of the home.
+documents_dir: tx-theft-104
+as_of: '2027-06-26'
+facts:
+  date_of_loss: '2027-06-19'
+  cause_as_reported: Bikes stolen
+  cause: theft
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 119000, personal_property: 48000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- coverage: personal_property
+  item: Adult mountain bike
+  rcv: 900
+  depreciation: {age: 3, life: 10}
+- coverage: personal_property
+  item: Child's bicycle
+  rcv: 260
+  depreciation: {age: 1, life: 5}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-police-report.txt]
+events: {notice_received: '2027-06-20', acknowledged: '2027-06-23'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 338.0
+  deductible: all_other
+  reasoning: 'Bicycles taken from the porch of the residence premises: theft, covered. Pay ACV less $500.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 8 (Theft)']
+  clause_ids: [I.perils.8]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

@@ -9,8 +9,9 @@ reason and the clauses behind each.
 
 Two levels:
   - **escalate** — a senior *must* decide (a `must` trigger). Golem can't responsibly stand behind
-    an answer: facts are missing, documents conflict, a statutory deadline is blown, or the amount
-    is over the handler's authority.
+    an answer: facts are missing, documents conflict, a statutory deadline is blown, the amount
+    is over the handler's authority, or the form map marks the outcome as a senior's call (an
+    intentional-loss denial, with its innocent-insured exception and investigations referral).
   - **review** — a senior *should* look (a `should` trigger). Golem has an answer, but it rests on
     a judgement call: an exclusion that can't be confirmed, a split (partly-covered) loss, a payout
     the engine couldn't fully compute.
@@ -84,6 +85,9 @@ def assess(walk: Walk | None = None, extraction: Extraction | None = None,
                 detail = (f"Coverage can't be decided yet: {len(walk.questions)} open "
                           f"question(s) to answer first.")
             e.triggers.append(Trigger("missing_facts", MUST, detail, unknown))
+        # The form map marks some outcomes as a senior's call (an intentional-loss denial).
+        for clause, why in walk.senior:
+            e.triggers.append(Trigger("senior_decision", MUST, why, [clause]))
         # Covered, but only after a check the adjuster must make first.
         if walk.confirm:
             e.triggers.append(Trigger(

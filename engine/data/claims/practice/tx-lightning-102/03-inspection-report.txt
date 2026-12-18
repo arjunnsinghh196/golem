@@ -1,0 +1,6 @@
+FIELD INSPECTION REPORT - Claim TX-LIGHTNING-102
+Adjuster: Priya Raman (licensed adjuster, practice)
+
+Inspected 24 Jun 2027. Burn marks on the HVAC control board; TV, computer and router will not
+        power on, with visible burn marks on two power supplies. Lightning data: strike on the utility
+        pole 60 ft from the house at 21:14. No other power event reported by the utility.

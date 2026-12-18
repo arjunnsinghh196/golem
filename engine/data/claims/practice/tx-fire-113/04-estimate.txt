@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-FIRE-113
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace kitchen cabinets and countertop, 14 LF                   8,200.00   3,936.00   4,264.00
+                      (age 12 yr, useful life 25 yr)
+A - Dwelling        Ceiling and walls, smoke sealing and paint                       2,100.00       0.00   2,100.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

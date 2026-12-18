@@ -1,0 +1,14 @@
+ESTIMATE OF LOSS - Claim TX-FIRE-101
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Remove and replace upper cabinets and range hood, 12 LF          6,400.00   3,584.00   2,816.00
+                      (age 14 yr, useful life 25 yr)
+A - Dwelling        Seal and paint smoke-stained walls and ceilings, ground floor    3,150.00       0.00   3,150.00
+A - Dwelling        Replace scorched countertop section, 18 SF                       1,980.00   1,386.00     594.00
+                      (age 14 yr, useful life 20 yr)
+B - Pers. Prop.     Small kitchen appliances and cookware                            1,200.00     600.00     600.00
+                      (age 5 yr, useful life 10 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

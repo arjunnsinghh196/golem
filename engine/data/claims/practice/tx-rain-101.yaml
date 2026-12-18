@@ -1,0 +1,56 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-RAIN-101
+state: TX
+line: homeowners
+peril: rain
+summary: Wind tore a section of shingles and underlayment off; rain came through the opening and stained
+  the kitchen ceiling.
+documents_dir: tx-rain-101
+as_of: '2027-04-10'
+facts:
+  date_of_loss: '2027-04-03'
+  cause_as_reported: Roof leak after storm
+  cause: rain
+  wind_opening: true
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 152000, personal_property: 61000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Repair roof decking and covering, 2 squares
+  rcv: 1800
+  depreciation: {age: 10, life: 25}
+- {coverage: dwelling, item: 'Replace kitchen ceiling drywall, 120 SF', rcv: 1080}
+- {coverage: dwelling, item: Paint kitchen ceiling, rcv: 420}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-04-04', acknowledged: '2027-04-07'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 1060.0
+  deductible: wind_hail
+  reasoning: Rain is covered only when "the direct force of wind or hail makes an opening in the roof
+    or wall" and the rain comes in through it. Here the inspector found fresh, wind-torn shingles and
+    underlayment directly above the stain. Covered under Windstorm and Hail, Clause 1 (1% of $152,000
+    is $1,520). Pay ACV less $1,520.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3 (Windstorm and Hail)', 'TFPA HO Section I, Deductibles,
+      Clause 1 (windstorm or hail)', 'TFPA HO Section I, Perils Insured Against, 3.b']
+  clause_ids: [I.perils.3, I.perils.3.b]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-WIND-103
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Rebuild porch roof framing and decking                           3,600.00       0.00   3,600.00
+A - Dwelling        Porch roof covering, 3 squares                                   1,500.00     840.00     660.00
+                      (age 14 yr, useful life 25 yr)
+A - Dwelling        Replace porch ceiling beadboard                                    700.00       0.00     700.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

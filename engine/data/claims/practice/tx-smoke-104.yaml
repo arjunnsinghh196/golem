@@ -1,0 +1,45 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-SMOKE-104
+state: TX
+line: homeowners
+peril: smoke
+summary: Soot fallout from a nearby refinery flare event coated the house and pool screen enclosure.
+documents_dir: tx-smoke-104
+as_of: '2027-09-16'
+facts:
+  date_of_loss: '2027-09-09'
+  cause_as_reported: Refinery soot
+  cause: smoke
+  smoke_industrial: true
+  sudden: true
+  damaged: [dwelling]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2027-09-10', acknowledged: '2027-09-13'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: Smoke from industrial operations is carved out of the smoke peril. Deny, and suggest the
+    policyholder file with the refinery, which has opened a claims line.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 2 (not smoke from industrial operations)']
+  clause_ids: [I.perils.2]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

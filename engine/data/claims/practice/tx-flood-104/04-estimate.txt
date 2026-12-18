@@ -1,0 +1,13 @@
+ESTIMATE OF LOSS - Claim TX-FLOOD-104
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace forced rear door and frame (theft)                       1,100.00     366.67     733.33
+                      (age 10 yr, useful life 30 yr)
+B - Pers. Prop.     Television (stolen)                                                900.00     385.71     514.29
+                      (age 3 yr, useful life 7 yr)
+B - Pers. Prop.     Laptop and tablet (stolen)                                       1,500.00     600.00     900.00
+                      (age 2 yr, useful life 5 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

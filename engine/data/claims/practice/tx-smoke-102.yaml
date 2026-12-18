@@ -1,0 +1,50 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-SMOKE-102
+state: TX
+line: homeowners
+peril: smoke
+summary: Smoke from a neighbor's house fire blew into the home through open windows; walls, carpets and
+  clothing need cleaning.
+documents_dir: tx-smoke-102
+as_of: '2027-10-11'
+facts:
+  date_of_loss: '2027-10-04'
+  cause_as_reported: Smoke from neighbor's fire
+  cause: smoke
+  smoke_industrial: false
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 138000, personal_property: 55000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- {coverage: dwelling, item: 'Clean walls and ceilings, smoke odor treatment', rcv: 2100}
+- {coverage: dwelling, item: Clean carpets, rcv: 520}
+- {coverage: personal_property, item: 'Laundering and dry cleaning, clothing', rcv: 840}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-10-05', acknowledged: '2027-10-08'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 2960.0
+  deductible: all_other
+  reasoning: Smoke from a neighboring house fire is sudden and accidental smoke damage, not from industrial
+    or agricultural operations. Covered. Pay ACV less $500.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 2 (Sudden and Accidental Damage from Smoke)']
+  clause_ids: [I.perils.2]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

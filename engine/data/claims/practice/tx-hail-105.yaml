@@ -1,0 +1,63 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-HAIL-105
+state: TX
+line: homeowners
+peril: hail
+summary: 'Severe hail on a large house: full roof, all siding, windows and the patio cover. A big loss.'
+documents_dir: tx-hail-105
+as_of: '2027-05-05'
+facts:
+  date_of_loss: '2027-04-28'
+  cause_as_reported: Severe hail
+  cause: hail
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 320000, personal_property: 128000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1500}
+estimate:
+- coverage: dwelling
+  item: Tear off and replace roof, 42 squares
+  rcv: 29400
+  depreciation: {age: 5, life: 30}
+- coverage: dwelling
+  item: Replace fiber-cement siding, damaged elevations, 2,200 SF
+  rcv: 15400
+  depreciation: {age: 5, life: 40}
+- coverage: dwelling
+  item: Replace eight windows
+  rcv: 7200
+  depreciation: {age: 5, life: 30}
+- {coverage: dwelling, item: Replace patio cover roof panels, rcv: 3100}
+- coverage: personal_property
+  item: Patio furniture
+  rcv: 1800
+  depreciation: {age: 3, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-report.txt]
+events: {notice_received: '2027-04-29', acknowledged: '2027-05-02'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 45135.0
+  deductible: wind_hail
+  reasoning: A clear hail loss, covered under Windstorm and Hail, with the 1% Clause 1 deductible ($3,200).
+    The ACV payment is far above the junior authority, so it goes to a senior for sign-off.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3 (Windstorm and Hail)', 'TFPA HO Section I, Deductibles,
+      Clause 1 (windstorm or hail)']
+  clause_ids: [I.perils.3]
+  missing_documents: []
+  escalate: true
+  escalate_reason: The payment is over the $25,000 junior authority.
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

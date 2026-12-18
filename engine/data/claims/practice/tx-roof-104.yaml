@@ -1,0 +1,46 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-ROOF-104
+state: TX
+line: homeowners
+peril: rain
+summary: Rain blew in through a window the policyholder had left open during a storm.
+documents_dir: tx-roof-104
+as_of: '2027-08-09'
+facts:
+  date_of_loss: '2027-08-02'
+  cause_as_reported: Rain came in window
+  cause: rain
+  wind_opening: false
+  sudden: true
+  damaged: [dwelling, personal_property]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2027-08-03', acknowledged: '2027-08-06'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: The rain came in through an open window, not an opening made by "the direct force of wind
+    or hail". 3.b excludes rain "whether or not driven by wind" unless wind or hail made the opening.
+    Deny.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 3.b']
+  clause_ids: [I.perils.3, I.perils.3.b]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

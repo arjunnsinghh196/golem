@@ -1,0 +1,13 @@
+ESTIMATE OF LOSS - Claim TX-FLOOD-106
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace broken window (theft entry)                                540.00     360.00     180.00
+                      (age 20 yr, useful life 30 yr)
+B - Pers. Prop.     Television (stolen)                                                700.00     400.00     300.00
+                      (age 4 yr, useful life 7 yr)
+B - Pers. Prop.     Bicycle (stolen)                                                   450.00      90.00     360.00
+                      (age 2 yr, useful life 10 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

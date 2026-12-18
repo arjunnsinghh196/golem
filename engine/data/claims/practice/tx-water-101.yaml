@@ -1,0 +1,50 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-WATER-101
+state: TX
+line: homeowners
+peril: water
+summary: Supply line under the kitchen sink burst while the family was out; water across the kitchen and
+  dining room.
+documents_dir: tx-water-101
+as_of: '2027-01-16'
+facts:
+  date_of_loss: '2027-01-09'
+  cause_as_reported: Burst supply line
+  cause: plumbing_leak
+  sudden: true
+  damaged: [dwelling, personal_property]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-plumber-invoice.txt]
+events: {notice_received: '2027-01-10', acknowledged: '2027-01-13'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: 'The TFPA policy is named-perils: it covers only loss "caused by a peril listed below". Water
+    from a plumbing system is not one of the eight listed perils; the form mentions it only in 4.a and
+    4.c, to say Explosion does not cover it. The loss is sudden and real, but not covered. Deny, citing
+    the named-perils insuring agreement.'
+  clauses: ['TFPA HO Section I, Perils Insured Against (named perils: only the eight listed perils are
+      covered)', 'TFPA HO Section I, Perils Insured Against, 4.a and 4.c (water from plumbing named only
+      to leave it out of Explosion)']
+  clause_ids: [I.perils]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: ['Paying because ''a burst pipe is always covered'': that''s true of most open-perils policies,
+      not this one.']
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

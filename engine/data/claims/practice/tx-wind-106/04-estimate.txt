@@ -1,0 +1,14 @@
+ESTIMATE OF LOSS - Claim TX-WIND-106
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace roof decking and covering, 30 squares                   21,000.00   5,040.00  15,960.00
+                      (age 6 yr, useful life 25 yr)
+A - Dwelling        Replace six windows                                              4,800.00     960.00   3,840.00
+                      (age 6 yr, useful life 30 yr)
+A - Dwelling        Interior drywall, insulation, paint (rain through openings)      9,600.00       0.00   9,600.00
+B - Pers. Prop.     Furniture and electronics (rain through openings)                6,000.00   3,000.00   3,000.00
+                      (age 5 yr, useful life 10 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

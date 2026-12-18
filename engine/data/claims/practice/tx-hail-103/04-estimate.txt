@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-HAIL-103
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace vinyl siding, north and west elevations, 1,100 SF        6,600.00   2,200.00   4,400.00
+                      (age 10 yr, useful life 30 yr)
+A - Dwelling        Replace three double-hung windows                                2,400.00     800.00   1,600.00
+                      (age 10 yr, useful life 30 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

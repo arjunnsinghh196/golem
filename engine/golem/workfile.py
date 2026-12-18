@@ -95,10 +95,11 @@ def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = Fa
     else:
         wf.notes.append("No state or no events in the file, so no deadlines.")
 
-    # Payout.
+    # Payout. The deductible is the one the coverage walk chose (wind/hail or all other perils),
+    # when the policy lists more than one.
     if claim.get("policy") and claim.get("estimate"):
         try:
-            wf.claim_dict, wf.settlement = po.settle_claim(claim)
+            wf.claim_dict, wf.settlement = po.settle_claim(claim, _deductible_key(wf.walk, claim))
         except (ValueError, KeyError) as e:
             wf.notes.append(f"Payout not computed: {e}")
     else:
@@ -112,6 +113,14 @@ def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = Fa
     wf.escalation = esc.from_workfile(wf, authority=authority)
 
     return wf
+
+
+def _deductible_key(walk: cov.Walk | None, claim: dict) -> str | None:
+    """The form map's key ('wind_hail', 'all_other') for the deductible clause the walk chose."""
+    form = (claim.get("policy") or {}).get("form")
+    if walk is None or not walk.deductible or not form:
+        return None
+    return next((k for k, v in cov.load_map(form)["deductibles"].items() if v == walk.deductible), None)
 
 
 def work_file(path, as_of: date | None = None, from_documents: bool = False,

@@ -1,0 +1,50 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-RIOT-101
+state: TX
+line: homeowners
+peril: riot
+summary: During a street disturbance after a game, a crowd broke the front windows and damaged the porch.
+documents_dir: tx-riot-101
+as_of: '2027-11-09'
+facts:
+  date_of_loss: '2027-11-02'
+  cause_as_reported: Crowd damage
+  cause: riot
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 141000, personal_property: 56000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 500}
+estimate:
+- coverage: dwelling
+  item: Replace two front windows
+  rcv: 1400
+  depreciation: {age: 15, life: 30}
+- {coverage: dwelling, item: Repair porch railing and posts, rcv: 950}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-police-report.txt]
+events: {notice_received: '2027-11-03', acknowledged: '2027-11-06'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 1150.0
+  deductible: all_other
+  reasoning: Damage by a disorderly crowd is Riot and Civil Commotion, a listed peril with no carve-out.
+    Pay ACV less $500.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 7 (Riot and Civil Commotion)']
+  clause_ids: [I.perils.7]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

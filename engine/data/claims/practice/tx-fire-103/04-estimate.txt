@@ -1,0 +1,14 @@
+ESTIMATE OF LOSS - Claim TX-FIRE-103
+Prepared by: Marcus Hale (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace window casing and repaint bedroom                        1,350.00       0.00   1,350.00
+A - Dwelling        Replace bedroom carpet and pad, 180 SF                           1,620.00     972.00     648.00
+                      (age 6 yr, useful life 10 yr)
+B - Pers. Prop.     Curtains and rod                                                   260.00      97.50     162.50
+                      (age 3 yr, useful life 8 yr)
+B - Pers. Prop.     Queen bed frame and mattress                                     1,400.00     560.00     840.00
+                      (age 4 yr, useful life 10 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

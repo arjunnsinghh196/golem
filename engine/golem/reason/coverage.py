@@ -81,6 +81,7 @@ class Walk:
     settlement: str = ""
     duties: list[Step] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    senior: list[tuple[str, str]] = field(default_factory=list)   # (clause, why) a senior must decide
 
 
 def load_map(form_id: str) -> dict:
@@ -107,6 +108,7 @@ def map_clauses(m: dict) -> set[str]:
         out.add(e["clause"])
         out |= set(e.get("ensuing_clauses", []))
     out |= {lim["clause"] for lim in m.get("limits", [])}
+    out |= {sl["clause"] for sl in (m.get("special_limits") or {}).values()}
     out |= {d["clause"] for d in m.get("duties", [])}
     return out
 
@@ -233,6 +235,8 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
         if hit:
             excluded = ex
             step(f"Does an exclusion apply? ({ex['name']})", "Yes.", ex["clause"], "fails")
+            if ex.get("senior"):
+                w.senior.append((ex["clause"], " ".join(str(ex["senior"]).split())))
             break
         if hit is None:
             w.confirm += [QUESTIONS.get(f, f"What is {f}?") for f in missing if QUESTIONS.get(f) not in w.confirm]

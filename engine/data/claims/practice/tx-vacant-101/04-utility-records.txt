@@ -1,0 +1,1 @@
+UTILITY ACCOUNT HISTORY - service disconnected 13 Jul 2027 at tenant request; reconnected 6 Nov 2027 for make-ready work.

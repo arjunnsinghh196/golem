@@ -1,0 +1,15 @@
+ESTIMATE OF LOSS - Claim TX-THEFT-102
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace broken bedroom window                                      620.00     227.33     392.67
+                      (age 11 yr, useful life 30 yr)
+B - Pers. Prop.     Gold necklace, wedding ring set, two watches                     6,800.00       0.00   6,800.00
+                      (special limit category: jewelry theft)
+B - Pers. Prop.     Cash kept in the dresser                                           400.00       0.00     400.00
+                      (special limit category: money)
+B - Pers. Prop.     Tablet                                                             480.00     192.00     288.00
+                      (age 2 yr, useful life 5 yr)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

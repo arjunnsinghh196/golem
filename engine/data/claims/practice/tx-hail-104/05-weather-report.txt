@@ -1,0 +1,4 @@
+NATIONAL WEATHER SERVICE - STORM DATA SUMMARY for the property's ZIP code
+Date: 22 Mar 2027
+Maximum measured wind gust: 41 mph.
+Hail reports within 1 mile: 0.25-0.50 in at 21:15.

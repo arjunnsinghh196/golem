@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim TX-SURGE-102
+Prepared by: Lena Okafor (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Rebuild utility closet framing and drywall (fire)                2,200.00       0.00   2,200.00
+A - Dwelling        Replace furnace cabinet and ductwork damaged by fire             2,800.00   1,120.00   1,680.00
+                      (age 8 yr, useful life 20 yr)
+A - Dwelling        Smoke cleaning, hall and two bedrooms                            1,400.00       0.00   1,400.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

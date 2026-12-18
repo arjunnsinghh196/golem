@@ -1,0 +1,54 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-FIRE-113
+state: TX
+line: homeowners
+peril: fire
+summary: Kitchen fire, covered; all requested items came in on 3 May, and no accept/reject decision had
+  been sent four weeks later.
+documents_dir: tx-fire-113
+as_of: '2027-06-01'
+facts:
+  date_of_loss: '2027-04-18'
+  cause_as_reported: Kitchen fire
+  cause: fire
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 158000, personal_property: 63000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace kitchen cabinets and countertop, 14 LF
+  rcv: 8200
+  depreciation: {age: 12, life: 25}
+- {coverage: dwelling, item: 'Ceiling and walls, smoke sealing and paint', rcv: 2100}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2027-04-19', acknowledged: '2027-04-22', all_items_received: '2027-05-03'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 5364.0
+  deductible: all_other
+  reasoning: 'Covered fire (pay ACV less $1,000). But s. 542.056(a) requires written acceptance or rejection
+    within 15 business days of receiving all items: items in 3 May, so due 24 May. As of 1 Jun nothing
+    has gone out; the decision is overdue. Escalate, and get the acceptance out today.'
+  clauses: ['TFPA HO Section I, Perils Insured Against, 1', Tex. Ins. Code s. 542.056(a) (accept or reject
+      within 15 business days)]
+  clause_ids: [I.perils.1]
+  missing_documents: []
+  escalate: true
+  escalate_reason: A Texas prompt-payment deadline has been blown; the firm's policy is that a senior
+    handles the file and the exposure (Tex. Ins. Code s. 542.060).
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

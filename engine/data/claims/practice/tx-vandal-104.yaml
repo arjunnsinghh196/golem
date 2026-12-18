@@ -1,0 +1,46 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-VANDAL-104
+state: TX
+line: homeowners
+peril: vandalism
+summary: A tenant renting a room for six months punched holes in walls and broke doors when asked to leave.
+documents_dir: tx-vandal-104
+as_of: '2027-05-21'
+facts:
+  date_of_loss: '2027-05-14'
+  cause_as_reported: Tenant damaged house
+  cause: vandalism
+  by_resident: true
+  sudden: true
+  damaged: [dwelling]
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-police-report.txt]
+events: {notice_received: '2027-05-15', acknowledged: '2027-05-18'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: Vandalism is covered, except loss caused by "a roomer, tenant, or any other person regularly
+    staying at the residence premises" for more than 30 consecutive days. The roomer had rented for six
+    months. Deny.
+  clauses: ['TFPA HO Section I, Perils Insured Against, 6 (not by a tenant or person staying over 30 days)']
+  clause_ids: [I.perils.6]
+  missing_documents: []
+  escalate: false
+  escalate_reason: null
+  traps: []
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

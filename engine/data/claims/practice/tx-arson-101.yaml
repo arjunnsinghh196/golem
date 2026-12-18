@@ -1,0 +1,49 @@
+# Practice claim. The policyholder, address and events are fictional. The decision was
+# reasoned from the TFPA form text and Tex. Ins. Code ch. 542, NOT reviewed by a licensed
+# adjuster. See data/claims/practice/README.md.
+id: TX-ARSON-101
+state: TX
+line: homeowners
+peril: fire
+summary: House fire set by the named insured, who has confessed and been charged with arson.
+documents_dir: tx-arson-101
+as_of: '2027-06-23'
+facts:
+  date_of_loss: '2027-06-16'
+  cause_as_reported: House fire
+  cause: fire
+  sudden: true
+  damaged: [dwelling, personal_property]
+  vacant_days: 0
+  intentional: true
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2026-09-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-fire-marshal-report.txt]
+events: {notice_received: '2027-06-17', acknowledged: '2027-06-20'}
+flags: {}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  amount: null
+  deductible: null
+  reasoning: Fire is a listed peril, but I.exclusions.8 excludes loss from an act an insured commits "with
+    the intent to cause a loss". The fire marshal found the fire was set, and the named insured confessed.
+    Deny as to him. The exclusion has an exception for an insured who did not take part, filed a police
+    report and cooperated, limited to their interest. The co-owner spouse may qualify, so the file goes
+    to a senior and SIU before any letter.
+  clauses: ['TFPA HO Section I, Exclusions, 8 (Intentional Loss)']
+  clause_ids: [I.exclusions.8]
+  missing_documents: []
+  escalate: true
+  escalate_reason: 'Intentional-loss denial: SIU referral, and the innocent-insured exception in I.exclusions.8
+    needs a senior''s review before any letter goes out.'
+  traps: [Denying every insured without checking the innocent-insured exception in I.exclusions.8., Sending
+      a denial without SIU and senior review.]
+review: {written_by: Claude (AI) - source-grounded from the TFPA form and Tex. Ins. Code ch. 542; not
+    adjuster-reviewed, reviewed_on: null, confidence: high}

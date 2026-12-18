@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim TX-RIOT-101
+Prepared by: Priya Raman (licensed adjuster, practice)
+
+Coverage            Item                                                                  RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling        Replace two front windows                                        1,400.00     700.00     700.00
+                      (age 15 yr, useful life 30 yr)
+A - Dwelling        Repair porch railing and posts                                     950.00       0.00     950.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not yet applied.

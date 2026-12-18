@@ -1,5 +1,6 @@
 """The data store: tenants, claims, documents, the decision chain, tenant isolation, and seeding."""
 
+import importlib.util
 import os
 import unittest
 from decimal import Decimal
@@ -8,6 +9,12 @@ from golem import auditlog, crypto
 from golem.errors import StoreError
 from golem.store import Store, connect
 from golem.store.seed import seed_examples
+
+# Encryption at rest needs the optional `cryptography` package.
+needs_crypto = unittest.skipUnless(
+    importlib.util.find_spec("cryptography") is not None,
+    "cryptography is not installed; pip install '.[crypto]'",
+)
 
 
 def fresh() -> Store:
@@ -320,6 +327,7 @@ class AuditExport(unittest.TestCase):
         self.assertEqual(list(broken), ["acme"])                # only the tampered tenant
 
 
+@needs_crypto
 class EncryptionAtRest(unittest.TestCase):
     def setUp(self):
         self._prev = os.environ.get("GOLEM_ENCRYPTION_KEY")

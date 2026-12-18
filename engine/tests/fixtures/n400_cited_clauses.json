@@ -1,0 +1,118 @@
+{
+ "_note": "CI fixture: the cited N-400 clauses from sources reachable offline (INA + 8 CFR). Regenerate with: python -m golem.ingest.rulebook cited-fixture (needs a local fetch-all). The Policy Manual and form-instructions citations are verified only by the sources-gated AgainstSources test, because those hosts block automated fetches.",
+ "covers": [
+  "8cfr-312",
+  "8cfr-316",
+  "8cfr-319",
+  "8cfr-334",
+  "ina-312",
+  "ina-316",
+  "ina-319"
+ ],
+ "clauses": {
+  "8cfr-312.1.a": {
+   "cite": "8 CFR 312.1(a)",
+   "quote": "General. Except as otherwise provided in paragraph (b) of this section, no person shall be naturalized as a citizen of the United States upon his or her own application unless that person can demonstrate an understanding of the English language, including an ability to read, write, and speak words in ordinary usage in the English language."
+  },
+  "8cfr-312.1.b.1": {
+   "cite": "8 CFR 312.1(b)(1)",
+   "quote": "A person who, on the date of filing of his or her application for naturalization, is over 50 years of age and has been living in the United States for periods totalling at least 20 years subsequent to a lawful admission for permanent residence;"
+  },
+  "8cfr-312.1.b.2": {
+   "cite": "8 CFR 312.1(b)(2)",
+   "quote": "A person who, on the date of filing his or her application for naturalization, is over 55 years of age and has been living in the United States for periods totalling at least 15 years subsequent to a lawful admission for permanent residence; or"
+  },
+  "8cfr-312.2.a": {
+   "cite": "8 CFR 312.2(a)",
+   "quote": "General. No person shall be naturalized as a citizen of the United States upon his or her own application unless that person can demonstrate a knowledge and understanding of the fundamentals of the history, and of the principles and form of government, of the United States. A person who is exempt from the literacy requirement under § 312.1(b) (1) and (2) must still satisfy this requirement."
+  },
+  "8cfr-316.10.a": {
+   "cite": "8 CFR 316.10(a)",
+   "quote": "Requirement of good moral character during the statutory period. (1) An applicant for naturalization bears the burden of demonstrating that, during the statutorily prescribed period, he or she has been and continues to be a person of good moral character. This includes the period between the examination and the administration of the oath of allegiance."
+  },
+  "8cfr-316.11.a": {
+   "cite": "8 CFR 316.11(a)",
+   "quote": "General. An applicant for naturalization must establish that during the statutorily prescribed period, he or she has been and continues to be attached to the principles of the Constitution of the United States and favorably disposed toward the good order and happiness of the United States. Attachment implies a depth of conviction which would lead to active support of the Constitution. Attachment and favorable …"
+  },
+  "8cfr-316.2.a.2": {
+   "cite": "8 CFR 316.2(a)(2)",
+   "quote": "Has been lawfully admitted as a permanent resident of the United States;"
+  },
+  "8cfr-316.2.a.3": {
+   "cite": "8 CFR 316.2(a)(3)",
+   "quote": "Has resided continuously within the United States, as defined under § 316.5, for a period of at least five years after having been lawfully admitted for permanent residence;"
+  },
+  "8cfr-316.2.a.4": {
+   "cite": "8 CFR 316.2(a)(4)",
+   "quote": "Has been physically present in the United States for at least 30 months of the five years preceding the date of filing the application;"
+  },
+  "8cfr-316.2.a.5": {
+   "cite": "8 CFR 316.2(a)(5)",
+   "quote": "Immediately preceding the filing of an application, or immediately preceding the examination on the application if the application was filed early pursuant to section 334(a) of the Act and the three month period falls within the required period of residence under section 316(a) or 319(a) of the Act, has resided, as defined under § 316.5, for at least three months in a State or Service district having jurisdiction …"
+  },
+  "8cfr-316.5": {
+   "cite": "8 CFR 316.5",
+   "quote": "Residence in the United States"
+  },
+  "8cfr-316.5.c.1.i": {
+   "cite": "8 CFR 316.5(c)(1)(i)",
+   "quote": "For continuous periods of between six (6) months and one (1) year. Absences from the United States for continuous periods of between six (6) months and one (1) year during the periods for which continuous residence is required under § 316.2 (a)(3) and (a)(6) shall disrupt the continuity of such residence for purposes of this part unless the applicant can establish otherwise to the satisfaction of the Service. This …"
+  },
+  "8cfr-316.5.c.1.ii": {
+   "cite": "8 CFR 316.5(c)(1)(ii)",
+   "quote": "For period in excess of one (1) year. Unless an applicant applies for benefits in accordance with § 316.5(d), absences from the United States for a continuous period of one (1) year or more during the period for which continuous residence is required under § 316.2 (a)(3) and (a)(5) shall disrupt the continuity of the applicant's residence. An applicant described in this paragraph who must satisfy a five-year …"
+  },
+  "8cfr-316.5.d": {
+   "cite": "8 CFR 316.5(d)",
+   "quote": "Application for benefits with respect to absences; appeal"
+  },
+  "8cfr-319.1.a": {
+   "cite": "8 CFR 319.1(a)",
+   "quote": "Eligibility. To be eligible for naturalization under section 319(a) of the Act, the spouse of a United States citizen must establish that he or she:"
+  },
+  "8cfr-334.2.b": {
+   "cite": "8 CFR 334.2(b)",
+   "quote": "An application for naturalization may be filed up to 90 days prior to the completion of the required period of residence, which may include the three-month period of residence required to establish jurisdiction under section 316(a) or 319(a) of the Act."
+  },
+  "ina-312.a.1": {
+   "cite": "INA 312(a)(1)",
+   "quote": "an understanding of the English language, including an ability to read, write, and speak words in ordinary usage in the English language: Provided, That the requirements of this paragraph relating to ability to read and write shall be met if the applicant can read or write simple words and phrases to the end that a reasonable test of his literacy shall be made and that no extraordinary or unreasonable condition …"
+  },
+  "ina-312.a.2": {
+   "cite": "INA 312(a)(2)",
+   "quote": "a knowledge and understanding of the fundamentals of the history, and of the principles and form of government, of the United States."
+  },
+  "ina-312.b.2.A": {
+   "cite": "INA 312(b)(2)(A)",
+   "quote": "is over fifty years of age and has been living in the United States for periods totaling at least twenty years subsequent to a lawful admission for permanent residence, or"
+  },
+  "ina-312.b.2.B": {
+   "cite": "INA 312(b)(2)(B)",
+   "quote": "is over fifty-five years of age and has been living in the United States for periods totaling at least fifteen years subsequent to a lawful admission for permanent residence."
+  },
+  "ina-312.b.3": {
+   "cite": "INA 312(b)(3)",
+   "quote": "The Attorney General, pursuant to regulations, shall provide for special consideration, as determined by the Attorney General, concerning the requirement of subsection (a)(2) with respect to any person who, on the date of the filing of the person's application for naturalization as provided in section 1445 of this title, is over sixty-five years of age and has been living in the United States for periods totaling …"
+  },
+  "ina-316.a": {
+   "cite": "INA 316(a)",
+   "quote": "Residence No person, except as otherwise provided in this subchapter, shall be naturalized unless such applicant,"
+  },
+  "ina-316.a.1": {
+   "cite": "INA 316(a)(1)",
+   "quote": "immediately preceding the date of filing his application for naturalization has resided continuously, after being lawfully admitted for permanent residence, within the United States for at least five years and during the five years immediately preceding the date of filing his application has been physically present therein for periods totaling at least half of that time, and who has resided within the State or …"
+  },
+  "ina-316.a.3": {
+   "cite": "INA 316(a)(3)",
+   "quote": "during all the periods referred to in this subsection has been and still is a person of good moral character, attached to the principles of the Constitution of the United States, and well disposed to the good order and happiness of the United States."
+  },
+  "ina-316.b": {
+   "cite": "INA 316(b)",
+   "quote": "Absences Absence from the United States of more than six months but less than one year during the period for which continuous residence is required for admission to citizenship, immediately preceding the date of filing the application for naturalization, or during the period between the date of filing the application and the date of any hearing under section 1447(a) of this title, shall break the continuity of such …"
+  },
+  "ina-319.a": {
+   "cite": "INA 319(a)",
+   "quote": "Any person whose spouse is a citizen of the United States, or any person who obtained status as a lawful permanent resident by reason of his or her status as a spouse or child of a United States citizen who battered him or her or subjected him or her to extreme cruelty, may be naturalized upon compliance with all the requirements of this subchapter except the provisions of paragraph (1) of section 1427(a) of this …"
+  }
+ }
+}

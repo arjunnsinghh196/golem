@@ -10,6 +10,7 @@ from pathlib import Path
 import yaml
 
 from golem.calendar import add_months, add_years, months_before, years_before
+from golem.errors import DataError
 from golem.reason.eligibility import Trip, _years_between, assess
 
 CASES = Path(__file__).resolve().parent.parent / "data" / "cases" / "naturalization"
@@ -99,6 +100,30 @@ class WalkMechanics(unittest.TestCase):
         e = assess({"id": "x", "facts": {}})
         self.assertEqual(e.verdict, "need_facts")
 
+    def test_two_six_to_twelve_month_trips_are_both_surfaced(self):
+        # Two independent ~7-month absences: both must raise a rebuttable presumption, not just the
+        # longer one (the gate used to break after the first qualifying trip).
+        e = assess({"id": "two", "basis": "five_year", "filing_date": "2026-01-01",
+                    "facts": {"lpr_since": "2019-01-01", "birth_date": "1980-01-01",
+                              "state_residence_since": "2019-01-01",
+                              "trips": [{"depart": "2021-01-01", "return": "2021-07-30"},
+                                        {"depart": "2022-01-01", "return": "2022-08-15"}]}})
+        self.assertEqual(gate(e, "continuous_residence").status, "review")
+        rebut = [q for q in e.questions if "rebut" in q]
+        self.assertEqual(len(rebut), 2)
+        # both trip lengths appear in the gate detail
+        self.assertIn("210-day", gate(e, "continuous_residence").detail)
+        self.assertIn("226-day", gate(e, "continuous_residence").detail)
+        # physical presence is unaffected and still passes
+        self.assertEqual(gate(e, "physical_presence").status, "pass")
+
+    def test_bad_date_raises_a_clean_data_error(self):
+        with self.assertRaises(DataError):
+            assess({"id": "x", "basis": "five_year", "filing_date": "2026-13-01", "facts": {}})
+        with self.assertRaises(DataError):
+            assess({"id": "x", "basis": "five_year", "filing_date": "2026-01-01",
+                    "facts": {"lpr_since": "01/02/2020"}})
+
     def test_three_year_basis_uses_548_days(self):
         e = assess({"id": "s", "basis": "three_year", "filing_date": "2026-01-01",
                     "facts": {"lpr_since": "2020-01-01", "birth_date": "1985-01-01",
@@ -126,8 +151,20 @@ class DateEngine(unittest.TestCase):
 
     def test_trip_clipped_to_period(self):
         t = Trip(date(2019, 1, 1), date(2021, 1, 1))
-        # only the part on/after the period start counts
-        self.assertEqual(t.absent_days(date(2020, 1, 1), date(2026, 1, 1)), (date(2021, 1, 1) - date(2020, 1, 1)).days - 1)
+        # Departed 2019-12... before the period began, so the whole stretch from period_start
+        # (already abroad) to the day before return is absent. The departure day is outside the
+        # period, so it gets no present-day credit: no off-by-one subtraction here.
+        self.assertEqual(t.absent_days(date(2020, 1, 1), date(2026, 1, 1)),
+                         (date(2021, 1, 1) - date(2020, 1, 1)).days)   # 366 (2020 is a leap year)
+
+    def test_trip_straddling_period_start_is_not_overcounted_by_one(self):
+        # Regression: a trip that began before the 5-year period must not credit its out-of-window
+        # departure day as a present day. Absent 2020-01-01..2020-12-31 inclusive = 366 days.
+        t = Trip(date(2019, 1, 1), date(2021, 1, 1))
+        self.assertEqual(t.absent_days(date(2020, 1, 1), date(2025, 1, 1)), 366)
+        # a fully-interior trip still excludes both the departure and the return day
+        self.assertEqual(Trip(date(2023, 6, 1), date(2023, 6, 11)).absent_days(
+            date(2020, 1, 1), date(2026, 1, 1)), 9)
 
     def test_years_between(self):
         self.assertEqual(_years_between(date(2018, 3, 1), date(2026, 3, 2)), 8)

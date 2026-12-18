@@ -6,8 +6,12 @@ agree with each other. Plus the calendar's own guarantees. A failure is a real b
 logic, found on dates nobody wrote by hand.
 """
 
+import importlib.util
 import unittest
 from datetime import date, timedelta
+
+if importlib.util.find_spec("hypothesis") is None:   # optional dev dependency
+    raise unittest.SkipTest("hypothesis is not installed; pip install '.[dev]'")
 
 from hypothesis import given, settings
 from hypothesis import strategies as st

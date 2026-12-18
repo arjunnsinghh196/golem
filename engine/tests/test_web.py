@@ -2,6 +2,7 @@
 the example claim files, so these run offline. Each test runs against a throwaway store, seeded
 from the practice claims, so decisions don't leak between cases."""
 
+import importlib.util
 import os
 import tempfile
 import unittest
@@ -13,6 +14,12 @@ from fastapi.testclient import TestClient
 from golem.reason.facts import Extraction, Fact
 from golem.web import app as webapp
 from golem.web.app import app
+
+# The encryption-at-rest test needs the optional `cryptography` package.
+needs_crypto = unittest.skipUnless(
+    importlib.util.find_spec("cryptography") is not None,
+    "cryptography is not installed; pip install '.[crypto]'",
+)
 
 RAIN = "TX-RAIN-TFPA-001"   # the handoff's covered example (wind made the opening)
 ROOF = "TX-ROOF-TFPA-001"   # needs facts until documents are read
@@ -272,6 +279,7 @@ class WebApiTest(unittest.TestCase):
         r = self.client.request("DELETE", "/api/claim/NO-SUCH-CLAIM/documents")
         self.assertEqual(r.status_code, 404)
 
+    @needs_crypto
     def test_uploaded_documents_are_encrypted_at_rest(self):
         from golem import crypto
         prev = os.environ.get("GOLEM_ENCRYPTION_KEY")

@@ -7,8 +7,12 @@ and the deductible is taken once and never for more than it is. A failure here i
 settlement logic, found on an input nobody thought to write by hand.
 """
 
+import importlib.util
 import unittest
 from decimal import Decimal
+
+if importlib.util.find_spec("hypothesis") is None:   # optional dev dependency
+    raise unittest.SkipTest("hypothesis is not installed; pip install '.[dev]'")
 
 from hypothesis import given, settings
 from hypothesis import strategies as st

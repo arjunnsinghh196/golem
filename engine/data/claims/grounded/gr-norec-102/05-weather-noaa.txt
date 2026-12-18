@@ -1,0 +1,6 @@
+WEATHER VERIFICATION - Claim GR-NOREC-102
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Tarrant County, Texas, within 3 days of 2024-08-14
+
+No matching event is recorded for the county in that window.

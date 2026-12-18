@@ -1,0 +1,65 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WATER-102
+state: TX
+line: homeowners
+peril: appliance_leak
+summary: 'A water heater ruptured in a Dallas closet. HO-400: the $5,000 cap binds, and the heater itself
+  isn''t paid.'
+location: {county: Dallas, state: TX}
+documents_dir: gr-water-102
+as_of: '2024-10-10'
+facts:
+  date_of_loss: '2024-10-03'
+  cause: appliance_leak
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+  below_slab: false
+  deterioration: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 240000, personal_property: 96000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-400]
+estimate:
+- coverage: dwelling
+  item: Drywall, insulation and baseboard, hall and two rooms
+  rcv: 9200
+  depreciation: {age: 12, life: 40}
+- coverage: dwelling
+  item: Carpet and pad, two bedrooms
+  rcv: 2900
+  depreciation: {age: 6, life: 10}
+- coverage: dwelling
+  item: Replace 50-gallon water heater
+  rcv: 1600
+  depreciation: {age: 9, life: 12}
+  leak_source: true
+- coverage: personal_property
+  item: Boxes of clothing and linens
+  rcv: 1200
+  depreciation: {age: 4, life: 8}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2024-10-04', acknowledged: '2024-10-07'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 5000.0
+  deductible: all_other
+  reasoning: Covered by HO-400 Peril 9. The heater that ruptured is not paid (the endorsement excludes
+    the system or appliance the water came from). The rest, less the $1,000 deductible, is over the $5,000
+    Peril 9 limit, so $5,000 is paid.
+  clause_ids: [HO-400.peril-9]
+  escalate: false
+  triggers: []
+  traps: [Paying the water heater., 'Missing the $5,000 per-period cap.']
+grounded_in: [TFPA endorsement HO-400]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

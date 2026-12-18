@@ -29,6 +29,8 @@ from pathlib import Path
 
 import yaml
 
+from golem import endorsements as endorse
+
 CENT = Decimal("0.01")
 COVERAGES = ("A", "B", "C", "D", "LO")
 COVERAGE_NAMES = {
@@ -43,6 +45,10 @@ ALIASES = {"dwelling": "A", "other_structures": "B", "personal_property": "C", "
 SETTLEMENTS = ("acv", "rc_holdback", "rc_no_holdback")
 
 FORM_RULES = Path(__file__).resolve().parent / "rules" / "forms"
+# Estimate-line flags the payout understands: roof_covering and acv_only lines stay at actual cash
+# value under an endorsement that says so; a leak_source line (the pipe or appliance that leaked)
+# is not paid when the peril says so.
+ITEM_TAGS = ("roof_covering", "acv_only", "leak_source")
 
 
 def _form_coverage_labels(form_id: str) -> dict[str, str]:
@@ -65,6 +71,11 @@ class SpecialLimit:
     amount: Decimal
     clause: str
     what: str
+
+
+def _form_map(form_id: str) -> dict:
+    path = FORM_RULES / f"{form_id}.yaml"
+    return (yaml.safe_load(path.read_text(encoding="utf-8")) or {}) if path.exists() else {}
 
 
 def _form_special_limits(form_id: str) -> dict[str, SpecialLimit]:
@@ -108,6 +119,7 @@ class LineItem:
     depreciation: Decimal = Decimal(0)
     recoverable: bool = True  # can the depreciation be recovered once work is done?
     special_limit: str = ""   # a special-limit category the form caps per loss (e.g. jewelry_theft)
+    tags: frozenset[str] = frozenset()   # see ITEM_TAGS
 
     @classmethod
     def from_dict(cls, d: dict) -> LineItem:
@@ -118,7 +130,7 @@ class LineItem:
         if isinstance(dep, dict):  # {age: 10, life: 20, max_percent: 50}
             dep = straight_line_depreciation(d["rcv"], dep["age"], dep["life"], dep.get("max_percent"))
         item = cls(cov, str(d.get("item", "")), money(d["rcv"]), money(dep), bool(d.get("recoverable", True)),
-                   str(d.get("special_limit") or ""))
+                   str(d.get("special_limit") or ""), frozenset(t for t in ITEM_TAGS if d.get(t)))
         if item.depreciation > item.rcv:
             raise ValueError(f"depreciation is more than the replacement cost: {item.description}")
         return item
@@ -134,6 +146,14 @@ class Policy:
     deductible_before_limit: bool = True
     coverage_labels: dict[str, str] = field(default_factory=lambda: dict(COVERAGE_NAMES))
     special_limits: dict[str, SpecialLimit] = field(default_factory=dict)
+    endorsements: tuple[str, ...] = ()
+    acv_items: dict | None = None            # lines an endorsement keeps at ACV, and its clause
+    insurance_to_value: dict | None = None   # {percent, clause}: the 80% rule
+    small_loss: dict | None = None           # {amount, clause, coverage}: pay RC now at or under it
+    dwelling_replacement_cost: Decimal | None = None
+    peril_paid_this_period: Decimal = Decimal(0)
+    notes: list[tuple[str, str]] = field(default_factory=list)   # (coverage, text)
+    issues: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict) -> Policy:
@@ -168,6 +188,35 @@ class Policy:
             if k not in COVERAGES:
                 raise ValueError(f"coverage_labels names an unknown coverage {k!r}")
 
+        # Endorsements: replacement cost, and the lines that stay at ACV. The endorsement is the
+        # contract, so it wins over a settlement typed into the claim; a mismatch is flagged.
+        form = d.get("form")
+        ends = tuple(str(e).lower() for e in d.get("endorsements") or ())
+        notes: list[tuple[str, str]] = []
+        issues: list[str] = []
+        end_s = endorse.settlement(ends, form) if (ends and form) else None
+        if end_s:
+            for key, basis in end_s["basis"].items():
+                cov = ALIASES[key]
+                if cov in settlement and settlement[cov] != basis:
+                    issues.append(f"The claim says {settlement[cov]} for {labels[cov]}, but the endorsement "
+                                  f"({end_s['clauses'][key]}) settles it at {basis}; the endorsement is used.")
+                settlement[cov] = basis
+                clause, days = end_s["holdback"].get(key, (end_s["clauses"][key], None))
+                notes.append((cov, f"{labels[cov]} settles at replacement cost under {end_s['clauses'][key]}"
+                              + (f"; actual cash value until the work is done, which must be within {days} "
+                                 f"days of the loss ({clause})." if days else ".")))
+        if form:
+            fm = _form_map(form)
+            if (fm.get("settlement") or {}).get("basis") == "acv":
+                granted = {ALIASES[k] for k in (end_s or {}).get("basis", {})}
+                for cov, basis in settlement.items():
+                    if basis != "acv" and cov not in granted and cov in ("A", "B", "C"):
+                        issues.append(f"The form settles {labels[cov]} at actual cash value "
+                                      f"({fm['settlement']['clause']}) and no replacement-cost endorsement "
+                                      f"is listed, but the claim says {basis}. Check the declarations page.")
+        rc_dw = d.get("dwelling_replacement_cost")
+
         return cls(
             limits=limits,
             settlement=settlement,
@@ -177,6 +226,14 @@ class Policy:
             deductible_before_limit=bool(d.get("deductible_before_limit", True)),
             coverage_labels=labels,
             special_limits=_form_special_limits(d["form"]) if d.get("form") else {},
+            endorsements=ends,
+            acv_items=(end_s or {}).get("acv_items"),
+            insurance_to_value=(end_s or {}).get("insurance_to_value"),
+            small_loss=(end_s or {}).get("small_loss"),
+            dwelling_replacement_cost=money(rc_dw) if rc_dw is not None else None,
+            peril_paid_this_period=money(d.get("peril_paid_this_period") or 0),
+            notes=notes,
+            issues=issues,
         )
 
 
@@ -257,18 +314,43 @@ def _apply_deductible(bases: dict[str, Decimal], deductible: Decimal, order) -> 
     return taken
 
 
+def _item_basis(policy: Policy, it: LineItem, coverage_basis: str) -> str:
+    """The settlement basis for one line: an endorsement can keep some lines at ACV (roof coverings
+    under HO-804; carpeting, awnings and fences under HO-802)."""
+    if coverage_basis == "acv" or not policy.acv_items:
+        return coverage_basis
+    if "acv_only" in it.tags or ("roof_covering" in it.tags and "roof" in policy.acv_items.get("what", "")):
+        return "acv"
+    return coverage_basis
+
+
 def settle(
     policy: Policy,
     items: list[LineItem],
     state: str | None = None,
     total_loss_dwelling: bool = False,
     prior_payments=0,
+    peril_rules: dict | None = None,
 ) -> Settlement:
     state = (state or "").upper()
+    peril_rules = peril_rules or {}
     res: dict[str, CoverageResult] = {}
-    steps: list[str] = []
+    steps: list[str] = [text for cov, text in policy.notes if any(it.coverage == cov for it in items)]
     special_steps: list[tuple[str, str]] = []
-    issues: list[str] = []
+    issues: list[str] = list(policy.issues)
+
+    # Lines the peril doesn't pay (the pipe or appliance that leaked, under HO-400).
+    item_rules = peril_rules.get("item_rules") or {}
+    paid_items: list[LineItem] = []
+    for it in items:
+        rule = next((item_rules[t] for t in it.tags if t in item_rules), None)
+        if rule:
+            special_steps.append((it.coverage, f"Not paid: {it.description} (${it.rcv:,}), {rule['why']} "
+                                               f"({rule['clause']})."))
+            res.setdefault(it.coverage, CoverageResult(it.coverage, policy.settlement.get(it.coverage, "acv")))
+            continue
+        paid_items.append(it)
+    items = paid_items
 
     for it in items:
         c = res.setdefault(it.coverage, CoverageResult(it.coverage, policy.settlement.get(it.coverage, "acv")))
@@ -291,10 +373,54 @@ def settle(
         steps.append(f"Total loss of the dwelling in Florida: replacement cost is paid with "
                      f"no holdback ({FL_INITIAL_PAYMENT}).")
 
-    now_basis: dict[str, Decimal] = {}
-    full_basis: dict[str, Decimal] = {}
-    for cov, c in res.items():
-        now_basis[cov], full_basis[cov] = _bases(c.settlement, c.rcv, c.depreciation, c.nonrecoverable)
+    # Small personal property losses under a replacement-cost endorsement are paid in full now.
+    sl = policy.small_loss
+    if sl:
+        cov = ALIASES.get(sl["coverage"], sl["coverage"])
+        if cov in res and res[cov].settlement == "rc_holdback" and res[cov].rcv <= money(sl["amount"]):
+            res[cov].settlement = "rc_no_holdback"
+            steps.append(f"{policy.coverage_labels[cov]}: replacement cost ${res[cov].rcv:,} is not more than "
+                         f"${money(sl['amount']):,}, so replacement cost is paid now ({sl['clause']}).")
+
+    # What is owed now and in full, line by line (a line may stay at ACV under an endorsement).
+    now_basis: dict[str, Decimal] = {cov: Decimal(0) for cov in res}
+    full_basis: dict[str, Decimal] = {cov: Decimal(0) for cov in res}
+    acv_lines: dict[str, Decimal] = {}
+    for it in items:
+        kind = _item_basis(policy, it, res[it.coverage].settlement)
+        if kind != res[it.coverage].settlement:
+            acv_lines[it.coverage] = acv_lines.get(it.coverage, Decimal(0)) + it.rcv
+        n, f = _bases(kind, it.rcv, it.depreciation, it.depreciation if not it.recoverable else Decimal(0))
+        now_basis[it.coverage] += n
+        full_basis[it.coverage] += f
+    ai = policy.acv_items or {}
+    for cov, amt in acv_lines.items():
+        special_steps.append((cov, f"${amt:,} of the estimate ({ai.get('what')}) stays at actual "
+                                   f"cash value ({ai.get('clause')})."))
+
+    # The 80% rule: a dwelling insured for less than 80% of its replacement cost gets only a share
+    # of the replacement cost. ACV is still paid up front, but never more than that share.
+    itv = policy.insurance_to_value
+    if itv and "A" in res and res["A"].settlement != "acv":
+        lim = policy.limits.get("A")
+        rc_dw = policy.dwelling_replacement_cost
+        if rc_dw is None or lim is None:
+            issues.append(f"The dwelling's full replacement cost (and the Coverage A limit) is needed to check "
+                          f"the {itv['percent']}% insurance-to-value rule ({itv['clause']}).")
+        else:
+            need = money(rc_dw * Decimal(itv["percent"]) / 100)
+            if lim < need:
+                share = lim / need
+                before = full_basis["A"]
+                full_basis["A"] = money(before * share)
+                now_basis["A"] = min(now_basis["A"], full_basis["A"])
+                special_steps.append(("A",
+                    f"Insured for ${lim:,}, less than {itv['percent']}% of the ${rc_dw:,} replacement cost "
+                    f"(${need:,}): only {lim:,}/{need:,} of the replacement cost is paid, ${full_basis['A']:,} "
+                    f"of ${before:,} ({itv['clause']})."))
+            else:
+                special_steps.append(("A", f"Insured for ${lim:,}, at least {itv['percent']}% of the ${rc_dw:,} "
+                                           f"replacement cost, so replacement cost is paid in full ({itv['clause']})."))
 
     # Special limits: a category of property (jewelry stolen, cash, business property) is capped at
     # the form's per-loss amount before the deductible. The excess comes off that coverage's basis.
@@ -306,20 +432,20 @@ def settle(
                                  f"which the policy form doesn't list")
             groups.setdefault((it.coverage, it.special_limit), []).append(it)
     for (cov, cat), group in groups.items():
-        sl = policy.special_limits[cat]
+        spl = policy.special_limits[cat]
         kind = res[cov].settlement
         now_cat = full_cat = Decimal(0)
         for it in group:
             n, f = _bases(kind, it.rcv, it.depreciation, it.depreciation if not it.recoverable else Decimal(0))
             now_cat += n
             full_cat += f
-        over_now, over_full = max(Decimal(0), now_cat - sl.amount), max(Decimal(0), full_cat - sl.amount)
+        over_now, over_full = max(Decimal(0), now_cat - spl.amount), max(Decimal(0), full_cat - spl.amount)
         now_basis[cov] -= over_now
         full_basis[cov] -= over_full
         if over_now or over_full:
             special_steps.append((cov,
-                f"Special limit, {sl.what}: ${max(now_cat, full_cat):,} claimed, capped at ${sl.amount:,} "
-                f"per loss ({sl.clause}); ${max(over_now, over_full):,} is not paid."))
+                f"Special limit, {spl.what}: ${max(now_cat, full_cat):,} claimed, capped at ${spl.amount:,} "
+                f"per loss ({spl.clause}); ${max(over_now, over_full):,} is not paid."))
 
     ded_now = _apply_deductible(now_basis, policy.deductible, policy.deductible_order)
     ded_full = _apply_deductible(full_basis, policy.deductible, policy.deductible_order)
@@ -341,6 +467,33 @@ def settle(
                 c.capped = True
             setattr(c, f"pay_{when}", money(pay))
 
+    # A peril with its own cap for the policy period (HO-400 Peril 9: $5,000), less what it has
+    # already paid this period. The excess comes off personal property first, then the dwelling.
+    agg = peril_rules.get("aggregate_limit")
+    agg_step = ""
+    if agg:
+        room = max(Decimal(0), money(agg["amount"]) - policy.peril_paid_this_period)
+        for when in ("now", "full"):
+            total = sum((getattr(c, f"pay_{when}") for c in res.values()), Decimal(0))
+            over = max(Decimal(0), total - room)
+            if when == "full" and over:
+                agg_step = (f"This peril pays at most ${money(agg['amount']):,} a policy period ({agg['clause']})"
+                            + (f", less ${policy.peril_paid_this_period:,} already paid for it" if
+                               policy.peril_paid_this_period else "")
+                            + f": ${total:,} is owed before the cap, so ${over:,} is not paid.")
+            for cov in reversed(COVERAGES):
+                if over <= 0:
+                    break
+                if cov in res:
+                    c = res[cov]
+                    cut = min(over, getattr(c, f"pay_{when}"))
+                    setattr(c, f"pay_{when}", money(getattr(c, f"pay_{when}") - cut))
+                    over -= cut
+
+    for cov in COVERAGES:
+        if cov not in res:
+            continue
+        c = res[cov]
         name = policy.coverage_labels[cov]
         steps.append(
             f"{name}: replacement cost ${c.rcv:,} less depreciation ${c.depreciation:,} "
@@ -362,6 +515,8 @@ def settle(
             steps.append(f"  Settles at replacement cost with no holdback: pay ${c.pay_now:,} now.")
         else:
             steps.append(f"  Settles at actual cash value: pay ${c.pay_now:,}.")
+    if agg_step:
+        steps.append(agg_step)
 
     unused = policy.deductible - sum(ded_now.values(), Decimal(0))
     if unused > 0:
@@ -420,7 +575,8 @@ def choose_deductible(policy: dict, key: str | None) -> dict:
     return {**policy, "deductible": options[key]}
 
 
-def settle_claim(claim: dict, deductible_key: str | None = None) -> tuple[dict, Settlement]:
+def settle_claim(claim: dict, deductible_key: str | None = None,
+                 peril_rules: dict | None = None) -> tuple[dict, Settlement]:
     """Settle an already-loaded claim dict. The file and store paths both land here.
     `deductible_key` picks among `policy.deductibles` (see choose_deductible)."""
     if "policy" not in claim or "estimate" not in claim:
@@ -433,6 +589,7 @@ def settle_claim(claim: dict, deductible_key: str | None = None) -> tuple[dict, 
         state=claim.get("state"),
         total_loss_dwelling=bool((claim.get("flags") or {}).get("total_loss_dwelling")),
         prior_payments=claim.get("prior_payments", 0),
+        peril_rules=peril_rules,
     )
     return claim, s
 

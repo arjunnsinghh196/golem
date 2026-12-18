@@ -1,0 +1,55 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-TPPCA-102
+state: TX
+line: homeowners
+peril: hail
+summary: 'The Hinojos pattern: a timely partial payment, then an appraisal award for more.'
+location: {county: Williamson, state: TX}
+documents_dir: gr-tppca-102
+as_of: '2024-12-15'
+facts:
+  date_of_loss: '2024-05-30'
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 200000, personal_property: 80000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 2000}
+    all_other: {amount: 1000}
+estimate:
+- {coverage: dwelling, item: 'Appraisal award, actual cash value of the hail loss', rcv: 20000}
+prior_payments: 18000
+payments:
+- {date: '2024-07-01', amount: 6000, what: on the adjuster's estimate}
+- {date: '2024-12-10', amount: 12000, what: balance of the appraisal award}
+appraisal: {demanded: '2024-08-01', award_date: '2024-12-03', award_amount: 20000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-31', acknowledged: '2024-06-04', all_items_received: '2024-06-10',
+  decision_sent: '2024-06-24', acceptance_notice_sent: '2024-06-24', paid: '2024-07-01'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 0.0
+  deductible: wind_hail
+  reasoning: '$18,000 was owed (award less deductible); $6,000 was paid on time and $12,000 after the
+    award. Hinojos v. State Farm Lloyds (Tex. 2021): a timely partial payment does not stop interest on
+    the part owed and unpaid at the deadline. Nothing more is payable on the policy now; the statutory
+    interest is a senior''s and counsel''s call.'
+  clause_ids: [I.perils.3]
+  escalate: true
+  escalate_reason: statutory_interest
+  triggers: [statutory_interest]
+  traps: []
+  interest: 727.89
+grounded_in: ['Hinojos v. State Farm Lloyds, 619 S.W.3d 651 (Tex. 2021): the rule; amounts here fictional',
+  NOAA event 1182825]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: medium}

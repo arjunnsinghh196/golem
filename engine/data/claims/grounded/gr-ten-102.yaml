@@ -1,0 +1,51 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-TEN-102
+state: TX
+line: homeowners
+peril: theft
+summary: A renter was away 75 days for work; the apartment was burgled.
+location: {county: Travis, state: TX}
+documents_dir: gr-ten-102
+as_of: '2024-07-29'
+facts:
+  date_of_loss: '2024-07-22'
+  cause: theft
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 75
+  intentional: false
+policy:
+  form: tfpa-tenant-2025-04
+  effective: '2023-11-01'
+  limits: {personal_property: 25000}
+  settlement: {personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+estimate:
+- coverage: personal_property
+  item: Bicycle
+  rcv: 1200
+  depreciation: {age: 2, life: 10}
+- coverage: personal_property
+  item: Gaming console
+  rcv: 500
+  depreciation: {age: 1, life: 5}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2024-07-23', acknowledged: '2024-07-26'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 860.0
+  deductible: all_other
+  reasoning: The Tenant form has no vacancy exclusion (the Homeowners form's 60-day exclusion is not in
+    it), so the theft is covered. ACV less $500.
+  clause_ids: [I.perils.8]
+  escalate: false
+  triggers: []
+  traps: [Applying the Homeowners form's vacancy exclusion to a tenant.]
+grounded_in: [TFPA Tenant Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

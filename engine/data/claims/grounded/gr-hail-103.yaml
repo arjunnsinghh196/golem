@@ -1,0 +1,59 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-103
+state: TX
+line: homeowners
+peril: hail
+summary: 'Hail in Lowry Crossing. HO-804: replacement cost, except the roof covering stays at ACV.'
+location: {county: Collin, state: TX}
+documents_dir: gr-hail-103
+as_of: '2024-06-04'
+facts:
+  date_of_loss: '2024-05-28'
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 260000, personal_property: 104000}
+  settlement: {dwelling: rc_holdback, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-804]
+estimate:
+- coverage: dwelling
+  item: Remove and replace architectural shingles and felt, 34 squares
+  rcv: 20400
+  depreciation: {age: 10, life: 30}
+  roof_covering: true
+- coverage: dwelling
+  item: Replace hail-dented garage door
+  rcv: 2600
+  depreciation: {age: 10, life: 20}
+- coverage: dwelling
+  item: Replace dented window wraps, 12 openings
+  rcv: 1500
+  depreciation: {age: 10, life: 25}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-29', acknowledged: '2024-06-01'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 13200.0
+  amount_full: 15100.0
+  deductible: wind_hail
+  reasoning: Covered hail. Under HO-804 the shingles, felt and flashings are 'roof covering' and are paid
+    at actual cash value for good; the garage door and window wraps are at replacement cost once replaced.
+    Pay ACV less the $2,600 deductible now.
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: ['Releasing the roof''s depreciation later: HO-804 never pays it.']
+grounded_in: [NOAA event 1186647, TFPA endorsement HO-804]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

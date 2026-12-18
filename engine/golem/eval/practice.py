@@ -12,6 +12,10 @@ own `as_of` date, which keeps it deterministic, and compares the result with the
   amount     the net payable now, to the cent, for pay and pay_in_part
   escalate   whether Golem sends the file to a senior
   citations  every clause in answer.clause_ids is among the clauses the walk cited
+  and, when the answer gives them (the grounded claims do):
+  full       answer.amount_full: the net owed in full once repairs are done (replacement cost)
+  triggers   answer.triggers: escalation codes that must be among Golem's (e.g. weather_unconfirmed)
+  interest   answer.interest: Texas statutory interest to date, to the cent
 
     golem-practice                     # the summary and every disagreement
     golem-practice --all               # one line per claim
@@ -33,6 +37,7 @@ from golem.eval.harness import VERDICT_TO_DECISION, cited_clauses
 from golem.workfile import work_claim
 
 PRACTICE_DIR = Path(__file__).resolve().parents[2] / "data" / "claims" / "practice"
+GROUNDED_DIR = PRACTICE_DIR.parent / "grounded"
 CENT = Decimal("0.01")
 
 
@@ -80,6 +85,22 @@ def score(claim: dict) -> Result:
         r.problems.append(f"escalate: Golem {r.escalate} ({', '.join(r.escalate_reasons) or 'no triggers'}), "
                           f"answer {ans['escalate']}")
 
+    if ans.get("amount_full") is not None and wf.settlement is not None:
+        full = max(Decimal(0), wf.settlement.pay_full - wf.settlement.prior_payments)
+        want = Decimal(str(ans["amount_full"])).quantize(CENT)
+        if full != want:
+            r.problems.append(f"full: Golem ${full:,} once repaired, answer ${want:,}")
+
+    want_codes = set(ans.get("triggers") or [])
+    if want_codes - set(r.escalate_reasons):
+        r.problems.append(f"triggers: Golem raised {sorted(r.escalate_reasons)}, answer expects {sorted(want_codes)}")
+
+    if ans.get("interest") is not None:
+        got = wf.exposure.interest if wf.exposure is not None else None
+        want = Decimal(str(ans["interest"])).quantize(CENT)
+        if got != want:
+            r.problems.append(f"interest: Golem {f'${got:,}' if got is not None else 'none'}, answer ${want:,}")
+
     if wf.walk is not None:
         missing = [c for c in ans.get("clause_ids", []) if c not in cited_clauses(wf.walk)]
         if missing:
@@ -101,6 +122,7 @@ def summary(results: list[Result]) -> dict[str, int]:
         "amount": agree("amount"),
         "escalate": agree("escalate"),
         "citations": agree("citations"),
+        "extras": agree("full") + agree("triggers") + agree("interest") - 2 * len(results),
     }
 
 

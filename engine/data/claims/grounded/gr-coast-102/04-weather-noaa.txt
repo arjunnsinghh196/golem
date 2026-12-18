@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-COAST-102
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Jefferson County, Texas, within 3 days of 2024-07-08
+
+NOAA event 1204088: Tropical Storm, Lower Jefferson County (NWS forecast zone)
+  Began 2024-07-08 03:00 local; ended 2024-07-08 16:00
+  NOAA narrative: The highest winds recorded within our area occurred at Sabine Pass, Texas with a maximum sustained wind of 55 mph (48 knots) and a peak wind gust of 70 mph (61 knots) around 11 AM CDT July 8th.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

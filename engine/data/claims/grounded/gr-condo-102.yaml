@@ -1,0 +1,51 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-CONDO-102
+state: TX
+line: homeowners
+peril: hail
+summary: Fort Worth hail broke a condo's sliding door; the owner's blinds and a chair damaged.
+location: {county: Tarrant, state: TX}
+documents_dir: gr-condo-102
+as_of: '2024-06-03'
+facts:
+  date_of_loss: '2024-05-27'
+  cause: hail
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-condo-2025-03
+  effective: '2023-11-01'
+  limits: {personal_property: 30000, dwelling: 15000}
+  settlement: {personal_property: acv, dwelling: rc_holdback}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+estimate:
+- coverage: personal_property
+  item: Wood blinds
+  rcv: 600
+  depreciation: {age: 5, life: 10}
+- coverage: personal_property
+  item: Accent chair
+  rcv: 450
+  depreciation: {age: 3, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-28', acknowledged: '2024-05-31'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 115.0
+  deductible: wind_hail
+  reasoning: Covered hail. The sliding door belongs to the association (common element) if the declarations
+    say so; the owner's blinds and chair are paid at ACV less $500.
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1186553, TFPA Condominium Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

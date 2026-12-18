@@ -1,0 +1,48 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-COAST-105
+state: TX
+line: homeowners
+peril: wind
+summary: A 72 kt thunderstorm gust in Dickinson damaged a roof. Galveston County, but no HO-140 on this
+  policy.
+location: {county: Galveston, state: TX}
+documents_dir: gr-coast-105
+as_of: '2024-04-17'
+facts:
+  date_of_loss: '2024-04-10'
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 175000, personal_property: 70000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace wind-damaged shingles and ridge, 11 squares
+  rcv: 6600
+  depreciation: {age: 9, life: 25}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-04-11', acknowledged: '2024-04-14'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 2474.0
+  deductible: wind_hail
+  reasoning: Galveston County is in the catastrophe area, but this declarations page lists no HO-140,
+    so windstorm is covered. ACV less the $1,750 deductible.
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: ['Denying because the house is on the coast: read the declarations page.']
+grounded_in: [NOAA event 1177199]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

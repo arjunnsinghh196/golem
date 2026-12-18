@@ -1,0 +1,8 @@
+ESTIMATE OF LOSS - Claim GR-HAIL-105
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Remove and replace standing-seam metal panels, dented, 28 s   33,600.00   4,032.00  29,568.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

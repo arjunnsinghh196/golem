@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-107
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Bell County, Texas, within 3 days of 2024-04-09
+
+NOAA event 1173171: Hail, 2.75 in. hail, Bell County
+  Began 2024-04-09 19:20 local; ended 2024-04-09 19:20
+  NOAA narrative: Emergency manager reported baseball sized hail fell in Salado.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

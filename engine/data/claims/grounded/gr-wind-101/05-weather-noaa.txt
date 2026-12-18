@@ -1,0 +1,19 @@
+WEATHER VERIFICATION - Claim GR-WIND-101
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Harris County, Texas, within 3 days of 2024-05-16
+
+NOAA event 1188414: Thunderstorm Wind, 90 kt, Harris County
+  Began 2024-05-16 17:10 local; ended 2024-05-16 17:10
+  NOAA narrative: Large transmission lines were downed by strong thunderstorm winds as the derecho moved through the area.
+
+NOAA event 1188074: Thunderstorm Wind, 70 kt, Harris County
+  Began 2024-05-16 17:00 local; ended 2024-05-16 17:00
+  NOAA narrative: Trained spotters reported trees downed in Katy by strong thunderstorm winds as a derecho moved through the area. Damage dollar totals include all of Harris County and City of Houston for this event.
+
+NOAA event 1167803: Tornado, Harris County
+  Began 2024-05-16 17:08 local; ended 2024-05-16 17:10
+  NOAA narrative: This tornado touched down near the intersection of Tuckerton and Greenhouse Roads then tracked southeastward through Highlands subdivision. Numerous single family homes had roof damage and broken windows. The damage path was well defined. …
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

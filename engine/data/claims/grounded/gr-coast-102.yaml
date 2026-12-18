@@ -1,0 +1,40 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-COAST-102
+state: TX
+line: homeowners
+peril: wind
+summary: Hurricane Beryl (8 July 2024) wind damage in Port Arthur. HO-140 attached.
+location: {county: Jefferson, state: TX}
+documents_dir: gr-coast-102
+as_of: '2024-07-15'
+facts:
+  date_of_loss: '2024-07-08'
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-140]
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-noaa.txt]
+events: {notice_received: '2024-07-09', acknowledged: '2024-07-12'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: Windstorm is taken out by HO-140. Refer to TWIA.
+  clause_ids: [HO-140]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1204088, TFPA endorsement HO-140]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

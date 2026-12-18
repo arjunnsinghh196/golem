@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-106
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Williamson County, Texas, within 3 days of 2024-05-30
+
+NOAA event 1182825: Hail, 4 in. hail, Williamson County
+  Began 2024-05-30 18:05 local; ended 2024-05-30 18:05
+  NOAA narrative: A thunderstorm produced four inch diameter hail off of CR 460 in Coupland.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

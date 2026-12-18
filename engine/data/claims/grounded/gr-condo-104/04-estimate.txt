@@ -1,0 +1,12 @@
+ESTIMATE OF LOSS - Claim GR-CONDO-104
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+B - Pers. Prop.       Cash in desk                                                     600.00       0.00     600.00
+                        (special limit: money)
+B - Pers. Prop.       Wristwatch                                                     2,200.00       0.00   2,200.00
+                        (special limit: jewelry theft)
+B - Pers. Prop.       Tablet                                                           800.00     320.00     480.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

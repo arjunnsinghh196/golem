@@ -130,6 +130,51 @@ Two things this added to the engine:
   names its category with `special_limit:`. An exclusion marked `senior:` in the map (TFPA
   intentional loss) makes the file a senior's call.
 
+**6d. Real sources: endorsements, two more forms, NOAA weather, late-payment interest.**
+Built from documents downloaded from the issuers and the government, not written by us:
+
+- **Endorsements** (`golem/endorsements.py`, `golem/rules/endorsements/`). A claim lists
+  `policy.endorsements`; the walk and the payout apply them and cite their clauses. Each file keeps
+  the endorsement's own words, and a test checks them against the downloaded PDF text.
+  - **HO-140** removes windstorm and hail on the coast. Wind, hail and wind-driven rain are denied,
+    and the file is referred to TWIA.
+  - **HO-400 / HO-401** add Peril 9, sudden discharge of water:
+    - capped at $5,000 for the policy period, less earlier Peril 9 payments
+      (`policy.peril_paid_this_period`);
+    - the leaking pipe or appliance is not paid (estimate line `leak_source: true`);
+    - excludes slow leaks, below-slab leaks and deterioration, and freezing unless the heat was kept
+      on.
+  - **HO-802 / HO-804** pay the dwelling at replacement cost, actual cash value until repaired.
+    - HO-804 keeps the roof covering at ACV (`roof_covering: true`); both keep fences, carpet and
+      awnings at ACV (`acv_only: true`).
+    - The 80% insurance-to-value share needs `policy.dwelling_replacement_cost`.
+  - **HO-803** pays contents at replacement cost, and pays it at once at or under $1,500.
+  - If a claim types in replacement cost on a form that settles at ACV without such an endorsement,
+    the payout flags it.
+- **TFPA Tenant and Condominium forms** (`tfpa-tenant-2025-04`, `tfpa-condo-2025-03`): their own
+  maps, with these differences from Homeowners:
+  - no vacancy exclusion;
+  - electrical damage is carved out of Fire and Lightning;
+  - flood gives back fire, explosion and theft, but not smoke;
+  - one deductible;
+  - Condo only: the unit's alterations and fixtures at replacement cost.
+- **NOAA weather check** (`golem/weather.py`, `golem-weather TX Harris 2024-05-16 wind`). It looks up
+  a wind, hail, flood or freeze claim's county and date in NOAA's Storm Events Database:
+  - The extract covers Texas and Florida, 2024–2025, 10,661 events, built by `tools/noaa/extract.py`.
+  - "No record" raises a *review*, never a denial. NOAA's file, for one, has no Harris County entry
+    for Hurricane Beryl.
+  - A claim needs `location.county`.
+- **Texas late-payment interest** (`golem/tppca.py`): 18% a year on what was owed and unpaid after
+  day 60 (ss. 542.058, 542.060).
+  - It follows *Barbara Technologies* and *Ortiz* (Tex. 2019): paying an appraisal award doesn't end
+    the exposure.
+  - It follows *Hinojos* (Tex. 2021): a timely partial payment doesn't stop interest on the rest.
+  - It cites *Texas FAIR Plan v. Ahmed* (14th COA 2022) for a TFPA claim.
+  - Exposure makes the file a senior's call.
+- **44 grounded claims** (`data/claims/grounded/`, generator `tools/grounded/`): real NOAA storms,
+  real forms and endorsements, and late-payment claims built on the court decisions. Golem agrees on
+  all 44 (`golem-practice --dir data/claims/grounded`); see that folder's README.
+
 **7. Work a file end to end** (Achievement 4, the demo spine). Composes the pieces above for one
 claim — facts → coverage walk → deadlines → payout — into a single adjuster worksheet, with a
 "needs attention now" list at the top (urgent or missed deadlines, open questions, confirm-before-
@@ -305,6 +350,11 @@ standalone `golem-audit` CLI still keeps its own JSONL trail for the file-based 
 | Deductible order (payout) | Which coverage absorbs the deductible first? | A, then B, then C; loss of use and law and ordinance are left out. Set `deductible_applies_to` per form |
 | Texas replacement-cost holdback (payout) | No statute like Florida's | Follows the policy's settlement basis |
 | Exclusion facts not given (coverage) | Decide, or wait? | The verdict stands, and each unknown becomes a "confirm before paying" check. Unknown peril facts block the verdict instead |
+| HO-802/804 80% rule while unrepaired | Does the share cap the ACV payment too? | ACV is paid now but never more than the share of replacement cost |
+| HO-400 $5,000 cap across coverages | Which coverage gives way when the cap binds? | Personal property first, then the dwelling (the total is the same) |
+| Condo unit additions vs contents | One Coverage B limit for both | Carried as two lines; give each its share of the limit in the claim |
+| Weather "no record" | Deny, or ask? | Ask: a senior reviews and a weather report is ordered |
+| Late-payment interest | Is a timely partial payment "reasonable" enough (Hinojos)? | Interest is computed on the shortfall; whether it is owed is a senior's and counsel's call |
 
 ## What's verified, and what isn't
 
@@ -331,10 +381,14 @@ golem/
     models.py     the rows as dataclasses; seed.py: import the practice claims from YAML
   calendar.py     business days and Texas holidays
   deadlines.py    the deadline calculator and command line
-  payout.py       replacement cost, depreciation, deductible, limits, holdback
+  payout.py       replacement cost, depreciation, deductible, limits, holdback, endorsement rules
+  endorsements.py endorsements as data: remove or add a peril, change loss settlement
+  weather.py      NOAA Storm Events check for a claim's county and date
+  tppca.py        Texas late-payment interest (ss. 542.058, 542.060), with the court decisions
   review_sheet.py builds the adjuster's review spreadsheet
   rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
-    forms/        one coverage map per policy form, citing its clause addresses
+    forms/        one coverage map per policy form (TFPA Homeowners, Tenant, Condominium)
+    endorsements/ one file per endorsement, with its own words (HO-140, 400, 401, 802, 803, 804)
   ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses;
                   documents.py: read a claim document (PDF via pypdf, or .txt) to text
   usage.py        model-call token usage + an estimated (configurable) per-model cost
@@ -347,14 +401,15 @@ golem/
   escalate/       who decides: turns the scattered signals into one escalate/review call
   eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims;
                   golden.py: the deterministic regression gate (data/eval/golden.yaml)
-                  practice.py: work the 92 practice claims end to end against their answers
+                  practice.py: work the practice and grounded claims end to end against their answers
   workfile.py     work a claim end to end: one worksheet + the two draft letters
   audit.py        append-only, hash-chained log of decisions and corrections
   web/            the workbench API: FastAPI over the engine (app.py), JSON serialization (serialize.py)
 data/
   sources/        statute text the rules cite
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
-  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92, with documents)
+  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92), grounded/ (44, real storms and forms)
+  weather/        NOAA Storm Events extract, Texas and Florida 2024-2025 (public domain)
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite
 ```

@@ -1,0 +1,54 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WATER-101
+state: TX
+line: homeowners
+peril: plumbing_leak
+summary: A supply line burst under the kitchen sink in Houston. HO-400 attached.
+location: {county: Harris, state: TX}
+documents_dir: gr-water-101
+as_of: '2024-09-19'
+facts:
+  date_of_loss: '2024-09-12'
+  cause: plumbing_leak
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+  below_slab: false
+  deterioration: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 210000, personal_property: 84000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-400]
+estimate:
+- coverage: dwelling
+  item: Cabinet base and toe kick, water damaged
+  rcv: 1800
+  depreciation: {age: 10, life: 25}
+- coverage: dwelling
+  item: Laminate flooring, kitchen
+  rcv: 2100
+  depreciation: {age: 8, life: 20}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2024-09-13', acknowledged: '2024-09-16'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 1340.0
+  deductible: all_other
+  reasoning: Not covered by the base form (plumbing is not a listed peril), but HO-400 adds sudden discharge
+    from plumbing above the slab. ACV less the $1,000 deductible, inside the $5,000 cap.
+  clause_ids: [HO-400.peril-9]
+  escalate: false
+  triggers: []
+  traps: [Denying a burst pipe on a TFPA policy without checking for HO-400.]
+grounded_in: [TFPA endorsement HO-400]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

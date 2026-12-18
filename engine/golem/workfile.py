@@ -28,6 +28,8 @@ import yaml
 from golem import deadlines as dl
 from golem import escalate as esc
 from golem import payout as po
+from golem import tppca
+from golem import weather as wx
 from golem.cli import cli_entry
 from golem.reason import coverage as cov
 from golem.reason.facts import Extraction
@@ -53,6 +55,8 @@ class WorkFile:
     claim_dict: dict | None = None
     settlement: po.Settlement | None = None
     escalation: esc.Escalation | None = None
+    weather: wx.WeatherCheck | None = None
+    exposure: tppca.Exposure | None = None
     notes: list[str] = field(default_factory=list)   # why a section is missing
 
     @property
@@ -99,11 +103,20 @@ def work_claim(claim: dict, as_of: date | None = None, from_documents: bool = Fa
     # when the policy lists more than one.
     if claim.get("policy") and claim.get("estimate"):
         try:
-            wf.claim_dict, wf.settlement = po.settle_claim(claim, _deductible_key(wf.walk, claim))
+            wf.claim_dict, wf.settlement = po.settle_claim(
+                claim, _deductible_key(wf.walk, claim), wf.walk.peril_rules if wf.walk else None)
         except (ValueError, KeyError) as e:
             wf.notes.append(f"Payout not computed: {e}")
     else:
         wf.notes.append("No estimate in the file, so no payout.")
+
+    # Weather: does NOAA's record of storms support a wind, hail or flood cause?
+    if (claim.get("facts") or {}).get("cause") in wx.EVENTS_FOR_CAUSE:
+        wf.weather = wx.check_claim(claim)
+
+    # Texas prompt-payment exposure, once an amount owed is known (an appraisal award, say).
+    ded = wf.settlement.deductible if wf.settlement is not None else None
+    wf.exposure = tppca.for_claim(claim, as_of, ded)
 
     # Who decides: consolidate the escalation signals once the pieces are in.
     authority = None
@@ -187,6 +200,15 @@ def render(wf: WorkFile) -> str:
 
     if wf.settlement is not None and wf.claim_dict is not None:
         out += ["", _rule("-"), "PAYOUT", _rule("-"), "", po.render(wf.claim_dict, wf.settlement)]
+
+    if wf.exposure is not None:
+        out += ["", _rule("-"), "LATE-PAYMENT EXPOSURE", _rule("-"), "", tppca.render(wf.exposure)]
+
+    if wf.weather is not None:
+        out += ["", _rule("-"), "WEATHER (NOAA)", _rule("-"), "", wf.weather.summary()]
+        out += [f"  - {e.describe()}" for e in wf.weather.events[:5]]
+        if wf.weather.events:
+            out.append(f"  Source: {wx.SOURCE}, {wx.SOURCE_URL}")
 
     if wf.notes:
         out += ["", _rule("-"), "NOT IN THIS FILE", _rule("-")] + [f"  - {n}" for n in wf.notes]

@@ -34,7 +34,46 @@ Carriers file their policy forms with each state. The filings are public.
   `python -m golem.ingest.policy fetch <id>` then checks the file and splits it into clauses.
 - The PDFs and extracted text are gitignored: only the index is committed, so the repo doesn't
   redistribute anyone's form. Anyone can fetch the same file and the checksum proves it matches.
-- **In so far:** `tfpa-ho-2024-10`, the Texas FAIR Plan homeowners policy (public specimen).
+- **In so far:**
+  - Forms:
+    - `tfpa-ho-2024-10`, the Texas FAIR Plan Homeowners policy (checksum matched again on
+      18 Dec 2026, so it is still the live edition);
+    - `tfpa-tenant-2025-04` (Tenant);
+    - `tfpa-condo-2025-03` (Condominium).
+  - Endorsements HO-140, HO-400, HO-401, HO-802, HO-803 and HO-804 (`kind: endorsement`). Their
+    coverage rules and quoted words are in `golem/rules/endorsements/`.
+- **Not yet:**
+  - The TFPA Dwelling policy: its layout needs parser work.
+  - The other TFPA endorsements (liability, community property, animals), which the property walk
+    doesn't use.
+  - Florida Citizens HO-3: Citizens does not post its form.
+
+## weather/: NOAA storm records
+
+`storm-events-tx-fl.csv` is an extract of NOAA's Storm Events Database (public domain):
+- Texas and Florida, 2024–2025;
+- property-relevant event types only: hail, wind, tornado, tropical, flood, surge, lightning,
+  wildfire, freeze.
+
+It was built by `tools/noaa/extract.py` from these NCEI files (sha256):
+- `StormEvents_details-ftp_v1.0_d2024_c20261119.csv.gz` (c8cd847a…1cfb)
+- `StormEvents_details-ftp_v1.0_d2025_c20261119.csv.gz` (dfa46274…39b9)
+
+It is incomplete: NOAA has no Harris County entry for Hurricane Beryl (8 Jul 2024). So a missing
+record is a reason to order a weather report, never to deny.
+
+## Court decisions
+
+Read through search, not stored here. Justia, CourtListener and search.txcourts.gov all refuse
+automated reads. CourtListener needs an API token, which needs an account.
+
+Cited in `golem/tppca.py`:
+- *Barbara Technologies v. State Farm Lloyds*, 589 S.W.3d 806 (Tex. 2019)
+- *Ortiz v. State Farm Lloyds*, 589 S.W.3d 127 (Tex. 2019)
+- *Hinojos v. State Farm Lloyds*, 619 S.W.3d 651 (Tex. 2021)
+- *Texas FAIR Plan Ass'n v. Ahmed*, No. 14-20-00585-CV (14th COA 2022)
+
+Read the full opinions before relying on them.
 
 ## claims/: practice claims
 

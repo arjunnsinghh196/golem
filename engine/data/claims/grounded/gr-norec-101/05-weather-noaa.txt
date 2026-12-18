@@ -1,0 +1,8 @@
+WEATHER VERIFICATION - Claim GR-NOREC-101
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Harris County, Texas, within 3 days of 2024-07-08
+
+No matching event is recorded for the county in that window.
+
+Beryl's hurricane-force winds in Houston on 8 July 2024 are widely documented, but the NOAA file used here (created 19 Nov 2026) has no Harris County entry. Get a site-specific weather report rather than relying on this search.

@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim GR-WIND-103
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Re-deck and re-roof, wind-stripped slope, 14 squares           9,800.00   5,226.67   4,573.33
+                        (roof covering)
+A - Dwelling          Replace torn soffit and fascia                                 1,600.00     853.33     746.67
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

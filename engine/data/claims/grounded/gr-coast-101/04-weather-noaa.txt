@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-COAST-101
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Brazoria County, Texas, within 3 days of 2024-06-19
+
+NOAA event 1197637: Tropical Storm, Brazoria Islands (NWS forecast zone)
+  Began 2024-06-18 20:00 local; ended 2024-06-19 21:00
+  NOAA narrative: Periods of sustained winds over tropical storm strength with frequent gusts. For example XSRF Weatherflow site near Surfside.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

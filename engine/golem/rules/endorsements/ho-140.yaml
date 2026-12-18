@@ -1,0 +1,26 @@
+# Texas FAIR Plan Endorsement HO-140, Windstorm and Hail Exclusion Agreement (edition 1 Feb 2017).
+# Prescribed by the Commissioner of Insurance. Attached only to policies in the Catastrophe Area
+# (the 14 coastal counties and part of Harris), where TWIA writes the windstorm cover instead.
+# Quotes are the endorsement's own words; tests check them against the downloaded text.
+
+id: ho-140
+title: Windstorm and Hail Exclusion Agreement
+issuer: Texas FAIR Plan Association
+edition: 2017-02-01
+applies_to: [tfpa-ho-2024-10]
+
+clauses:
+  HO-140: >-
+    For a reduction in your policy premium, this policy does not cover loss or damage consisting of
+    or caused directly or indirectly by windstorm or hail, regardless of any other cause or event
+    that contributes concurrently or in any sequence to produce the loss or damage.
+
+# The Windstorm and Hail peril is taken out. Rain is gone with it: the form covers rain only
+# through a wind or hail opening, and wind and hail are no longer covered at all.
+remove_perils:
+  windstorm_hail:
+    clauses: [HO-140]
+    why: >
+      Endorsement HO-140 removes windstorm and hail, and so wind-driven rain, from this policy.
+      On the coast that cover is bought from the Texas Windstorm Insurance Association: refer the
+      policyholder there.

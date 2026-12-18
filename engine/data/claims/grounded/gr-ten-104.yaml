@@ -1,0 +1,39 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-TEN-104
+state: TX
+line: homeowners
+peril: flood
+summary: The San Jacinto River flooded McDade Estates in January 2024; a renter's furniture was ruined.
+location: {county: Montgomery, state: TX}
+documents_dir: gr-ten-104
+as_of: '2024-01-31'
+facts:
+  date_of_loss: '2024-01-24'
+  cause: flood
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-tenant-2025-04
+  effective: '2023-11-01'
+  limits: {personal_property: 20000}
+  settlement: {personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-noaa.txt]
+events: {notice_received: '2024-01-25', acknowledged: '2024-01-28'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: Flood is excluded in every circumstance (I.exclusions.1). Deny; flood cover is separate.
+  clause_ids: [I.exclusions.1]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1160154, TFPA Tenant Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

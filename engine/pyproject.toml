@@ -53,6 +53,8 @@ golem-review-sheet = "golem.review_sheet:main"
 golem-store = "golem.store.seed:main"
 golem-golden = "golem.eval.golden:main"
 golem-practice = "golem.eval.practice:main"
+golem-weather = "golem.weather:main"
+golem-tppca = "golem.tppca:main"
 golem-retention = "golem.retention:main"
 golem-encrypt = "golem.encrypt_store:main"
 golem-audit-verify = "golem.audit_verify:main"
@@ -81,7 +83,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501", "E731"]   # test fixtures embed long claim text and terse lambdas
-"tools/practice/*" = ["E501"]  # the practice-claim generator holds long document prose
+"tools/practice/*" = ["E501"]
+"tools/grounded/*" = ["E501"]  # the practice-claim generator holds long document prose
 
 # --- Types ------------------------------------------------------------------
 [tool.mypy]

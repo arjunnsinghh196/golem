@@ -1,0 +1,36 @@
+# Texas FAIR Plan Endorsement HO-802, Replacement Cost Coverage A (Dwelling) (edition 1 Feb 2017).
+# Replaces Loss Settlement Condition 4. Quotes are the endorsement's own words; tests check them
+# against the downloaded text.
+
+id: ho-802
+title: Replacement Cost, Coverage A (Dwelling)
+issuer: Texas FAIR Plan Association
+edition: 2017-02-01
+applies_to: [tfpa-ho-2024-10]
+
+clauses:
+  HO-802.4.a: >-
+    Our limit of liability and payment for covered losses to personal property, wall to wall
+    carpeting, cloth awnings and fences will not exceed the smallest of the following: (1) the
+    actual cash value; or (2) the specified limit of liability of the policy.
+  HO-802.4.b: >-
+    Our limit of liability and payment for covered losses to dwelling and other structure(s) under
+    Coverage A (Dwelling), except wall-to-wall carpeting, cloth awnings and fences, will be at cost
+    of repair or replacement
+  HO-802.4.b.(2): >-
+    If, at the time of loss, the Coverage A (Dwelling) limit of liability is less than 80% of the
+    full replacement cost of the dwelling, we will pay only a proportionate share of the full
+    replacement cost of the damaged building structure(s).
+  HO-802.4.holdback: >-
+    We will pay only the actual cash value until repair or replacement is complete. Repair or
+    replacement must be completed within 545 days after the date of loss.
+
+settlement:
+  dwelling: rc_holdback
+  other_structures: rc_holdback
+  clause: HO-802.4.b
+  holdback_clause: HO-802.4.holdback
+  complete_within_days: 545
+  # Lines that stay at actual cash value even under this endorsement (estimate line: acv_only).
+  acv_items: {clause: HO-802.4.a, what: "wall-to-wall carpeting, cloth awnings and fences"}
+  insurance_to_value: {percent: 80, clause: HO-802.4.b.(2)}

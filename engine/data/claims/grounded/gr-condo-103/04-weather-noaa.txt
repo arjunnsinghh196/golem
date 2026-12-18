@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-CONDO-103
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Tarrant County, Texas, within 3 days of 2024-04-28
+
+NOAA event 1177826: Flash Flood, Tarrant County
+  Began 2024-04-28 05:30 local; ended 2024-04-28 06:30
+  NOAA narrative: Broadcast media reported flash flooding in Everman, where homes were flooded, roads were impassable, and some vehicles were stranded. According to local officials, the hardest hit area was homes along Christie Ave which backs up to a …
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

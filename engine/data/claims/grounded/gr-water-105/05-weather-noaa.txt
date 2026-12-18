@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-WATER-105
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Taylor County, Texas, within 3 days of 2024-01-15
+
+NOAA event 1158110: Cold/Wind Chill, Taylor (NWS forecast zone)
+  Began 2024-01-13 18:00 local; ended 2024-01-14 14:00
+  NOAA narrative: Wind Chill values ranged from -5 to -12 degrees across Taylor County on January 13-14.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

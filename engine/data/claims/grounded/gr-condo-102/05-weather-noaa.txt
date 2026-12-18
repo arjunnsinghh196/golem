@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-CONDO-102
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Tarrant County, Texas, within 3 days of 2024-05-27
+
+NOAA event 1186553: Hail, 3.25 in. hail, Tarrant County
+  Began 2024-05-27 18:43 local; ended 2024-05-27 18:43
+  NOAA narrative: Report from mPING: Baseball+ (3.25 in.).
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

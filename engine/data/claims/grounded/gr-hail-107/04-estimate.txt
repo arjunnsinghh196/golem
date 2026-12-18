@@ -1,0 +1,9 @@
+ESTIMATE OF LOSS - Claim GR-HAIL-107
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+B - Pers. Prop.       Wool area rug 8x10                                               900.00     300.00     600.00
+B - Pers. Prop.       Floor lamp                                                       240.00      72.00     168.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

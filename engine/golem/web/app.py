@@ -35,7 +35,7 @@ from golem.payout import money
 from golem.reason import coverage as cov
 from golem.store import Claim, Store, TenantStore
 from golem.store.seed import seed_examples
-from golem.web import serialize
+from golem.web import cards, serialize
 from golem.web.auth import current_tenant
 from golem.workfile import coverage_letter, missing_documents_letter, work_claim
 
@@ -231,8 +231,11 @@ def queue(as_of: str | None = None, ids: str | None = None, tenant: str = Depend
         escalate = wf.escalation.escalate if wf.escalation is not None else False
         if counts["overdue"] + counts["missed"] + counts["urgent"] or escalate:
             attention += 1
+        stored = tenant_store(tenant).get_claim(summary["id"])
         rows.append({
             "id": wf.claim_id,
+            "title": cards.title(stored.data) if stored else wf.claim_id,
+            "kind": cards.kind(stored.data) if stored else wf.state,
             "state": wf.state,
             "state_name": dl.STATE_NAMES.get(wf.state, wf.state),
             "summary": wf.summary,
@@ -264,7 +267,10 @@ def get_claim(claim_id: ClaimId, as_of: str | None = None,
               from_documents: bool = False, provider: str | None = None,
               tenant: str = Depends(current_tenant)) -> dict:
     wf = _work(tenant, claim_id, as_of, from_documents, provider)
-    return serialize.workfile_to_dict(wf)
+    out = serialize.workfile_to_dict(wf)
+    stored = _get_claim(tenant, claim_id)
+    out["card"] = cards.card(stored.data, tenant_store(tenant).get_documents(claim_id))
+    return out
 
 
 @app.get("/api/claim/{claim_id}/letters")

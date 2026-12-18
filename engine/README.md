@@ -201,14 +201,19 @@ python -m golem.audit --show --log data/audit/decisions.jsonl
 ```
 
 **9. The workbench** (Achievement 4, the demo). A thin web app over everything above. `golem/web/`
-is a FastAPI layer that reshapes what the engine already produces — it decides nothing — and
-`engine/web/` is the React/Vite front end. It shows a claims queue worked from the practice claims,
-the end-to-end worksheet (facts with checked quotes, the coverage walk with clickable clause
-citations, deadlines, payout), and lets you upload a claim's documents to read the facts and re-run
-coverage. Its visual system matches the marketing and product pages: cocoa surfaces, cream
-text, clay accents, and a subdued watercolor backdrop, with a light/dark theme toggle in the top
-nav (dark by default, sharing the site's `golem-theme` key). Loading and empty states use CSS
-icons and a spinner; the compact footer uses the same solid cocoa surface.
+is a FastAPI layer that reshapes what the engine already produces (it decides nothing), and
+`engine/web/` is the React/Vite front end. It looks like one cream window on watercolor paper:
+- **The window:** a title bar, the practice queue down the left (one card per chosen claim, with a
+  dot for its state), and one claim on the right.
+- **The claim:** a header, then three cards that tell the file at a glance:
+  - **file facts:** the policyholder's words, quoted verbatim from the notice of loss;
+  - **coverage walk:** what decided it, the clause, and the recommended path with the amount;
+  - **deadlines & payout:** the next or missed deadline and what's payable now.
+- **The full file below:** who decides, what needs attention, reading documents, the clause-by-clause
+  walk with quotes, the deadlines table, the payout table, the adjuster's decision and the draft
+  letters.
+
+There is one light palette (cream, ink, terracotta, leaf); the dark theme is gone.
 
 ```
 pip install -r golem/web/requirements.txt    # once

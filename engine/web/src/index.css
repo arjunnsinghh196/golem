@@ -3,76 +3,13 @@
    Product world: structure, clarity, evidence.
    Calm, intelligent, dependable. No gradients, no glow, no floating bubbles. */
 :root {
-  /* Surfaces: cocoa field with solid warm work surfaces */
-  --bg: #261c14;
-  --surface: #30241b;
-  --surface-2: #382b20;
-  --surface-3: #49382a;
-
-  /* Ink: dark, warm, for text and navigation */
-  --ink: #f5ead7;
-  --ink-soft: #d0bea1;
-  --ink-faint: #b19b7d;
-  --nav: #1f1711;
-  --nav-soft: #49382a;
-
-  --line: #574636;
-  --line-strong: #70583e;
-
-  /* Brand clay (the wordmark dot), matching the landing page */
-  --clay: #e28a62;
-
-  /* Type: same families as the landing page */
-  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "Newsreader", Georgia, serif;
-  --wordmark: "Bricolage Grotesque", var(--sans);
-  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
-
-  /* Terracotta: important actions and AI-generated elements */
-  --terra: #d77c52;
-  --terra-ink: #f0a272;
-  --terra-soft: #4a2b20;
-  --terra-line: #724633;
-
-  /* Leaf green: verified and completed states */
-  --leaf: #8fa96f;
-  --leaf-ink: #c3d5a8;
-  --leaf-soft: #283421;
-  --leaf-line: #4a5a3b;
-
-  /* Amber: at-risk, confirm-before-paying */
-  --amber: #edc36a;
-  --amber-soft: #493a21;
-  --amber-line: #745a2d;
-
-  /* Slate-teal: neutral "needs more" / info, kept warm */
-  --slate: #b0c3c3;
-  --slate-soft: #303b3b;
-
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.18);
-  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3);
-
-  font-family: var(--sans);
-  color: var(--ink);
-  background: var(--bg);
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  color-scheme: dark;
-}
-
-/* Light world: the landing page's cream + ink. The dark values above stay the
-   default, so an unset (or data-theme="dark") document is unchanged; this block
-   only takes over when the top-nav toggle switches the page to light. */
-:root[data-theme="light"] {
+  /* Surfaces: cream paper, warm white work surfaces (one calm light world; no dark mode) */
   --bg: #efe3c8;
   --surface: #fbf7ee;
   --surface-2: #f5eddd;
   --surface-3: #ece1cb;
 
+  /* Ink: dark, warm, for text and navigation */
   --ink: #2b2721;
   --ink-soft: #6c604f;
   --ink-faint: #897e6b;
@@ -82,29 +19,48 @@
   --line: #2b272124;
   --line-strong: #c9b896;
 
+  /* Brand clay (the wordmark dot), matching the landing page */
   --clay: #a4532d;
 
+  /* Type: same families as the landing page */
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Newsreader", Georgia, serif;
+  --wordmark: "Bricolage Grotesque", var(--sans);
+  --mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Code", Consolas, monospace;
+
+  /* Terracotta: important actions and AI-generated elements */
   --terra: #b35f38;
   --terra-ink: #8e482b;
   --terra-soft: #f3e2d8;
   --terra-line: #e3c7b2;
 
+  /* Leaf green: verified and completed states */
   --leaf: #4e6b3a;
   --leaf-ink: #41622f;
   --leaf-soft: #e8efdf;
   --leaf-line: #cdddba;
 
+  /* Amber: at-risk, confirm-before-paying */
   --amber: #8a6a1c;
   --amber-soft: #f4ead0;
   --amber-line: #e0cfa0;
 
+  /* Slate-teal: neutral "needs more" / info, kept warm */
   --slate: #566b6d;
   --slate-soft: #edf0ec;
 
-  /* Warm, soft shadows — black at full strength is too harsh on cream. */
+  --radius: 12px;
+  --radius-sm: 8px;
   --shadow: 0 1px 2px rgba(58, 42, 20, 0.08), 0 2px 10px rgba(58, 42, 20, 0.07);
   --shadow-lift: 0 2px 4px rgba(58, 42, 20, 0.1), 0 10px 28px rgba(58, 42, 20, 0.12);
 
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   color-scheme: light;
 }
 

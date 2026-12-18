@@ -413,3 +413,17 @@ class ChosenClaimsAndDollars(WebApiTest):
         d = self.client.post("/api/claim/IN-FLOOD-107/decision",
                              json={"decision": "pay", "amount": "1000", "actor": "t"}).json()
         self.assertEqual(d["final"]["amount"], "92140.00")
+
+
+class ClaimCards(WebApiTest):
+    def test_queue_rows_carry_a_title_and_kind(self):
+        q = self.client.get("/api/queue", params={"ids": RAIN}).json()
+        self.assertEqual(q["rows"][0]["title"], "Wind-driven rain")
+        self.assertEqual(q["rows"][0]["kind"], "TX · Homeowners")
+
+    def test_worksheet_quotes_the_notice_verbatim(self):
+        card = self.client.get(f"/api/claim/{RAIN}").json()["card"]
+        self.assertEqual(card["form_name"], "TFPA Homeowners")
+        self.assertEqual(card["notice"]["source"], "01-fnol.txt")
+        fnol = (webapp.CLAIMS_DIR / "tx-rain-tfpa-001" / "01-fnol.txt").read_text(encoding="utf-8")
+        self.assertIn(card["notice"]["text"].split(" then ")[0], " ".join(fnol.split()))

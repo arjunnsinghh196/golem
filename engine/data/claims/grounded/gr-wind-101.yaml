@@ -1,0 +1,55 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WIND-101
+state: TX
+line: homeowners
+peril: wind
+summary: The 16 May 2024 Houston derecho tore shingles off and flattened a wood fence. HO-802.
+location: {county: Harris, state: TX}
+documents_dir: gr-wind-101
+as_of: '2024-05-23'
+facts:
+  date_of_loss: '2024-05-16'
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 230000, personal_property: 92000}
+  settlement: {dwelling: rc_holdback, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-802]
+estimate:
+- coverage: dwelling
+  item: Replace wind-torn shingles, 9 squares
+  rcv: 5400
+  depreciation: {age: 7, life: 25}
+- coverage: dwelling
+  item: Replace 6 ft cedar privacy fence, 120 LF
+  rcv: 4200
+  depreciation: {age: 7, life: 15}
+  acv_only: true
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-17', acknowledged: '2024-05-20'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 3828.0
+  amount_full: 5340.0
+  deductible: wind_hail
+  reasoning: Covered windstorm; NOAA recorded 90 kt gusts and two tornadoes in Harris County that evening.
+    HO-802 pays the roof at replacement cost after repair, but the fence stays at actual cash value (HO-802
+    4.a). Pay ACV less the $2,300 deductible now.
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: ['Releasing the fence''s depreciation: fences stay at ACV under HO-802.']
+grounded_in: ['NOAA events 1188414, 1188074, 1167803', TFPA endorsement HO-802]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

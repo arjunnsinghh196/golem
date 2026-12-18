@@ -1,0 +1,39 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-CONDO-103
+state: TX
+line: homeowners
+peril: surface_water
+summary: Flash flooding in Everman (28 Apr 2024) put water into a ground-floor condo.
+location: {county: Tarrant, state: TX}
+documents_dir: gr-condo-103
+as_of: '2024-05-05'
+facts:
+  date_of_loss: '2024-04-28'
+  cause: surface_water
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-condo-2025-03
+  effective: '2023-11-01'
+  limits: {personal_property: 30000}
+  settlement: {personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-noaa.txt]
+events: {notice_received: '2024-04-29', acknowledged: '2024-05-02'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: Surface water is excluded (I.exclusions.1). Deny.
+  clause_ids: [I.exclusions.1]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1177826, TFPA Condominium Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

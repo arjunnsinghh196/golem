@@ -1,0 +1,56 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-110
+state: TX
+line: homeowners
+peril: rain
+summary: Hail in Lubbock cracked a skylight; rain through it damaged the ceiling and a sofa.
+location: {county: Lubbock, state: TX}
+documents_dir: gr-hail-110
+as_of: '2025-05-06'
+facts:
+  date_of_loss: '2025-04-29'
+  cause: rain
+  wind_opening: true
+  damaged: [dwelling, personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2024-09-01'
+  limits: {dwelling: 160000, personal_property: 64000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Replace skylight and flashing
+  rcv: 1900
+  depreciation: {age: 10, life: 20}
+- coverage: dwelling
+  item: Ceiling drywall and paint, living room
+  rcv: 2300
+  depreciation: {age: 10, life: 40}
+- coverage: personal_property
+  item: Sofa, water stained
+  rcv: 1500
+  depreciation: {age: 4, life: 12}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2025-04-30', acknowledged: '2025-05-03'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 2075.0
+  deductible: wind_hail
+  reasoning: Rain through an opening the hail made is covered (I.perils.3.b). ACV less the $1,600 windstorm-or-hail
+    deductible.
+  clause_ids: [I.perils.3.b]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1244411]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

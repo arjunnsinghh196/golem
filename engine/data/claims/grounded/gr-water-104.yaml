@@ -1,0 +1,43 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WATER-104
+state: TX
+line: homeowners
+peril: plumbing_leak
+summary: A slab leak in Austin. HO-400 does not reach below the slab.
+location: {county: Travis, state: TX}
+documents_dir: gr-water-104
+as_of: '2024-08-29'
+facts:
+  date_of_loss: '2024-08-22'
+  cause: plumbing_leak
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+  below_slab: true
+  deterioration: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 260000, personal_property: 104000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-400]
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2024-08-23', acknowledged: '2024-08-26'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: Peril 9 covers plumbing above the slab only; discharge from within or below the slab is excluded
+    (HO-400 10.f). Deny.
+  clause_ids: [HO-400.excl-10.f]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [TFPA endorsement HO-400]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

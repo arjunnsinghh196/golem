@@ -3,11 +3,11 @@ import { IconBell, IconSearch, IconSettings, IconCheck, IconSun, IconMoon } from
 
 type Theme = 'light' | 'dark'
 
-// Light/dark toggle for the workbench. Dark is the default; the choice is kept in
+// Light/dark switch for the workbench. Cream is the default; the choice is kept in
 // the shared "golem-theme" key so it reads the same way as the marketing site.
 function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(
-    () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'),
+    () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'),
   )
   const flip = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark'

@@ -1,0 +1,40 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-COAST-103
+state: TX
+line: homeowners
+peril: hail
+summary: 'Hail on Pleasure Island, 28 Dec 2024. HO-140 attached: hail is out too.'
+location: {county: Jefferson, state: TX}
+documents_dir: gr-coast-103
+as_of: '2025-01-04'
+facts:
+  date_of_loss: '2024-12-28'
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 170000, personal_property: 68000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-140]
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-noaa.txt]
+events: {notice_received: '2024-12-29', acknowledged: '2025-01-01'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: HO-140 excludes hail as well as windstorm. Deny; refer to TWIA.
+  clause_ids: [HO-140]
+  escalate: false
+  triggers: []
+  traps: [Thinking HO-140 is only about hurricanes.]
+grounded_in: [NOAA event 1226827, TFPA endorsement HO-140]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

@@ -1,0 +1,52 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-105
+state: TX
+line: homeowners
+peril: hail
+summary: Tennis-ball hail near MoPac in Austin. HO-802, insured to value.
+location: {county: Travis, state: TX}
+documents_dir: gr-hail-105
+as_of: '2024-04-16'
+facts:
+  date_of_loss: '2024-04-09'
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 320000, personal_property: 128000}
+  settlement: {dwelling: rc_holdback, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-802]
+  dwelling_replacement_cost: 380000
+estimate:
+- coverage: dwelling
+  item: Remove and replace standing-seam metal panels, dented, 28 squares
+  rcv: 33600
+  depreciation: {age: 6, life: 50}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-04-10', acknowledged: '2024-04-13'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 26368.0
+  amount_full: 30400.0
+  deductible: wind_hail
+  reasoning: 'Covered hail. Coverage A of $320,000 is at least 80% of the $380,000 replacement cost ($304,000),
+    so the full replacement cost is owed once replaced. ACV less the $3,200 deductible now: $26,368.00,
+    over the $25,000 authority, so a senior signs.'
+  clause_ids: [I.perils.3]
+  escalate: true
+  escalate_reason: over_authority
+  triggers: [over_authority]
+  traps: []
+grounded_in: [NOAA event 1172071, TFPA endorsement HO-802]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

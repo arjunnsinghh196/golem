@@ -1,0 +1,70 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-111
+state: IN
+line: home
+peril: flood
+summary: Michaung flood reported three months late; the delay did not add to the loss.
+location:
+  country: India
+  state: Tamil Nadu
+  district: Chennai
+documents_dir: in-flood-111
+as_of: '2024-03-25'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - dwelling
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 2200000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Plaster and paint to 1 m, kitchen platform re-tiling
+  rcv: 132000
+events:
+  notice_received: '2024-03-04'
+  surveyor_appointed: '2024-03-05'
+  survey_report_received: '2024-03-14'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 132000.0
+  reasoning: Flood is covered (B.5). The policyholder reported in March, away for a family emergency. The circular
+    bars rejecting a claim for delayed intimation (V.1.ii) or for a delay that did not increase the loss (V.4.6);
+    the surveyor finds it did not. Pay Rs 1,32,000.
+  clause_ids:
+  - B.5
+  escalate: false
+  triggers: []
+  traps:
+  - 'Rejecting for late intimation: IRDAI forbids it where the delay did not add to the loss.'
+grounded_in:
+- IRDAI Master Circular 2024, Part C, V.1.ii and V.4.6
+- IMD record IMD-2023-MICHAUNG-CHN-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

@@ -260,7 +260,15 @@ def fetch(form_id: str) -> dict[str, Clause]:
     if not exe:
         raise SystemExit("pdftotext not found. It comes with Git for Windows (mingw64/bin) or poppler-utils.")
     subprocess.run([exe, "-enc", "UTF-8", str(pdf), str(txt)], check=True)
-    clauses = parse(txt.read_text(encoding="utf-8"))
+    if f.get("kind") == "endorsement":
+        # An endorsement's clauses and their words live in golem/rules/endorsements/; the text
+        # extracted here is what tests check those words against.
+        return {}
+    if f.get("parser") == "bgr":
+        from golem.ingest import bgr  # noqa: PLC0415  (bgr imports Clause from here)
+        clauses = bgr.parse(txt.read_text(encoding="utf-8"), f.get("strip"))
+    else:
+        clauses = parse(txt.read_text(encoding="utf-8"))
     js.write_text(json.dumps({a: asdict(c) for a, c in clauses.items()}, indent=1), encoding="utf-8")
     return clauses
 

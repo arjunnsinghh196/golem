@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-108
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Midland County, Texas, within 3 days of 2024-05-30
+
+NOAA event 1181840: Hail, 4 in. hail, Midland County
+  Began 2024-05-30 16:41 local; ended 2024-05-30 16:46
+  NOAA narrative: Multiple reports and photos show baseball to softball-size hail south of Midland. Time is estimated from radar.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

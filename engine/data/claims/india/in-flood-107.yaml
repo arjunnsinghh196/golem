@@ -1,0 +1,76 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-107
+state: IN
+line: home
+peril: flood
+summary: 'Michaung flood in Kancheepuram: a contents claim settled late, with a late survey report.'
+location:
+  country: India
+  state: Tamil Nadu
+  district: Kancheepuram
+documents_dir: in-flood-107
+as_of: '2024-02-15'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    personal_property: 300000
+  settlement:
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: personal_property
+  item: Cots, mattresses, refrigerator, books
+  rcv: 160000
+events:
+  notice_received: '2023-12-06'
+  surveyor_appointed: '2023-12-07'
+  survey_report_received: '2024-01-05'
+  decision_sent: '2024-01-20'
+  paid: '2024-02-10'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 160000.0
+  reasoning: 'Flood is covered (B.5): pay Rs 1,60,000. The surveyor, appointed 7 Dec, reported on 5 Jan, 14 days
+    past the 15-day limit: Rs 500 a day, Rs 7,000, is payable to the claimant (V.4.4). The decision was due 7 days
+    after the 15th day from appointment, 29 Dec, but went out on 20 Jan and payment on 10 Feb, so interest at the
+    Bank Rate (6.75%) plus 2% runs from intimation on 6 Dec to payment: Rs 2531.51 (V.3.ii). Both are owed without
+    being asked; a senior confirms them.'
+  clause_ids:
+  - B.5
+  escalate: true
+  triggers:
+  - missed_deadline
+  - statutory_interest
+  traps:
+  - 'Waiting for the policyholder to ask for interest: IRDAI requires it paid suo motu.'
+  delay_money: 9531.51
+grounded_in:
+- IRDAI Master Circular 2024, Part C, V.3.ii and V.4.4
+- IMD record IMD-2023-MICHAUNG-KPM-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

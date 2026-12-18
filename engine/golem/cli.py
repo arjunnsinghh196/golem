@@ -18,9 +18,18 @@ from golem.errors import GolemError
 Main = Callable[..., int]
 
 
+def utf8_console() -> None:
+    """Print amounts like ₹12,34,567 on a Windows console, whose default code page can't encode them."""
+    for stream in (sys.stdout, sys.stderr):
+        enc = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        if enc != "utf8" and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def cli_entry(main: Main) -> Main:
     @functools.wraps(main)
     def wrapper(argv: list[str] | None = None) -> int:
+        utf8_console()
         try:
             return main(argv)
         except GolemError as e:

@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim GR-WIND-101
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Replace wind-torn shingles, 9 squares                          5,400.00   1,512.00   3,888.00
+A - Dwelling          Replace 6 ft cedar privacy fence, 120 LF                       4,200.00   1,960.00   2,240.00
+                        (fence / carpet / awning)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

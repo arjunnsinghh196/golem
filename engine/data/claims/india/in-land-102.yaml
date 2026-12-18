@@ -1,0 +1,66 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-LAND-102
+state: IN
+line: home
+peril: landslide
+summary: A natural landslide after heavy rain hit the back wall of a house in Ooty.
+location:
+  country: India
+  state: Tamil Nadu
+  district: Nilgiris
+documents_dir: in-land-102
+as_of: '2024-08-25'
+facts:
+  date_of_loss: '2024-07-30'
+  cause: landslide
+  subsidence_cause: natural
+  damaged:
+  - dwelling
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 3100000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Rebuild the rear wall and clear the slip
+  rcv: 226000
+events:
+  notice_received: '2024-07-31'
+  surveyor_appointed: '2024-08-01'
+  survey_report_received: '2024-08-11'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 226000.0
+  reasoning: A landslide is an insured event (B.6). The slope failed naturally after heavy rain; none of the carve-outs
+    (normal settlement, made-up ground, erosion, defects, construction) applies. Pay Rs 2,26,000.
+  clause_ids:
+  - B.6
+  escalate: false
+  triggers: []
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 05-district-intimation.txt

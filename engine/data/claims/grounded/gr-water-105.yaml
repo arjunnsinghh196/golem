@@ -1,0 +1,57 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WATER-105
+state: TX
+line: homeowners
+peril: freezing
+summary: The January 2024 Arctic outbreak froze and split a pipe in Abilene. Heat was on.
+location: {county: Taylor, state: TX}
+documents_dir: gr-water-105
+as_of: '2024-01-22'
+facts:
+  date_of_loss: '2024-01-15'
+  cause: freezing
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+  below_slab: false
+  deterioration: false
+  reasonable_care: true
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 170000, personal_property: 68000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-400]
+estimate:
+- coverage: dwelling
+  item: Ceiling drywall, kitchen and dining
+  rcv: 2600
+  depreciation: {age: 15, life: 40}
+- coverage: dwelling
+  item: Replace split pipe section in the attic
+  rcv: 350
+  depreciation: {age: 15, life: 50}
+  leak_source: true
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-01-16', acknowledged: '2024-01-19'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 625.0
+  deductible: all_other
+  reasoning: Freezing is covered under HO-400 because the policyholder kept the heat on (14.e). NOAA recorded
+    wind chills of -5 to -12 F in Taylor County. The split pipe itself is not paid. ACV less the $1,000
+    deductible.
+  clause_ids: [HO-400.peril-9]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1158110, TFPA endorsement HO-400]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

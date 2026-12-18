@@ -1,0 +1,43 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WATER-108
+state: TX
+line: homeowners
+peril: sewer_backup
+summary: Sewage backed up through a floor drain. HO-400 doesn't help.
+location: {county: Harris, state: TX}
+documents_dir: gr-water-108
+as_of: '2024-10-27'
+facts:
+  date_of_loss: '2024-10-20'
+  cause: sewer_backup
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+  below_slab: false
+  deterioration: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 200000, personal_property: 80000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-400]
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2024-10-21', acknowledged: '2024-10-24'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: Sewer backup is not a listed peril, and HO-400 10.a excludes water that backs up through
+    sewers or drains. Deny.
+  clause_ids: [I.perils]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [TFPA endorsement HO-400]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

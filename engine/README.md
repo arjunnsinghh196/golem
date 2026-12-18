@@ -130,6 +130,51 @@ Two things this added to the engine:
   names its category with `special_limit:`. An exclusion marked `senior:` in the map (TFPA
   intentional loss) makes the file a senior's call.
 
+**6d. Real sources: endorsements, two more forms, NOAA weather, late-payment interest.**
+Built from documents downloaded from the issuers and the government, not written by us:
+
+- **Endorsements** (`golem/endorsements.py`, `golem/rules/endorsements/`). A claim lists
+  `policy.endorsements`; the walk and the payout apply them and cite their clauses. Each file keeps
+  the endorsement's own words, and a test checks them against the downloaded PDF text.
+  - **HO-140** removes windstorm and hail on the coast. Wind, hail and wind-driven rain are denied,
+    and the file is referred to TWIA.
+  - **HO-400 / HO-401** add Peril 9, sudden discharge of water:
+    - capped at $5,000 for the policy period, less earlier Peril 9 payments
+      (`policy.peril_paid_this_period`);
+    - the leaking pipe or appliance is not paid (estimate line `leak_source: true`);
+    - excludes slow leaks, below-slab leaks and deterioration, and freezing unless the heat was kept
+      on.
+  - **HO-802 / HO-804** pay the dwelling at replacement cost, actual cash value until repaired.
+    - HO-804 keeps the roof covering at ACV (`roof_covering: true`); both keep fences, carpet and
+      awnings at ACV (`acv_only: true`).
+    - The 80% insurance-to-value share needs `policy.dwelling_replacement_cost`.
+  - **HO-803** pays contents at replacement cost, and pays it at once at or under $1,500.
+  - If a claim types in replacement cost on a form that settles at ACV without such an endorsement,
+    the payout flags it.
+- **TFPA Tenant and Condominium forms** (`tfpa-tenant-2025-04`, `tfpa-condo-2025-03`): their own
+  maps, with these differences from Homeowners:
+  - no vacancy exclusion;
+  - electrical damage is carved out of Fire and Lightning;
+  - flood gives back fire, explosion and theft, but not smoke;
+  - one deductible;
+  - Condo only: the unit's alterations and fixtures at replacement cost.
+- **NOAA weather check** (`golem/weather.py`, `golem-weather TX Harris 2024-05-16 wind`). It looks up
+  a wind, hail, flood or freeze claim's county and date in NOAA's Storm Events Database:
+  - The extract covers Texas and Florida, 2024–2025, 10,661 events, built by `tools/noaa/extract.py`.
+  - "No record" raises a *review*, never a denial. NOAA's file, for one, has no Harris County entry
+    for Hurricane Beryl.
+  - A claim needs `location.county`.
+- **Texas late-payment interest** (`golem/tppca.py`): 18% a year on what was owed and unpaid after
+  day 60 (ss. 542.058, 542.060).
+  - It follows *Barbara Technologies* and *Ortiz* (Tex. 2019): paying an appraisal award doesn't end
+    the exposure.
+  - It follows *Hinojos* (Tex. 2021): a timely partial payment doesn't stop interest on the rest.
+  - It cites *Texas FAIR Plan v. Ahmed* (14th COA 2022) for a TFPA claim.
+  - Exposure makes the file a senior's call.
+- **44 grounded claims** (`data/claims/grounded/`, generator `tools/grounded/`): real NOAA storms,
+  real forms and endorsements, and late-payment claims built on the court decisions. Golem agrees on
+  all 44 (`golem-practice --dir data/claims/grounded`); see that folder's README.
+
 **7. Work a file end to end** (Achievement 4, the demo spine). Composes the pieces above for one
 claim — facts → coverage walk → deadlines → payout — into a single adjuster worksheet, with a
 "needs attention now" list at the top (urgent or missed deadlines, open questions, confirm-before-
@@ -156,14 +201,20 @@ python -m golem.audit --show --log data/audit/decisions.jsonl
 ```
 
 **9. The workbench** (Achievement 4, the demo). A thin web app over everything above. `golem/web/`
-is a FastAPI layer that reshapes what the engine already produces — it decides nothing — and
-`engine/web/` is the React/Vite front end. It shows a claims queue worked from the practice claims,
-the end-to-end worksheet (facts with checked quotes, the coverage walk with clickable clause
-citations, deadlines, payout), and lets you upload a claim's documents to read the facts and re-run
-coverage. Its visual system matches the marketing and product pages: cocoa surfaces, cream
-text, clay accents, and a subdued watercolor backdrop, with a light/dark theme toggle in the top
-nav (dark by default, sharing the site's `golem-theme` key). Loading and empty states use CSS
-icons and a spinner; the compact footer uses the same solid cocoa surface.
+is a FastAPI layer that reshapes what the engine already produces (it decides nothing), and
+`engine/web/` is the React/Vite front end. It looks like one cream window on watercolor paper:
+- **Around it:** the same header as before (logo, search, notifications, settings, account) and the same footer.
+- **The window:** a title bar, the practice queue down the left (one card per chosen claim, with a
+  dot for its state), and one claim on the right.
+- **The claim:** a header, then three cards that tell the file at a glance:
+  - **file facts:** the policyholder's words, quoted verbatim from the notice of loss;
+  - **coverage walk:** what decided it, the clause, and the recommended path with the amount;
+  - **deadlines & payout:** the next or missed deadline and what's payable now.
+- **The full file below:** who decides, what needs attention, reading documents, the clause-by-clause
+  walk with quotes, the deadlines table, the payout table, the adjuster's decision and the draft
+  letters.
+
+Cream is the default palette. The header's sun/moon switch turns on the dark cocoa theme, and the choice is remembered.
 
 ```
 pip install -r golem/web/requirements.txt    # once
@@ -195,6 +246,53 @@ to confirm, a split loss, a payout the engine couldn't fully compute). The works
 workbench (9) show this at the top, and the eval harness (6) scores its escalate call, so the eval
 measures the same logic the product shows. An optional per-claim `settings.authority_limit` turns on
 the over-authority check.
+
+**12. India** (a second jurisdiction, built from public documents). A claim with `state: IN` is
+worked under Indian rules end to end:
+- **The policy.** It is the Bharat Griha Raksha standard home policy, which IRDAI made every insurer
+  offer from 1 April 2021, as filed by New India Assurance (UIN IRDAN190RP0010V02202021).
+  - `golem/ingest/bgr.py` splits it into 231 addressed clauses (`B.5`, `C.5.f.i`, `G.IV.4.a.i`).
+  - `golem/rules/forms/nia-bgr-2021.yaml` maps it:
+    - flood, cyclone and earthquake are insured events;
+    - theft is covered only within 7 days of an insured event;
+    - a short circuit is excluded for that machine only;
+    - there is no depreciation and no excess;
+    - fees are capped at 5% and debris removal at 2%;
+    - contents are built in at 20% of the building sum insured, at most Rs 10 lakh;
+    - jewellery is covered only under the optional Valuable Contents cover;
+    - underinsurance is waived.
+- **The timelines.** `golem/rules/in.yaml` holds the IRDAI Master Circular on Protection of
+  Policyholders' Interests, 2024:
+  - surveyor appointed within 24 hours;
+  - survey report within 15 days;
+  - decision within 7 days of the report, or of day 15 if earlier. This does not apply to
+    reinstatement-value building cover.
+  - complaints resolved in 14 days;
+  - an Ombudsman award paid within 30 days.
+- **What delay costs.** `golem/irdai.py` works out:
+  - interest at the RBI Bank Rate plus 2%, from intimation to payment, at the rate in force each day;
+  - Rs 500 a day for a late survey report;
+  - Rs 5,000 a day for an unpaid Ombudsman award.
+- **Weather.** India Meteorological Department records by district, for Cyclone Michaung (Chennai,
+  Dec 2023) and Cyclone Biparjoy (Kutch, June 2023).
+- **Currency.** The engine computes in rupees and its command-line output uses Indian grouping
+  (₹12,34,567.00), set by the form map's `currency: INR`.
+  - The workbench shows every amount in US dollars by default, converted at a stated rate
+    (`GOLEM_INR_PER_USD`, default ₹92.14 = $1, the FBIL/RBI reference rate of 17 Dec 2026). Each
+    Indian payout states the rate it used.
+  - An amount the adjuster types is turned back into rupees before it goes in the audit trail.
+  - Quoted rules keep their own figures, such as "Rs 500 a day".
+- **Choosing claims.** After sign-in, the workbench asks which claims to work: a short sample,
+  India only, US only, or any group or single claim. Only those are worked. "Change claims" in the
+  queue reopens the choice.
+
+```
+python -m golem.ingest.policy fetch nia-bgr-2021      # once: download and split the wording
+python -m golem.workfile data/claims/india/in-flood-107.yaml
+python -m golem.irdai data/claims/india/in-flood-107.yaml --as-of 2024-02-15
+python -m golem.weather IN Chennai 2023-12-04 flood
+python -m golem.eval.practice --dir data/claims/india
+```
 
 The first form is the Texas FAIR Plan homeowners policy, a named-perils form. The decision
 logic for each form is a map in `golem/rules/forms/`, written from the form's text; a test
@@ -247,6 +345,8 @@ read fresh each call, so a test can patch the environment and see the change. Th
 | `GOLEM_AUDIT_LOG` | decision-log path (the JSONL log) | `data/audit/decisions.jsonl` |
 | `GOLEM_DATABASE_URL` | data store, `sqlite:///<path>` or `sqlite:///:memory:` | `data/golem.db` |
 | `GOLEM_TENANT` | the tenant the workbench serves (until auth lands) | `practice` |
+| `GOLEM_DISPLAY_CURRENCY` | how the workbench shows money: `USD` converts rupee claims to dollars; `native` keeps each policy's currency | `USD` |
+| `GOLEM_INR_PER_USD` / `GOLEM_FX_DATE` | the rupee rate for that conversion, and its date | `92.14` / `2026-12-17` (FBIL/RBI reference rate) |
 
 Errors the engine raises on purpose live in `golem/errors.py` under one base, `GolemError`
 (`ConfigError`, `DataError`, `ProviderError`, and `ExtractionError`/`GroqError`). Library code raises
@@ -305,6 +405,15 @@ standalone `golem-audit` CLI still keeps its own JSONL trail for the file-based 
 | Deductible order (payout) | Which coverage absorbs the deductible first? | A, then B, then C; loss of use and law and ordinance are left out. Set `deductible_applies_to` per form |
 | Texas replacement-cost holdback (payout) | No statute like Florida's | Follows the policy's settlement basis |
 | Exclusion facts not given (coverage) | Decide, or wait? | The verdict stands, and each unknown becomes a "confirm before paying" check. Unknown peril facts block the verdict instead |
+| HO-802/804 80% rule while unrepaired | Does the share cap the ACV payment too? | ACV is paid now but never more than the share of replacement cost |
+| HO-400 $5,000 cap across coverages | Which coverage gives way when the cap binds? | Personal property first, then the dwelling (the total is the same) |
+| Condo unit additions vs contents | One Coverage B limit for both | Carried as two lines; give each its share of the limit in the claim |
+| Weather "no record" | Deny, or ask? | Ask: a senior reviews and a weather report is ordered |
+| Late-payment interest | Is a timely partial payment "reasonable" enough (Hinojos)? | Interest is computed on the shortfall; whether it is owed is a senior's and counsel's call |
+| India: decision timeline (IRDAI 2024, V.4.5) | "7 days of the survey report or after expiry of 15 days from allocation, whichever is earlier" | Due 7 days after the earlier of the report or day 15 from appointment |
+| India: interest (V.3.ii) | Which Bank Rate, when it changes mid-claim? | The rate in force on each day, simple interest, 365-day year |
+| India: reinstatement basis (V.4.5) | Which claims are on reinstatement value? | A Bharat Griha Raksha claim with building lines; contents-only claims keep the 7-day timeline |
+| India: rare peril carve-outs | Ask on every fire claim whether a public authority ordered the burning? | No: a check before paying (`confirm: true` in the map) |
 
 ## What's verified, and what isn't
 
@@ -331,11 +440,18 @@ golem/
     models.py     the rows as dataclasses; seed.py: import the practice claims from YAML
   calendar.py     business days and Texas holidays
   deadlines.py    the deadline calculator and command line
-  payout.py       replacement cost, depreciation, deductible, limits, holdback
+  payout.py       replacement cost, depreciation, deductible, limits, holdback, endorsement rules
+  endorsements.py endorsements as data: remove or add a peril, change loss settlement
+  weather.py      weather check for a claim's county (NOAA) or Indian district (IMD) and date
+  tppca.py        Texas late-payment interest (ss. 542.058, 542.060), with the court decisions
+  irdai.py        India: interest at Bank Rate + 2% and the IRDAI per-day penalties
+  currency.py     rupees and Indian digit grouping (12,34,567); dollars unchanged
   review_sheet.py builds the adjuster's review spreadsheet
-  rules/          tx.yaml, fl.yaml: deadlines as data, each with its statute section
-    forms/        one coverage map per policy form, citing its clause addresses
-  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses;
+  rules/          tx.yaml, fl.yaml, in.yaml: deadlines as data, each with its statute or circular section
+    forms/        one coverage map per policy form (TFPA Homeowners, Tenant, Condominium; Bharat Griha Raksha)
+    endorsements/ one file per endorsement, with its own words (HO-140, 400, 401, 802, 803, 804)
+  ingest/         policy.py: fetch a form, check its checksum, split it into addressed clauses
+                  (bgr.py: the parser for IRDAI standard wordings);
                   documents.py: read a claim document (PDF via pypdf, or .txt) to text
   usage.py        model-call token usage + an estimated (configurable) per-model cost
   retention.py    delete stored document text past GOLEM_RETENTION_DAYS, auditing each deletion
@@ -347,14 +463,16 @@ golem/
   escalate/       who decides: turns the scattered signals into one escalate/review call
   eval/           baseline.py: the plain-prompt baseline; harness.py: score Golem vs it on claims;
                   golden.py: the deterministic regression gate (data/eval/golden.yaml)
-                  practice.py: work the 92 practice claims end to end against their answers
+                  practice.py: work the practice and grounded claims end to end against their answers
   workfile.py     work a claim end to end: one worksheet + the two draft letters
   audit.py        append-only, hash-chained log of decisions and corrections
   web/            the workbench API: FastAPI over the engine (app.py), JSON serialization (serialize.py)
 data/
   sources/        statute text the rules cite
   policies/       index.yaml of policy forms; the PDFs stay local (gitignored)
-  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92, with documents)
+  claims/         practice claims: TEMPLATE.yaml, examples/, practice/ (92), grounded/ (44, real storms and forms),
+                  india/ (33, IMD cyclones and the Bharat Griha Raksha wording)
+  weather/        NOAA Storm Events extract, Texas and Florida 2024-2025 (public domain); IMD cyclone records
   review/         deadline scenarios and the generated review sheet
 tests/            unittest suite
 ```

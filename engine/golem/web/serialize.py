@@ -13,6 +13,8 @@ from decimal import Decimal
 from golem import deadlines as dl
 from golem import payout as po
 from golem.audit import recommendation
+from golem.config import get_settings
+from golem.currency import convert, text_to_usd
 from golem.reason import coverage as cov
 from golem.reason.facts import Extraction
 from golem.workfile import WorkFile, triage
@@ -101,6 +103,7 @@ def settlement_to_dict(s: po.Settlement) -> dict:
         if cov_id in s.coverages
     ]
     return {
+        "currency": s.currency,
         "deductible": _money(s.deductible),
         "deductible_note": s.deductible_note,
         "prior_payments": _money(s.prior_payments),
@@ -137,8 +140,54 @@ def extraction_to_dict(ex: Extraction) -> dict:
     }
 
 
+# Money fields the display conversion restates; any other string carrying a ₹ amount is restated too.
+MONEY_KEYS = {"rcv", "depreciation", "nonrecoverable", "acv", "limit", "deductible_now", "pay_now", "pay_full",
+              "held_back", "deductible", "prior_payments", "net_now", "amount"}
+
+
+def money_display(currency: str) -> dict:
+    """How the workbench shows a claim's money: in its own currency, or converted to dollars at a
+    stated rate (GOLEM_DISPLAY_CURRENCY, GOLEM_INR_PER_USD). The engine always computes in the
+    policy's currency; only the display changes."""
+    s = get_settings()
+    if currency == "INR" and s.display_currency == "USD":
+        return {"currency": "USD", "policy_currency": "INR", "rate": s.inr_per_usd, "rate_date": s.fx_date,
+                "note": (f"Shown in US dollars at ₹{s.inr_per_usd:g} = $1 (FBIL/RBI reference rate, "
+                         f"{s.fx_date}). The policy pays in rupees; each figure is converted on its own, "
+                         f"so totals can differ by a cent.")}
+    return {"currency": currency, "policy_currency": currency, "rate": None, "rate_date": None, "note": ""}
+
+
+def to_display(obj, money: dict, key: str = ""):
+    """`obj` with every amount restated per `money_display` (a no-op when nothing is converted)."""
+    rate = money.get("rate")
+    if not rate:
+        return obj
+    if isinstance(obj, dict):
+        return {k: to_display(v, money, k) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [to_display(v, money, key) for v in obj]
+    if isinstance(obj, str):
+        if key in MONEY_KEYS:
+            try:
+                return str(convert(obj, rate))
+            except ArithmeticError:
+                return obj
+        return text_to_usd(obj, rate) if "₹" in obj else obj
+    return obj
+
+
 def workfile_to_dict(wf: WorkFile) -> dict:
     """The whole worksheet the UI renders for one claim."""
+    money = money_display(getattr(wf, "currency", "USD"))
+    out = to_display(_workfile_dict(wf), money)
+    out["money"] = money
+    if out.get("payout"):
+        out["payout"]["currency"] = money["currency"]
+    return out
+
+
+def _workfile_dict(wf: WorkFile) -> dict:
     return {
         "claim_id": wf.claim_id,
         "state": wf.state,

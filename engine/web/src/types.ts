@@ -170,12 +170,33 @@ export interface WorkFile {
   escalation: Escalation | null
   notes: string[]
   recommendation: Recommendation
+  money?: MoneyDisplay
+  card?: ClaimCard
+}
+
+// The short labels the claim cards show (golem/web/cards.py).
+export interface ClaimCard {
+  title: string
+  kind: string
+  form_name: string
+  peril_label: string
+  notice: { text: string; source: string; label: string } | null
+}
+
+// How a claim's money is shown: in its policy's currency, or converted to dollars at a stated rate.
+export interface MoneyDisplay {
+  currency: string
+  policy_currency: string
+  rate: number | null
+  rate_date: string | null
+  note: string
 }
 
 export interface ClaimSummary {
   id: string
   state: string
   summary: string
+  peril?: string
   form: string | null
   has_estimate: boolean
   has_documents: boolean
@@ -192,6 +213,8 @@ export interface DeadlineCounts {
 
 export interface QueueRow {
   id: string
+  title?: string
+  kind?: string
   state: string
   state_name: string
   summary: string

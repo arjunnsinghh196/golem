@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-104
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Bexar County, Texas, within 3 days of 2024-03-21
+
+NOAA event 1164357: Hail, 2.5 in. hail, Bexar County
+  Began 2024-03-21 19:57 local; ended 2024-03-21 19:57
+  NOAA narrative: A thunderstorm produced tennis ball size hail in northwestern San Antonio near Silvertip Dr. and White Tail Dr.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-110
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Lubbock County, Texas, within 3 days of 2025-04-29
+
+NOAA event 1244411: Hail, 2 in. hail, Lubbock County
+  Began 2025-04-29 13:33 local; ended 2025-04-29 13:56
+  NOAA narrative: Numerous reports were received of a swath of hail oriented from southwest to northeast roughly along US Highway 62/82 from near Wolfforth into the west side of the city of Lubbock. Hail ranged in sizes from quarter to two inches in …
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

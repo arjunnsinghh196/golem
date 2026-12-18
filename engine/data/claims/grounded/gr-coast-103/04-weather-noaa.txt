@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-COAST-103
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Jefferson County, Texas, within 3 days of 2024-12-28
+
+NOAA event 1226827: Hail, 1.75 in. hail, Jefferson County
+  Began 2024-12-28 15:50 local; ended 2024-12-28 15:50
+  NOAA narrative: Golf ball size hail was reported at the Pleasure Island RV resort just before winds flipped multiple RVs.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

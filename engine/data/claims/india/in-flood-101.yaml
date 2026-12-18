@@ -1,0 +1,85 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-101
+state: IN
+line: home
+peril: flood
+summary: Michaung floodwater stood a metre deep in a ground-floor flat in Velachery for two days.
+location:
+  country: India
+  state: Tamil Nadu
+  district: Chennai
+documents_dir: in-flood-101
+as_of: '2024-01-10'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - dwelling
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 4000000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Re-plaster and repaint walls to 1.2 m, three rooms
+  rcv: 145000
+- coverage: dwelling
+  item: Replace swollen teak doors and frames (4)
+  rcv: 96000
+- coverage: dwelling
+  item: Architect's inspection and certificate
+  rcv: 11000
+  special_limit: professional_fees
+- coverage: personal_property
+  item: Refrigerator, washing machine, sofa set
+  rcv: 118000
+events:
+  notice_received: '2023-12-06'
+  surveyor_appointed: '2023-12-07'
+  survey_report_received: '2023-12-19'
+  decision_sent: '2023-12-24'
+  paid: '2023-12-26'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 370000.0
+  reasoning: Flood and inundation are insured events (B.5), unlike on a US homeowners form. The building is paid
+    at repair cost with no depreciation and no excess (C.5.a); the architect's fee is within 5% of the Rs 2,41,000
+    building claim (C.5.f.i). No contents sum insured was declared, so the built-in contents cover of 20% of the
+    building sum insured applies (D.2.b). Rs 4,70,000 in all.
+  clause_ids:
+  - B.5
+  - D.2.b
+  escalate: false
+  triggers: []
+  traps:
+  - 'Applying a US flood exclusion: flood is an insured event under B.5.'
+  - 'Taking depreciation or an excess: Bharat Griha Raksha has neither.'
+grounded_in:
+- IMD record IMD-2023-MICHAUNG-CHN-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

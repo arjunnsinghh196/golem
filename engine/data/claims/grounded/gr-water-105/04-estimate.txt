@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim GR-WATER-105
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Ceiling drywall, kitchen and dining                            2,600.00     975.00   1,625.00
+A - Dwelling          Replace split pipe section in the attic                          350.00     105.00     245.00
+                        (the appliance or pipe that leaked)
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

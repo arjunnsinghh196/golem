@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-101
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Denton County, Texas, within 3 days of 2024-03-14
+
+NOAA event 1163185: Hail, 3.5 in. hail, Denton County
+  Began 2024-03-14 17:15 local; ended 2024-03-14 17:15
+  NOAA narrative: Reports of 2-3+ inch hail in Double Oak.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

@@ -1,0 +1,68 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-WATER-101
+state: IN
+line: home
+peril: water_tank_overflow
+summary: An overhead water tank burst on a terrace in Andheri, flooding the top floor.
+location:
+  country: India
+  state: Maharashtra
+  district: Mumbai Suburban
+documents_dir: in-water-101
+as_of: '2024-05-05'
+facts:
+  date_of_loss: '2024-04-14'
+  cause: water_tank_overflow
+  damaged:
+  - dwelling
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 5200000
+    personal_property: 900000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: False ceiling, plaster and laminate flooring
+  rcv: 158000
+- coverage: personal_property
+  item: Books, mattress, desktop computer
+  rcv: 67000
+events:
+  notice_received: '2024-04-15'
+  surveyor_appointed: '2024-04-16'
+  survey_report_received: '2024-04-24'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 225000.0
+  reasoning: Bursting or overflowing of water tanks is an insured event (B.12). Pay Rs 2,25,000.
+  clause_ids:
+  - B.12
+  escalate: false
+  triggers: []
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt

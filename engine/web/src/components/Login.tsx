@@ -50,8 +50,8 @@ export default function Login({ onSignIn }: { onSignIn: () => void }) {
         <p className="login__tag">A claims file, worked with the rulebook open.</p>
         <p className="login__sub">Review supported practice claims, inspect the policy citations and deadline calculations, then record an adjuster’s decision.</p>
         <ul className="login__proof">
-          <li>Texas &amp; Florida deadline rules</li>
-          <li>Texas FAIR Plan coverage map</li>
+          <li>Texas &amp; Florida deadline rules · IRDAI timelines for India</li>
+          <li>Texas FAIR Plan and Bharat Griha Raksha coverage maps</li>
           <li>Human decision and audit trail</li>
         </ul>
       </aside>

@@ -1,0 +1,9 @@
+ESTIMATE OF LOSS - Claim GR-NOREC-101
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Replace wind-damaged shingles, 12 squares                      7,200.00   1,728.00   5,472.00
+A - Dwelling          Replace blown-out soffit panels                                  900.00     180.00     720.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

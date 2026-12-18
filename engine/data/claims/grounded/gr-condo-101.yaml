@@ -1,0 +1,52 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-CONDO-101
+state: TX
+line: homeowners
+peril: fire
+summary: 'A kitchen fire in a Dallas condo: cabinets and counters (the owner''s) and contents.'
+location: {county: Dallas, state: TX}
+documents_dir: gr-condo-101
+as_of: '2024-11-19'
+facts:
+  date_of_loss: '2024-11-12'
+  cause: fire
+  damaged: [personal_property, unit_improvements]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-condo-2025-03
+  effective: '2023-11-01'
+  limits: {personal_property: 40000, dwelling: 20000}
+  settlement: {personal_property: acv, dwelling: rc_holdback}
+  deductibles:
+    wind_hail: {amount: 1000}
+    all_other: {amount: 1000}
+estimate:
+- coverage: dwelling
+  item: Kitchen cabinets and countertop (unit owner's)
+  rcv: 9800
+  depreciation: {age: 8, life: 25}
+- coverage: personal_property
+  item: Small appliances and cookware
+  rcv: 1600
+  depreciation: {age: 4, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2024-11-13', acknowledged: '2024-11-16'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 6624.0
+  amount_full: 9760.0
+  deductible: all_other
+  reasoning: Fire is covered. The unit's own cabinets and counters are alterations and fixtures (3.a),
+    paid at replacement cost after repair, ACV until then; contents at ACV. Less $1,000.
+  clause_ids: [I.perils.1]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [TFPA Condominium Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

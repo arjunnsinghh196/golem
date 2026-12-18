@@ -1,0 +1,9 @@
+ESTIMATE OF LOSS - Claim GR-HAIL-102
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Remove and replace 3-tab shingles, 26 squares                 14,300.00   6,864.00   7,436.00
+A - Dwelling          Replace hail-split wood siding, south elevation                3,800.00   1,520.00   2,280.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

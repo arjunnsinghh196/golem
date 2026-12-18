@@ -1,0 +1,53 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-106
+state: TX
+line: homeowners
+peril: hail
+summary: Four-inch hail in Coupland wrecked patio furniture and a grill. HO-803.
+location: {county: Williamson, state: TX}
+documents_dir: gr-hail-106
+as_of: '2024-06-06'
+facts:
+  date_of_loss: '2024-05-30'
+  cause: hail
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 180000, personal_property: 72000}
+  settlement: {dwelling: acv, personal_property: rc_holdback}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-803]
+estimate:
+- coverage: personal_property
+  item: Outdoor dining set, aluminium, 7 pieces
+  rcv: 2400
+  depreciation: {age: 4, life: 10}
+- coverage: personal_property
+  item: Gas grill, stainless
+  rcv: 1100
+  depreciation: {age: 3, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-31', acknowledged: '2024-06-03'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 410.0
+  amount_full: 1700.0
+  deductible: wind_hail
+  reasoning: 'Hail is covered for personal property too. HO-803: replacement cost is $3,500, over $1,500,
+    so actual cash value now and the rest when replaced. The $1,800 deductible comes off.'
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1182825, TFPA endorsement HO-803]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

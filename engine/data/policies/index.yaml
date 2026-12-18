@@ -21,3 +21,69 @@
   known_issues:
     - Section I Conditions 13 (Mortgage Clause) and Section I and II Conditions 5 (Cancellation)
       extract out of order because of the two-column layout. The coverage walk doesn't use them.
+
+- id: tfpa-tenant-2025-04
+  state: TX
+  issuer: Texas FAIR Plan Association
+  title: TFPA Tenant Policy
+  edition: 2025-04-07
+  kind: named_perils
+  url: https://www.texasfairplan.org/wp-content/uploads/TFPA-Tenant-Policy-Copy-04.7.25.pdf
+  sha256: 76f28e951a0ad5fb714b47da1cbbafb1264ecbbd607bac8cccc9182c9491de8e
+  downloaded: 2026-12-18
+  why: >
+    Renters' contents cover from the insurer of last resort. Coverage B only, one deductible, and
+    no vacancy exclusion. Public specimen.
+
+- id: tfpa-condo-2025-03
+  state: TX
+  issuer: Texas FAIR Plan Association
+  title: TFPA Condominium Policy
+  edition: 2025-03-19
+  kind: named_perils
+  url: https://www.texasfairplan.org/wp-content/uploads/TFPA-Condominium-Policy-Copy-03.19.25.pdf
+  sha256: e4269d16ef56ca9a796a01888efe5cb0adce9d13578d32ac49a06133bad46a64
+  downloaded: 2026-12-18
+  why: >
+    Condominium unit owners: contents at actual cash value, the unit's own alterations, fixtures
+    and additions at replacement cost. Public specimen.
+  known_issues:
+    - Section I Conditions 4 (Loss Settlement) and 7 (Appraisal) extract interleaved because of the
+      two-column layout. The map cites only the clauses that extract cleanly.
+
+# Endorsements. The coverage rules for each are in golem/rules/endorsements/<id>.yaml with the
+# endorsement's own words; the PDF is kept to check those words (tests/test_endorsements.py).
+- {id: tfpa-ho-140, kind: endorsement, endorsement: ho-140, state: TX, issuer: Texas FAIR Plan Association, title: HO-140 Windstorm and Hail Exclusion Agreement, edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-140-Edition-Date-2-1-2017-1.pdf, sha256: f75add7a3b74b1e2de74e19d2919e36f58b30a84ce356d748f875791fb44ec2a, downloaded: 2026-12-18}
+- {id: tfpa-ho-400, kind: endorsement, endorsement: ho-400, state: TX, issuer: Texas FAIR Plan Association, title: HO-400 Sudden and Accidental Discharge of Water or Steam (Homeowners), edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-400-Edition-Daet-2-1-2017-1.pdf, sha256: 4da203cbc171f0ddce92bde09acd4e98b502fa3f0fb87e653064b5c0b6538572, downloaded: 2026-12-18}
+- {id: tfpa-ho-401, kind: endorsement, endorsement: ho-401, state: TX, issuer: Texas FAIR Plan Association, title: HO-401 Sudden and Accidental Discharge of Water or Steam (Tenant and Condominium), edition: 2018-06-01, url: https://www.texasfairplan.org/wp-content/uploads/TFPA-Endorsement-HO-401-June-1-2018-Edition-Specimen-Copy.pdf.pdf, sha256: aed1b11874885e7106091df0997b071a14a39ed951681d9ca6b8466d57593521, downloaded: 2026-12-18}
+- {id: tfpa-ho-802, kind: endorsement, endorsement: ho-802, state: TX, issuer: Texas FAIR Plan Association, title: HO-802 Replacement Cost Coverage A (Dwelling), edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-802-Edition-Date-2-1-2017-1.pdf, sha256: 442633cdad3cca73e33aaa68caf037183521a2b3038f3d6272a8e3e736c891d4, downloaded: 2026-12-18}
+- {id: tfpa-ho-803, kind: endorsement, endorsement: ho-803, state: TX, issuer: Texas FAIR Plan Association, title: HO-803 Replacement Cost for Personal Property, edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-803-Edition-Date-2-1-2017-1.pdf, sha256: a900f0f8f13ac41aa807ebaaa70fd3a8b6ad82b2c5a337ad4501523a00b23bcb, downloaded: 2026-12-18}
+- {id: tfpa-ho-804, kind: endorsement, endorsement: ho-804, state: TX, issuer: Texas FAIR Plan Association, title: HO-804 Replacement Cost Coverage A (Dwelling) Except Roof Coverings, edition: 2017-02-01, url: https://www.texasfairplan.org/wp-content/uploads/Endorsement-HO-804-Edition-Date-2-1-2017-1.pdf, sha256: 8c84f12f485fb95d76c6e2e7cccd6d7978923684273dd59a2813d3d549888c0d, downloaded: 2026-12-18}
+
+# --- India --------------------------------------------------------------------------------
+# IRDAI's standard home product (Bharat Griha Raksha, from 1 April 2021). Every general insurer
+# files its own copy under its own UIN; the cover is the same by regulation. Golem cites New
+# India Assurance's wording, the largest public-sector insurer's.
+- id: nia-bgr-2021
+  state: IN
+  issuer: The New India Assurance Company Limited
+  title: New India Bharat Griha Raksha Policy (standard policy wording)
+  edition: UIN IRDAN190RP0010V02202021
+  kind: named_perils
+  parser: bgr
+  strip:
+    - "^THE NEW INDIA ASSURANCE COMPANY LIMITED$"
+    - "^87, M\\.G\\. Road"
+    - "^New India Bharat Griha Raksha Policy$"
+    - "^\\d{1,3}$"
+  url: https://newindia.co.in/assets/docs/know-more/fire/new-india-bharat-griha-raksha-policy/Policy%20Wording.pdf
+  sha256: 18e43c78f8a7dd7888217e7315189638e29351280ac961d9427d1691b60f1892
+  downloaded: 2026-12-18
+  why: >
+    The standard home policy every Indian general insurer must offer. Named perils, flood and
+    earthquake included; no deductible; building at reinstatement (repair cost, no depreciation);
+    underinsurance waived (Clause I).
+  known_issues: >
+    The perils table (Clause B) is two columns, Covered and Not covered; in rows 6 and 14 the
+    extracted words of the two columns interleave. The addresses are right; the quotes there read
+    out of order.

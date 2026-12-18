@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-TEN-104
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Montgomery County, Texas, within 3 days of 2024-01-24
+
+NOAA event 1160154: Flood, Montgomery County
+  Began 2024-01-24 13:00 local; ended 2024-01-24 23:00
+  NOAA narrative: Flooding along the San Jacinto River resulted in extensive flooding in the McDade Estates neighborhood. Eleven adults, one infant, five dogs, and a horse were all rescued from the floodwaters. Approximately 50 homes were flooded as a …
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

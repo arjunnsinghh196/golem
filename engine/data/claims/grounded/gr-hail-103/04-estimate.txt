@@ -1,0 +1,11 @@
+ESTIMATE OF LOSS - Claim GR-HAIL-103
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Remove and replace architectural shingles and felt, 34 squa   20,400.00   6,800.00  13,600.00
+                        (roof covering)
+A - Dwelling          Replace hail-dented garage door                                2,600.00   1,300.00   1,300.00
+A - Dwelling          Replace dented window wraps, 12 openings                       1,500.00     600.00     900.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

@@ -1,0 +1,68 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-110
+state: IN
+line: home
+peril: flood
+summary: 'Michaung flood in Mudichur: a large loss above the building sum insured.'
+location:
+  country: India
+  state: Tamil Nadu
+  district: Chengalpattu
+documents_dir: in-flood-110
+as_of: '2024-01-10'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - dwelling
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 1000000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Structural repairs, flooring, doors, wiring and plaster, whole ground floor
+  rcv: 1240000
+events:
+  notice_received: '2023-12-06'
+  surveyor_appointed: '2023-12-07'
+  survey_report_received: '2023-12-20'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 1000000.0
+  reasoning: Flood is covered (B.5). The repair cost of Rs 12,40,000 is above the Rs 10,00,000 building sum insured,
+    which is the most the policy pays (C.5.c). Rs 10,00,000 is over the handler's Rs 5 lakh authority, so a senior
+    signs it.
+  clause_ids:
+  - B.5
+  escalate: true
+  triggers:
+  - over_authority
+grounded_in:
+- IMD record IMD-2023-MICHAUNG-CGL-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

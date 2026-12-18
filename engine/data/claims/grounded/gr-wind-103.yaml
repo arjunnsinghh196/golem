@@ -1,0 +1,54 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-WIND-103
+state: TX
+line: homeowners
+peril: wind
+summary: Kaufman County winds blew part of a roof off near Tarleton Rd. HO-804, roof at ACV.
+location: {county: Kaufman, state: TX}
+documents_dir: gr-wind-103
+as_of: '2024-05-31'
+facts:
+  date_of_loss: '2024-05-24'
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 200000, personal_property: 80000}
+  settlement: {dwelling: rc_holdback, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-804]
+estimate:
+- coverage: dwelling
+  item: Re-deck and re-roof, wind-stripped slope, 14 squares
+  rcv: 9800
+  depreciation: {age: 16, life: 30}
+  roof_covering: true
+- coverage: dwelling
+  item: Replace torn soffit and fascia
+  rcv: 1600
+  depreciation: {age: 16, life: 30}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-25', acknowledged: '2024-05-28'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 3320.0
+  amount_full: 4173.33
+  deductible: wind_hail
+  reasoning: Covered windstorm. Roof covering at ACV under HO-804; soffit and fascia at replacement cost
+    after repair. ACV less the $2,000 deductible now.
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [NOAA event 1185620, TFPA endorsement HO-804]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

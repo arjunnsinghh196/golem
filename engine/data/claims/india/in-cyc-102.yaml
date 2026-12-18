@@ -1,0 +1,71 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-CYC-102
+state: IN
+line: home
+peril: cyclone
+summary: At Michaung's landfall near Bapatla a coconut palm fell on a house.
+location:
+  country: India
+  state: Andhra Pradesh
+  district: Bapatla
+documents_dir: in-cyc-102
+as_of: '2024-01-02'
+facts:
+  date_of_loss: '2023-12-05'
+  cause: cyclone
+  damaged:
+  - dwelling
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 2000000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Rebuild front verandah roof and parapet
+  rcv: 88000
+- coverage: dwelling
+  item: Remove fallen palm and debris
+  rcv: 2500
+  special_limit: debris_removal
+events:
+  notice_received: '2023-12-07'
+  surveyor_appointed: '2023-12-08'
+  survey_report_received: '2023-12-16'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 89760.0
+  reasoning: The cyclone crossed the coast near Bapatla on 5 December (B.5). Debris removal is within 2% of the
+    Rs 88,000 claim, Rs 1,760; the rest is not paid (C.5.f.ii). Pay Rs 89,760.
+  clause_ids:
+  - B.5
+  - C.5.f.ii
+  escalate: false
+  triggers: []
+grounded_in:
+- IMD record IMD-2023-MICHAUNG-BPT-W
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

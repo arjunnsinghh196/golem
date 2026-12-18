@@ -23,6 +23,7 @@ from pathlib import Path
 
 import yaml
 
+from golem import endorsements as endorse
 from golem.cli import cli_entry
 from golem.errors import DataError
 from golem.ingest import policy as forms
@@ -34,6 +35,10 @@ CAUSES = {
     "vandalism", "riot", "theft", "plumbing_leak", "appliance_leak", "freezing", "sewer_backup",
     "roof_wear", "foundation_settling", "flood", "surface_water", "storm_surge", "power_surge",
     "government_order",
+    # Perils and causes of the Indian standard home policy (Bharat Griha Raksha) and its kind.
+    "earthquake", "landslide", "subsidence", "tsunami", "cyclone", "forest_fire", "impact", "sonic_boom",
+    "missile_testing", "terrorism", "water_tank_overflow", "sprinkler_leak", "short_circuit",
+    "seepage", "mysterious_disappearance", "war", "nuclear", "pollution",
 }
 
 QUESTIONS = {
@@ -82,6 +87,9 @@ class Walk:
     duties: list[Step] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     senior: list[tuple[str, str]] = field(default_factory=list)   # (clause, why) a senior must decide
+    endorsements: list[str] = field(default_factory=list)          # endorsement ids applied
+    peril_id: str = ""
+    peril_rules: dict = field(default_factory=dict)   # peril-level payout rules (aggregate limit, item rules)
 
 
 def load_map(form_id: str) -> dict:
@@ -98,10 +106,14 @@ def map_clauses(m: dict) -> set[str]:
         out.add(m["exclusions_intro"])
     if m.get("sudden_and_accidental"):
         out.add(m["sudden_and_accidental"])
-    out |= set(m["property"].values()) | set(m["deductibles"].values())
+    out |= set(m["property"].values()) | set((m.get("deductibles") or {}).values())
+    out |= {d["clause"] for d in (m.get("default_limits") or {}).values()}
     for p in m["perils"]:
         out.add(p["clause"])
         out |= {n["clause"] for n in p.get("not_covered", [])}
+        if p.get("aggregate_limit"):
+            out.add(p["aggregate_limit"]["clause"])
+        out |= {r["clause"] for r in (p.get("item_rules") or {}).values()}
     for v in m.get("no_peril", {}).values():
         out |= set(v["clauses"])
     for e in m.get("exclusions", []):
@@ -140,7 +152,8 @@ def _about(when: dict, cause: str, facts: dict) -> bool:
     return any(k in facts for k in when if k != "cause")
 
 
-def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = None) -> Walk:
+def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = None,
+         endorsements=()) -> Walk:
     m = load_map(form_id)
     if clauses is None:
         clauses = forms.load(form_id)
@@ -148,8 +161,20 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
     if clauses is None:
         w.warnings.append(f"Form text not on this machine, so no quotes. "
                           f"Run: python -m golem.ingest.policy fetch {form_id}")
+    end_text: dict[str, str] = {}
+    if endorsements:
+        m = endorse.apply(m, endorsements, form_id)
+        end_text = endorse.clauses(endorsements, form_id)
+        w.endorsements = list(m["endorsements"])
+    asks = {**QUESTIONS, **(m.get("questions") or {})}
+
+    def ask(f: str) -> str:
+        return asks.get(f, f"What is {f}?")
 
     def quote(addr: str) -> str:
+        if addr in end_text:
+            t = end_text[addr]
+            return t if len(t) <= 320 else t[:319].rsplit(" ", 1)[0] + " …"
         c = (clauses or {}).get(addr)
         return c.quote() if c else ""
 
@@ -178,7 +203,7 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
     # 2. Sudden and accidental
     if m.get("sudden_and_accidental"):
         sudden = facts.get("sudden")
-        if cause in ("roof_wear", "foundation_settling"):
+        if cause in ("roof_wear", "foundation_settling", "seepage"):
             sudden = False
         if sudden is False:
             step("Was the loss sudden and accidental?", "No: it developed over time.",
@@ -215,6 +240,8 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
 
     step(f"Is {cause.replace('_', ' ')} a covered peril?", f"Yes: {peril['name']}.", peril["clause"])
     w.peril = peril["name"]
+    w.peril_id = peril["id"]
+    w.peril_rules = {k: peril[k] for k in ("aggregate_limit", "item_rules") if peril.get(k)}
     for carve in peril.get("not_covered", []):
         hit, missing = matches(carve["when"], facts)
         if hit:
@@ -222,9 +249,12 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
             w.verdict = "not_covered"
         elif hit is False and _about(carve["when"], cause, facts):
             step("Does the peril itself leave this loss out?", "No. " + carve["why"], carve["clause"])
+        elif hit is None and carve.get("confirm"):
+            # A rare carve-out the map marks as a check before paying, not a blocking question.
+            w.confirm += [ask(f) for f in missing if ask(f) not in w.confirm]
         elif hit is None:
             step("Does the peril itself leave this loss out?", "Depends: " + carve["why"], carve["clause"], "unknown")
-            w.questions += [QUESTIONS.get(f, f"What is {f}?") for f in missing]
+            w.questions += [ask(f) for f in missing]
     if w.verdict == "not_covered":
         return _finish(w, m, peril, facts, quote)
 
@@ -239,7 +269,7 @@ def walk(facts: dict, form_id: str, claim_id: str = "", clauses: dict | None = N
                 w.senior.append((ex["clause"], " ".join(str(ex["senior"]).split())))
             break
         if hit is None:
-            w.confirm += [QUESTIONS.get(f, f"What is {f}?") for f in missing if QUESTIONS.get(f) not in w.confirm]
+            w.confirm += [ask(f) for f in missing if ask(f) not in w.confirm]
     if excluded:
         w.verdict = "not_covered"
         _give_back(w, excluded, facts, step)
@@ -268,12 +298,18 @@ def _finish(w: Walk, m: dict, peril: dict | None, facts: dict, quote) -> Walk:
             hit, _ = matches(lim["when"], facts)
             if hit:
                 w.limits.append(f"{lim['effect']} ({lim['clause']})")
+        agg = (peril or {}).get("aggregate_limit")
+        if agg:
+            w.limits.append(f"This peril pays at most ${agg['amount']:,} in the policy period, less any "
+                            f"earlier payment for it ({agg['clause']})")
         ded = (peril or {}).get("deductible", "all_other")
         if w.verdict == "partly_covered":
             ded = "all_other"   # the ensuing fire, smoke, explosion or theft
-        w.deductible = m["deductibles"][ded]
+        w.deductible = (m.get("deductibles") or {}).get(ded, "")
         s = m["settlement"]
         w.settlement = f"{s['note']} ({s['clause']})"
+        for e in m.get("endorsement_settlement", []):
+            w.settlement += f" {e}"
         w.duties = [Step("Duty", d["what"], d["clause"], quote(d["clause"])) for d in m.get("duties", [])]
     # Questions first; a decided "not covered" doesn't need them.
     if w.verdict == "not_covered":
@@ -285,7 +321,8 @@ def _finish(w: Walk, m: dict, peril: dict | None, facts: dict, quote) -> Walk:
 
 def render(w: Walk) -> str:
     mark = {"ok": "+", "fails": "x", "unknown": "?", "note": " "}
-    out = [f"Claim {w.claim_id} | coverage walk on {w.form}", "",
+    on = w.form + (f" with endorsements {', '.join(e.upper() for e in w.endorsements)}" if w.endorsements else "")
+    out = [f"Claim {w.claim_id} | coverage walk on {on}", "",
            f"Verdict: {VERDICTS[w.verdict]}" + (f" (peril: {w.peril})" if w.peril else ""), ""]
     for s in w.steps:
         out.append(f" [{mark[s.outcome]}] {s.question}")
@@ -298,8 +335,8 @@ def render(w: Walk) -> str:
         out += ["", "Confirm before paying:"] + [f"  - {q}" for q in w.confirm]
     if w.limits:
         out += ["", "Limits:"] + [f"  - {x}" for x in w.limits]
-    if w.deductible:
-        out += ["", f"Deductible: {w.deductible}", f"Settlement: {w.settlement}"]
+    if w.settlement:
+        out += ["", f"Deductible: {w.deductible or 'none in this form'}", f"Settlement: {w.settlement}"]
     if w.duties:
         out += ["", "Duties to check:"] + [f"  - {d.answer} [{d.clause}]" for d in w.duties]
     if w.warnings:
@@ -322,7 +359,8 @@ def walk_claim(claim: dict, *, documents: dict[str, str] | None = None, client=N
         from golem.reason.facts import extract
         extraction = extract(documents, client, provider)
         facts = {**extraction.values(), **{k: v for k, v in facts.items() if v is not None}}
-    return walk(facts, form, claim.get("id", "")), extraction
+    ends = (claim.get("policy") or {}).get("endorsements") or ()
+    return walk(facts, form, claim.get("id", ""), endorsements=ends), extraction
 
 
 def walk_claim_file(path: str | Path, from_documents: bool = False, client=None, provider: str | None = None):

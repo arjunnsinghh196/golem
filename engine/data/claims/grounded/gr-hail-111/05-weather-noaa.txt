@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-111
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Webb County, Texas, within 3 days of 2024-04-09
+
+NOAA event 1172119: Hail, 1.75 in. hail, Webb County
+  Began 2024-04-09 21:30 local; ended 2024-04-09 21:30
+  NOAA narrative: Golf ball sized hail reported by Cactus Jack Ranch resident, damage reported to vehicles and roofs.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

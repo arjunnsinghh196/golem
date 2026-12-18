@@ -1,0 +1,57 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-104
+state: TX
+line: homeowners
+peril: hail
+summary: Tennis-ball hail in north-west San Antonio. HO-802, but the house is insured for less than 80%
+  of its replacement cost.
+location: {county: Bexar, state: TX}
+documents_dir: gr-hail-104
+as_of: '2024-03-28'
+facts:
+  date_of_loss: '2024-03-21'
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: rc_holdback, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-802]
+  dwelling_replacement_cost: 250000
+estimate:
+- coverage: dwelling
+  item: Remove and replace laminated shingles, 30 squares
+  rcv: 18000
+  depreciation: {age: 9, life: 30}
+- coverage: dwelling
+  item: Replace hail-damaged skylight
+  rcv: 2000
+  depreciation: {age: 9, life: 20}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-03-22', acknowledged: '2024-03-25'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 12200.0
+  amount_full: 13500.0
+  deductible: wind_hail
+  reasoning: 'Covered hail. HO-802 4.b(2): Coverage A of $150,000 is under 80% of the $250,000 replacement
+    cost ($200,000), so only 150,000/200,000 = 75% of the replacement cost is paid ($15,000 of $20,000).
+    ACV now, never more than that share; the rest of the share after the work.'
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: [Paying full replacement cost on an underinsured house., Applying the 80% share to the actual
+      cash value payment.]
+grounded_in: [NOAA event 1164357, 'TFPA endorsement HO-802, 4.b(2)']
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

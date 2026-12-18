@@ -1,0 +1,9 @@
+ESTIMATE OF LOSS - Claim GR-TEN-106
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+B - Pers. Prop.       Clothing and laundry baskets                                     900.00     337.50     562.50
+B - Pers. Prop.       Area rug and side table                                          700.00     233.33     466.67
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

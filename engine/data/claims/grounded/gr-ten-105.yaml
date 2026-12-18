@@ -1,0 +1,40 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-TEN-105
+state: TX
+line: homeowners
+peril: power_surge
+summary: A power surge fried a renter's television and router.
+location: {county: Bexar, state: TX}
+documents_dir: gr-ten-105
+as_of: '2024-06-21'
+facts:
+  date_of_loss: '2024-06-14'
+  cause: power_surge
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-tenant-2025-04
+  effective: '2023-11-01'
+  limits: {personal_property: 20000}
+  settlement: {personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 250}
+    all_other: {amount: 250}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2024-06-15', acknowledged: '2024-06-18'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: Fire and Lightning does not cover damage to electrical appliances caused by electricity other
+    than lightning (I.perils.1). No lightning was reported. Deny.
+  clause_ids: [I.perils.1]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [TFPA Tenant Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

@@ -1,0 +1,7 @@
+WEATHER: INDIA METEOROLOGICAL DEPARTMENT RECORDS
+
+Cyclone, 130 kmph, Devbhumi Dwarka district, 2023-06-15T12:00 to 2023-06-16T06:00 (record IMD-2023-BIPARJOY-DWK-W)
+  Extremely Severe Cyclonic Storm Biparjoy. Dwarka reported 130 kmph at landfall.
+  Source: IMD, Mausam 75(3), July 2024, p. 627
+
+A district-wide record: it shows the event, not that this house was damaged.

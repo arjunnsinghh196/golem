@@ -2,16 +2,16 @@ import type { ReactNode } from 'react'
 import type { Coverage, Deadline, Escalation, Extraction, Payout, WorkFile } from '../types'
 import { factValue, longDate, money } from '../format'
 import Citation from './Citation'
-import { DecisionChip } from './chips'
+import { DECISION_LABEL } from './chips'
 import DecisionPanel from './DecisionPanel'
 import LettersPanel from './LettersPanel'
 import UploadPanel from './UploadPanel'
 
 const OUTCOME_MARK: Record<string, string> = { ok: '✓', fails: '✕', unknown: '?', note: '·' }
 
-function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: ReactNode }) {
+function Section({ title, subtitle, children, id }: { title: string; subtitle?: string; children: ReactNode; id?: string }) {
   return (
-    <section className="section">
+    <section className="section" id={id}>
       <header className="section__head">
         <h3>{title}</h3>
         {subtitle && <span className="section__subtitle">{subtitle}</span>}
@@ -232,31 +232,190 @@ function PayoutTable({ p }: { p: Payout }) {
   )
 }
 
+// ---- The summary cards: the file at a glance, as a reader would want it --------------------------
+
+const VERDICT_PILL: Record<string, string> = {
+  covered: 'Covered', partly_covered: 'Partly covered', not_covered: 'Not covered', need_facts: 'Facts missing',
+}
+
+const PATH_LABEL: Record<string, string> = {
+  pay: 'Pay covered loss', pay_in_part: 'Pay the covered part', deny: 'Deny, citing the clause',
+  reserve_rights: 'Reserve rights', need_more_info: 'Get the missing facts',
+}
+
+const strip = (s: string) => s.replace(/^(Yes|No|Depends)[:.]?\s*/, '')
+const sentence = (s: string) => {
+  const t = s.trim()
+  return t && !/[.!?]$/.test(t) ? `${t}.` : t
+}
+
+// The coverage story in two lines: what decided it, and the clause it rests on.
+function coverageStory(c: Coverage, label?: string): { head: string; body: string; clause: string } {
+  const failing = c.steps.find((st) => st.outcome === 'fails')
+  const peril = c.steps.find((st) => /covered peril\?$/.test(st.question) && st.outcome === 'ok')
+  const carve = c.steps.filter((st) => st.question.startsWith('Does the peril itself') && st.outcome === 'ok').pop()
+  // A long listed-peril name ("Storm, cyclone, tempest, ...") reads better as the claim's own label.
+  const full = c.peril ? c.peril.replace(/\s*\([^)]*\)\s*$/, '') : ''
+  const perilName = full.length > 32 && label ? label : full
+  switch (c.verdict) {
+    case 'covered':
+      return {
+        head: perilName ? `Covered as ${perilName.toLowerCase()}.` : 'Covered.',
+        body: carve ? sentence(strip(carve.answer))
+          : `${full ? `${full} is an insured peril` : 'It is a covered peril'}, and no exclusion applies on the facts given.`,
+        clause: carve?.clause ?? peril?.clause ?? '',
+      }
+    case 'partly_covered':
+      return { head: 'Partly covered.', body: sentence(strip(failing?.answer ?? '')), clause: failing?.clause ?? '' }
+    case 'not_covered':
+      return { head: 'Not covered.', body: sentence(strip(failing?.answer ?? '')), clause: failing?.clause ?? '' }
+    default:
+      return {
+        head: 'Facts are missing before a decision.',
+        body: c.questions[0] ?? 'Answer the open questions below.',
+        clause: c.steps.find((st) => st.outcome === 'unknown')?.clause ?? '',
+      }
+  }
+}
+
+function FactsCard({ wf }: { wf: WorkFile }) {
+  const n = wf.card?.notice
+  const read = wf.facts?.facts.find((f) => f.quote)
+  return (
+    <section className="card card--facts">
+      <h3 className="card__label">File facts</h3>
+      {read ? (
+        <>
+          <blockquote className="card__quote">“{read.quote}”</blockquote>
+          <p className="card__check"><span className="tick" aria-hidden>✓</span>Quote checked in {read.document}</p>
+        </>
+      ) : n ? (
+        <>
+          <blockquote className="card__quote">“{n.text}”</blockquote>
+          <p className="card__check">
+            <span className="tick" aria-hidden>✓</span>
+            {n.source ? `Quoted from the ${n.label}` : `As reported in ${n.label}`}
+          </p>
+        </>
+      ) : (
+        <p className="muted">{wf.summary}</p>
+      )}
+    </section>
+  )
+}
+
+function DeadlinePayoutCard({ wf }: { wf: WorkFile }) {
+  const live = wf.deadlines.filter((d) => d.due && d.status !== 'not_applicable')
+  const blown = live.find((d) => d.status === 'missed' || d.status === 'overdue')
+  const next = live.filter((d) => d.status === 'open').sort((a, b) => (a.due! < b.due! ? -1 : 1))[0]
+  const p = wf.payout
+  const ded = p ? Number(p.deductible) : 0
+  return (
+    <section className="card card--numbers">
+      <h3 className="card__label">Deadlines &amp; payout</h3>
+      {blown ? (
+        <div className="figure">
+          <span className="figure__label">Deadline missed</span>
+          <span className="figure__value figure__value--terra">{longDate(blown.due)}</span>
+          <span className="figure__note">{blown.title} · {blown.late_by} day(s) late</span>
+        </div>
+      ) : next ? (
+        <div className="figure">
+          <span className="figure__label">Next handling date</span>
+          <span className="figure__value">{longDate(next.due)}</span>
+          <span className="figure__note">{next.title}</span>
+        </div>
+      ) : (
+        <div className="figure">
+          <span className="figure__label">Deadlines</span>
+          <span className="figure__value">{live.length ? 'All met' : 'None running'}</span>
+          <span className="figure__note">{live.length ? `${live.length} deadline(s) on this file` : 'Waiting for the next event'}</span>
+        </div>
+      )}
+      <div className="figure">
+        <span className="figure__label">Payable now</span>
+        <span className="figure__value">{p ? money(p.net_now) : '—'}</span>
+        <span className="figure__note">
+          {!p ? 'No estimate on file yet'
+            : ded > 0 ? `After ${money(p.deductible)} deductible`
+              : 'No deductible taken'}
+          {wf.money?.rate ? ` · converted from rupees at ₹${wf.money.rate} = $1` : ''}
+        </span>
+      </div>
+    </section>
+  )
+}
+
+function CoverageCard({ wf }: { wf: WorkFile }) {
+  const c = wf.coverage
+  const rec = wf.recommendation
+  if (!c) {
+    return (
+      <section className="card card--walk">
+        <h3 className="card__label">Coverage walk</h3>
+        <p className="card__head">No coverage map for this form yet.</p>
+        <p className="card__body">Deadlines and payout still run; coverage is decided by hand.</p>
+      </section>
+    )
+  }
+  const story = coverageStory(c, wf.card?.peril_label)
+  return (
+    <section className="card card--walk">
+      <h3 className="card__label">Coverage walk</h3>
+      <p className="card__head">{story.head}</p>
+      {story.body && <p className="card__body">{story.body}</p>}
+      {story.clause && <a className="clausechip" href="#walk">{story.clause} <span aria-hidden>↗</span></a>}
+      {rec.decision && (
+        <div className="path">
+          <div>
+            <span className="path__label">Recommended path</span>
+            <span className="path__name">{PATH_LABEL[rec.decision] ?? DECISION_LABEL[rec.decision] ?? rec.decision}</span>
+          </div>
+          {rec.amount && rec.decision !== 'deny' && <span className="path__amount">{money(rec.amount)} net now</span>}
+        </div>
+      )}
+      <p className="card__fine">
+        {wf.escalation?.level === 'escalate' ? 'A senior must decide this file: see why below.'
+          : wf.escalation?.level === 'review' ? 'A senior should review this file: see why below.'
+            : 'The adjuster reviews the clauses and records the final decision.'}
+      </p>
+    </section>
+  )
+}
+
 interface WorksheetProps {
   wf: WorkFile
-  onBack: () => void
   onUpdate: (wf: WorkFile) => void
 }
 
-export default function Worksheet({ wf, onBack, onUpdate }: WorksheetProps) {
+export default function Worksheet({ wf, onUpdate }: WorksheetProps) {
   const v = wf.coverage?.verdict ?? ''
-  const rec = wf.recommendation.decision
+  const card = wf.card
   return (
     <article className="worksheet">
-      <button className="backlink" type="button" onClick={onBack}>← Claims queue</button>
-      <header className="worksheet__head">
+      <header className="claimhead">
         <div>
-          <h1>{wf.claim_id}</h1>
-          <p className="worksheet__meta">
-            {wf.state_name} · as of {longDate(wf.as_of)}
+          <p className="claimhead__eyebrow">
+            {card ? `${card.peril_label} · ${card.form_name || wf.state_name}` : wf.state_name}
           </p>
-          {wf.summary && <p className="worksheet__summary">{wf.summary}</p>}
+          <h1 className="claimhead__id">{wf.claim_id}</h1>
+          {wf.summary && <p className="claimhead__summary">{wf.summary}</p>}
         </div>
-        <div className="worksheet__verdict">
-          {wf.coverage && <span className={`verdict verdict--${v}`}>{wf.coverage.verdict_label}</span>}
-          {rec && <span className="rec">Recommends <DecisionChip decision={rec} /></span>}
+        <div className="claimhead__pills">
+          {v && <span className={`verdictpill verdictpill--${v}`}>{VERDICT_PILL[v] ?? wf.coverage?.verdict_label}</span>}
+          {wf.escalation?.level === 'escalate' && <span className="verdictpill verdictpill--escalate">Escalate</span>}
         </div>
       </header>
+
+      <div className="cards">
+        <div className="cards__col">
+          <FactsCard wf={wf} />
+          <DeadlinePayoutCard wf={wf} />
+        </div>
+        <CoverageCard wf={wf} />
+      </div>
+
+      <h2 className="fullfile">The full file <span>{wf.state_name} · as of {longDate(wf.as_of)}</span></h2>
 
       {wf.escalation && <EscalationBanner e={wf.escalation} />}
 
@@ -274,7 +433,7 @@ export default function Worksheet({ wf, onBack, onUpdate }: WorksheetProps) {
       )}
 
       {wf.coverage && (
-        <Section title="Coverage" subtitle={`walk on ${wf.coverage.form}`}>
+        <Section title="Coverage" subtitle={`walk on ${wf.coverage.form}`} id="walk">
           <CoverageWalk c={wf.coverage} />
         </Section>
       )}
@@ -287,6 +446,7 @@ export default function Worksheet({ wf, onBack, onUpdate }: WorksheetProps) {
 
       {wf.payout && (
         <Section title="Payout">
+          {wf.money?.rate && <p className="money-note">{wf.money.note}</p>}
           <PayoutTable p={wf.payout} />
         </Section>
       )}

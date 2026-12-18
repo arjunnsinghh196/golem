@@ -26,7 +26,9 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from golem import deadlines as dl
+    from golem import irdai, tppca
     from golem import payout as po
+    from golem import weather as wx
     from golem.reason.coverage import Walk
     from golem.reason.facts import Extraction
     from golem.workfile import WorkFile
@@ -71,7 +73,8 @@ def _dedupe(seq):
 
 def assess(walk: Walk | None = None, extraction: Extraction | None = None,
            deadlines: list[dl.Deadline] | None = None, settlement: po.Settlement | None = None,
-           authority: float | None = None) -> Escalation:
+           authority: float | None = None, weather: wx.WeatherCheck | None = None,
+           exposure: tppca.Exposure | irdai.Exposure | None = None) -> Escalation:
     """Weigh the signals from a worked file into one escalation call. Every argument is optional,
     so the same logic serves the eval (which has only a Walk) and the full worksheet."""
     e = Escalation()
@@ -133,13 +136,25 @@ def assess(walk: Walk | None = None, extraction: Extraction | None = None,
                 f"The amount payable now (${settlement.net_now:,}) is over the handler's "
                 f"authority (${authority:,.0f}).", []))
 
+    if exposure is not None and exposure.exposed:
+        from golem import irdai as _irdai  # noqa: PLC0415
+        from golem import tppca as _tppca  # noqa: PLC0415
+        detail = exposure.summary() if isinstance(exposure, _irdai.Exposure) else _tppca.summary(exposure)
+        e.triggers.append(Trigger("statutory_interest", MUST, detail, list(exposure.cites)))
+
+    if weather is not None and weather.status == "no_record" and not (walk and walk.verdict == "not_covered"):
+        e.triggers.append(Trigger(
+            "weather_unconfirmed", SHOULD,
+            f"{weather.source} has no {weather.cause} report for {weather.area} within {weather.window_days} "
+            f"days of the loss; get a weather report for the address before paying.", []))
+
     return e
 
 
 def from_workfile(wf: WorkFile, authority: float | None = None) -> Escalation:
     """Assess a finished worksheet."""
     return assess(walk=wf.walk, extraction=wf.extraction, deadlines=wf.deadlines,
-                  settlement=wf.settlement, authority=authority)
+                  settlement=wf.settlement, authority=authority, weather=wf.weather, exposure=wf.exposure)
 
 
 def triage_lines(e: Escalation) -> list[str]:

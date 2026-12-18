@@ -1,0 +1,74 @@
+# Texas FAIR Plan Endorsement HO-401, Sudden and Accidental Discharge, Eruption, Overflow or Release
+# of Water or Steam (edition 1 Jun 2018), for the TFPA Tenant and Condominium Policies. Adds Peril 9.
+# Quotes are the endorsement's own words; tests check them against the downloaded text.
+
+id: ho-401
+title: Sudden and Accidental Discharge of Water or Steam
+issuer: Texas FAIR Plan Association
+edition: 2018-06-01
+applies_to: [tfpa-tenant-2025-04, tfpa-condo-2025-03]
+
+clauses:
+  HO-401.peril-9: >-
+    Sudden and Accidental Discharge, Eruption, Overflow or Release of Water or Steam from: a. within
+    any portion of any plumbing system that is above the surface of the ground and above and outside
+    the slab or foundation;
+  HO-401.peril-9.tear-out: >-
+    A loss from this Peril includes the reasonable cost of tearing out and replacing that part of
+    the dwelling structure, excluding a slab, foundation or foundation fill material, actually
+    necessary to repair or replace the system or appliance. But this does not include loss to the
+    system or appliance from which the water or steam escaped.
+  HO-401.peril-9.limit: >-
+    Our total LIMIT OF LIABILITY is $5,000 for any and all loss(es) caused by Peril 9 during the
+    policy period stated on the declarations page,
+  HO-401.excl-9.a: >-
+    water or waterborne material which backs up through sewers or drains or which leaks or overflows
+    from sewers, drain lines, drains, a sump, a sump pump,
+  HO-401.excl-9.c: >-
+    constant, repeated or intermittent discharge, seepage, leakage, collection, overflow or release
+    of water or steam from any source,
+  HO-401.excl-9.f: >-
+    discharge, eruption, overflow or release of water or steam: i. From within any portion of a
+    plumbing or automatic fire protective sprinkler system that is either: (a) Below the surface of
+    the ground, or (b) Within or below the slab or foundation;
+  HO-401.excl-13.a: >-
+    rust, decay, wear and tear, deterioration or loss caused by any quality in property that causes
+    it to damage or destroy itself;
+  HO-401.excl-13.e: >-
+    freezing or thawing, unless you used reasonable care to: i. Maintain the heat in the building;
+    or ii. Shut off the water supply and drain the system or appliance of water while the residence
+    premises is vacant, unoccupied or being constructed.
+
+add_perils:
+  - id: water_discharge
+    name: Sudden and Accidental Discharge of Water or Steam (Endorsement HO-401, Peril 9)
+    clause: HO-401.peril-9
+    causes: [plumbing_leak, appliance_leak, freezing]
+    not_covered:
+      - when: {cause: [plumbing_leak, appliance_leak, freezing], sudden: false}
+        clause: HO-401.excl-9.c
+        why: Constant, repeated or intermittent leakage over time is excluded.
+      - when: {below_slab: true}
+        clause: HO-401.excl-9.f
+        why: A leak from plumbing or heating and air conditioning below the ground or within or below the slab is excluded.
+      - when: {deterioration: true}
+        clause: HO-401.excl-13.a
+        why: Loss caused by rust, decay, wear and tear or deterioration is excluded.
+      - when: {cause: freezing, reasonable_care: false}
+        clause: HO-401.excl-13.e
+        why: Freezing is covered only if the policyholder kept the heat on, or shut off and drained the water while the home was empty.
+    # One cap for the policy period for Coverage B, reduced by every earlier
+    # Peril 9 payment in the same period (claim field policy.peril_paid_this_period).
+    aggregate_limit: {amount: 5000, clause: HO-401.peril-9.limit}
+    # The pipe or appliance that leaked is not paid; tearing out to reach it is.
+    item_rules:
+      leak_source: {clause: HO-401.peril-9.tear-out, why: loss to the system or appliance from which the water escaped}
+
+# Sewer backup stays uncovered; the endorsement says so in its own words too.
+no_peril_clauses:
+  sewer_backup: [HO-401.excl-9.a]
+
+questions:
+  below_slab: Did the water come from a pipe below the ground or within or below the slab?
+  deterioration: Did rust, decay or wear and tear cause the pipe or appliance to fail?
+  reasonable_care: Did the policyholder keep the heat on, or shut off and drain the water while the home was empty?

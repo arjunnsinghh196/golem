@@ -1,0 +1,12 @@
+ESTIMATE OF LOSS - Claim GR-WATER-102
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Drywall, insulation and baseboard, hall and two rooms          9,200.00   2,760.00   6,440.00
+A - Dwelling          Carpet and pad, two bedrooms                                   2,900.00   1,740.00   1,160.00
+A - Dwelling          Replace 50-gallon water heater                                 1,600.00   1,200.00     400.00
+                        (the appliance or pipe that leaked)
+B - Pers. Prop.       Boxes of clothing and linens                                   1,200.00     600.00     600.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

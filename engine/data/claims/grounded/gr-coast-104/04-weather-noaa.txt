@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-COAST-104
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Jefferson County, Texas, within 3 days of 2024-07-08
+
+NOAA event 1204077: Storm Surge/Tide, Lower Jefferson County (NWS forecast zone)
+  Began 2024-07-08 04:00 local; ended 2024-07-08 15:00
+  NOAA narrative: In lower Jefferson County tides of 2.50 to 3.25 feet MHHW occured at the peak of the event at 8:48 AM CST. Across Jefferson County Texas, most of Highway 87 from Sabine Pass to Sea Rim State Park has water and debris covering the road. At …
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

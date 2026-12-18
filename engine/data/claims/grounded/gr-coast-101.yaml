@@ -1,0 +1,41 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-COAST-101
+state: TX
+line: homeowners
+peril: wind
+summary: Tropical Storm Alberto (June 2024) peeled shingles in Surfside Beach. HO-140 attached.
+location: {county: Brazoria, state: TX}
+documents_dir: gr-coast-101
+as_of: '2024-06-26'
+facts:
+  date_of_loss: '2024-06-19'
+  cause: wind
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 190000, personal_property: 76000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-140]
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-weather-noaa.txt]
+events: {notice_received: '2024-06-20', acknowledged: '2024-06-23'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: 'The policy carries HO-140: TFPA does not cover windstorm or hail on this coastal property.
+    Deny, and refer the policyholder to their Texas Windstorm Insurance Association policy.'
+  clause_ids: [HO-140]
+  escalate: false
+  triggers: []
+  traps: [Paying under I.perils.3 without reading the endorsements on the declarations page.]
+grounded_in: [NOAA event 1197637, TFPA endorsement HO-140]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

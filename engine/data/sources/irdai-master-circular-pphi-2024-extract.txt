@@ -1,0 +1,196 @@
+IRDAI Master Circular on Protection of Policyholders' Interests, 2024
+Ref: IRDAI/PP&GR/CIR/MISC/117/9/2024, 5 September 2024
+Source: https://irdai.gov.in/web/guest/document-detail?documentId=5625747 (English PDF, downloaded 18 Dec 2026)
+Extract: Section 1, Part C (Retail General Insurance Policies), V At the time of claim and VI Complaints Mechanism; and Section 2, Chapter VII, para 25 (Ombudsman awards). Text as extracted by pdftotext -layout; page numbers are the circular's own.
+
+V At the time of claim
+
+1 On happening of the contingency (ies) / claim
+
+   i. Policyholder or the claimant, as applicable, is required to intimate the insu rer, about
+        the happening of a claim under the insurance policy, at the earliest possible time
+        either in person or through:
+
+   a) Online mode;
+
+   b) distribution channel;
+
+   c) authorized call centre of the insurer;
+
+   d) any other mode as may be specified in the policy document.
+
+   ii. No claim shall be rejected or closed for want of documents or for delayed intimation
+         of claim.
+
+2  Documentation
+
+   i. All the required documents for acceptance of risk shall be called at the time of
+
+   underwriting the proposal. No claim shall be rejected for want of documents.
+
+   ii. The customer will submit only those documents that are directly related to the claim
+
+   such as claim form, Driving License, Permit, Fitness, FIR, Un-traced Report, Fire
+
+   Brigade Report, Post Mortem Report, books of accounts, stock register, wage
+
+   register, repair bills (only in cases where cashless is not available), wherever
+
+   applicable.
+
+3  Processing of claim
+
+   i. Claim intimation received by the insurers shall be processed and settled within
+        timelines specified. For time line for settlement of the claims of retail general
+        insurance, please refer para 4.
+
+   ii. In case the claim is not settled within the specified timelines, then the claimant is
+         entitled for interest at bank rate plus 2 percent from the date of receipt of intimation
+         to till the date of payment. Such interest shall be paid by the insurers suo-moto.
+
+4  Settlement of Claims under Retail General Insurance Policies
+
+   1. In case of a claim under general insurance policy, loss assessment is made by the
+         surveyor. Any loss that is reported under a general insurance product that exceeds Rs
+
+                                                                  45 I P age
+               50,000/- or more (in case of motor insurance) and Rs.1 lakh or more (in case of other
+               than motor insurance) needs to be mandatorily surveyed by a registered surveyor and
+               loss assessor.
+
+         2. The allocation of the surveyor should happen within 24 hours of reporting of claim.
+
+         3. On allocation of Surveyor, Insurer shall communicate the details of the appointment
+               of surveyor, including the role, duties and responsibilities of the surveyor to the insured
+               immediately.
+
+         4. The surveyor shall submit the survey report to the insurer within fifteen days of
+               allocation. It shall be the duty of the insurer to obtain the survey report within the
+               specified time limits. In case surveyor delays submission of the survey report beyond
+               fifteen days, Rs. 500 per day for each day of delay shall be paid to the claimant.
+
+         5. The insurer shall decide on the claim within seven days of receipt of the survey report
+               or after expiry of fifteen days from allocation of the claim to the surveyor whichever is
+               earlier. This timeline will not apply in case of policies issued on the property/building
+               on reinstatement value basis.
+
+         6. The insurer cannot repudiate the claim in full or part:
+
+                 a) where the breach of warranty or condition is not relevant to nature or
+                       circumstances of loss.
+
+                 b) on account of any delay on part of the Policyholder, where such delay has not
+                       resulted in the amount of assessed loss being increased.
+
+5. Multiple policies involving Bank or other lending or financing entity
+         In case there is more than one insurance policy issued to the customer/ policyholder
+         covering the same risk, the insurer will not apply contribution clause. Underinsurance will
+         be applied on an overall basis taking into consideration the sum assured under all policies
+         and comparing it with the value at risk.
+
+VI Complaints Mechanism: In case the policyholder or the claimant is required to raise any
+         complaint against the insurer, distribution channel, entity authorized to collect premiums,
+         third party administrators, he/she may use the Grievance redressal procedure given below:
+
+1 Lodging of complaint
+
+                                                                                        46 I Pa ge
+   i. Where the policyholder/ beneficiary is not satisfied with the services of the insurer or
+        the distribution channel, he / she can lodge the complaints directly with t he insurer
+        or with the distribution channel including TPA or with both using any one of the
+        following mode:
+
+   o By visiting their nearest branch;
+
+   o Through letters or email;
+
+   o On insurer's website; or
+
+   o by calling at their designated call centre of the insurer.
+
+   ii. The policyholder or the claimant also has the option to register the complaint on-line
+         at IRDAl's Sima Bharosa by visiting https://bimabharosa .irdai.gov.in/ .
+
+   iii. Insurers shall integrate its grievance portal with the Sima Bharosa portal to facilitate
+          the registering/ tracking of grievance on-line by the policyholders. The insurer's
+          system must be equipped with a real-time mirroring functionality that ensures their
+          grievance database is consistently synchronized with the Sima Bharosa.
+
+2  Turnaround time for resolution of complaints/ grievance
+
+   i. On receipt of a complaint, the complainant will have to be given an
+          acknowledgement immediately. Insurers should provide resolution to the complaint
+          within 14 days along with the reasons for not accepting the complaint with specific
+           reference to the relevant terms and conditions of the policy.
+
+   ii. The complainant can track the status of the complaint by logging-in to the Sima
+           Bharosa or to the insurer's grievance portal or on the call centre of the insurer.
+
+   iii. The insurer shall have in place robust technology based infrastructure for handling
+            Grievance Redressal which also has functionality to identify
+            unrelated/unidentifiable complaints sourced by fraudsters.
+
+3  Filing of complaint before Insurance Ombudsman
+
+   i. In case the complainant is not satisfied with the resolution of grievance provided by the
+      insurer, they can escalate the unresolved/ partially resolved complaints to Insurance
+      Ombudsman of concerned jurisdiction, in case the claim amount is up to Rs. 50 lakhs.
+
+   ii. The policyholder has an option to take up the matter before insurance ombudsman of
+       competent jurisdiction without any charge/ fee through any of the following options:
+
+   a. In person;
+   b. Online by visiting https:j/cioins.co.in/Complaint/Online;
+
+                                                                 471P age
+   c. In writing through post or through email by giving complete details.
+
+   iii. Details such as name and address of the Insurance Ombudsman of competent
+       jurisdiction shall be available in the policy document. It shall also be provicled in the
+       resolution letter given by the insurer. It is also avai Iable at
+        https://cioi ns.co.in/ Complaint/ Online.
+
+4  Implementation of Ombudsman Award
+
+    i. The Insurer is required to comply with the award of the Insurance Ombudsman
+           within 30 days of receipt of award.
+
+   ii. In case the Insurer does not honour the Insurance Ombudsman award within
+           30 days, a penalty of Rs. 5000/- per day shall be payable to the complainant
+           for each day of delay.
+
+   iii. Such penalty is in addition to the penal interest liable to be paid by the Insurer
+           under the Insurance Ombudsman Rules, 2017.
+
+   iv. This provision will not be applicable in case insurer chooses to appeal against
+           the award of the Insurance Ombudsman within 30 days. In such case, due
+           intimation shall be sent to the Policyholder
+
+[...]
+
+                                                           CHAPTER VII
+                        COMPLIANCE WITH JUDCIAL / QUASI JUDICIAL AWARDS ETC.
+
+Ombudsman Awards
+25. All insurers and distribution channel shall ensure that:
+
+  25.1. As specified in rule 17 (6), all the ombudsman awards passed in favour of the
+              policyholders / claimant are to be paid within 30 days from the date of receipt of the
+              awards.
+
+  25.2. The insurer, in terms of rule 17 (7) of Insurance Ombudsman Rules, 2017, shall also pay
+              penal interest at a rate, which is 2 percent above bank rate from the date the claim ought
+              to have been settled.
+
+  25.3. In cases where the Insurer prefers an appeal against the award of the Ombudsman, such
+              appeal against the award shall be filed within the stipulated time limit of 30 days only.
+
+  25.4. The Insurer is required to comply with the award of the Insurance Ombudsman within 30
+              days of receipt of award by the Insurer. In case the Insurer does not honour the
+              ombudsman award, a penalty of Rs. 5000/- per day shall be payable to the complainant.
+              Such penalty is in addition to the penal interest liable to be paid by the Insurer under the
+              Insurance Ombudsman Rules, 2017. This provision will not be applicable in case insurer
+              chooses to appeal against the award of the Insurance Ombudsman.
+
+26. Other Judicial / Quasi-Judicial Awards
+  26.1. Orders of Judicial / Quasi-Judicial bodies are to be complied within the time frame

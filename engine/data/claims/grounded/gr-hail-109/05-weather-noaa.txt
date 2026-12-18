@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-HAIL-109
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Johnson County, Texas, within 3 days of 2025-05-16
+
+NOAA event 1262010: Hail, 2.75 in. hail, Johnson County
+  Began 2025-05-16 17:45 local; ended 2025-05-16 17:45
+  NOAA narrative: A Facebook video showed golf ball to baseball size hail near Joshua.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

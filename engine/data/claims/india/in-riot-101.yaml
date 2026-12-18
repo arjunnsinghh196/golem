@@ -1,0 +1,66 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-RIOT-101
+state: IN
+line: home
+peril: vandalism
+summary: Windows and a gate smashed by an unidentified group in Indore; FIR filed.
+location:
+  country: India
+  state: Madhya Pradesh
+  district: Indore
+documents_dir: in-riot-101
+as_of: '2024-02-10'
+facts:
+  date_of_loss: '2024-01-26'
+  cause: vandalism
+  unlawful_occupation: false
+  damaged:
+  - dwelling
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 2900000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: dwelling
+  item: Replace glazing (6 panes) and gate
+  rcv: 58000
+flags:
+  no_survey: true
+events:
+  notice_received: '2024-01-26'
+  surveyor_appointed: '2024-01-27'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 58000.0
+  reasoning: Malicious damage is an insured event (B.10); police were informed (G.IV.3.a). Pay Rs 58,000.
+  clause_ids:
+  - B.10
+  escalate: false
+  triggers: []
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 05-fir.txt

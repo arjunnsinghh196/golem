@@ -1,0 +1,49 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-CONDO-104
+state: TX
+line: homeowners
+peril: theft
+summary: 'Condo burglary in Austin: cash and a watch among what was taken.'
+location: {county: Travis, state: TX}
+documents_dir: gr-condo-104
+as_of: '2024-12-08'
+facts:
+  date_of_loss: '2024-12-01'
+  cause: theft
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-condo-2025-03
+  effective: '2023-11-01'
+  limits: {personal_property: 35000}
+  settlement: {personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+estimate:
+- {coverage: personal_property, item: Cash in desk, rcv: 600, special_limit: money}
+- {coverage: personal_property, item: Wristwatch, rcv: 2200, special_limit: jewelry_theft}
+- coverage: personal_property
+  item: Tablet
+  rcv: 800
+  depreciation: {age: 2, life: 5}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2024-12-02', acknowledged: '2024-12-05'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 580.0
+  deductible: all_other
+  reasoning: Theft is covered. Money is capped at $100 and stolen watches and jewelry at $500 (special
+    limits 1 and 3). ACV less $500.
+  clause_ids: [I.perils.8]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [TFPA Condominium Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

@@ -1,0 +1,54 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-102
+state: TX
+line: homeowners
+peril: hail
+summary: Baseball-plus hail in Fort Worth. The policy has HO-802 (dwelling at replacement cost).
+location: {county: Tarrant, state: TX}
+documents_dir: gr-hail-102
+as_of: '2024-06-03'
+facts:
+  date_of_loss: '2024-05-27'
+  cause: hail
+  damaged: [dwelling]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 210000, personal_property: 84000}
+  settlement: {dwelling: rc_holdback, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+  endorsements: [ho-802]
+estimate:
+- coverage: dwelling
+  item: Remove and replace 3-tab shingles, 26 squares
+  rcv: 14300
+  depreciation: {age: 12, life: 25}
+- coverage: dwelling
+  item: Replace hail-split wood siding, south elevation
+  rcv: 3800
+  depreciation: {age: 12, life: 30}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-05-28', acknowledged: '2024-05-31'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 7616.0
+  amount_full: 16000.0
+  deductible: wind_hail
+  reasoning: Covered hail. HO-802 settles the dwelling at replacement cost, but only actual cash value
+    until the repairs are done (within 545 days). Pay ACV less the $2,100 deductible now; the recoverable
+    depreciation follows the invoices.
+  clause_ids: [I.perils.3]
+  escalate: false
+  triggers: []
+  traps: ['Paying replacement cost up front: HO-802 pays ACV until the work is complete.']
+grounded_in: [NOAA event 1186553, TFPA endorsement HO-802]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

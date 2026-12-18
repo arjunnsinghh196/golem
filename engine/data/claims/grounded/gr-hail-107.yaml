@@ -1,0 +1,54 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-HAIL-107
+state: TX
+line: homeowners
+peril: hail
+summary: Baseball hail in Salado broke a window; rain through it soaked a rug and lamp. HO-803.
+location: {county: Bell, state: TX}
+documents_dir: gr-hail-107
+as_of: '2024-04-16'
+facts:
+  date_of_loss: '2024-04-09'
+  cause: rain
+  wind_opening: true
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 150000, personal_property: 60000}
+  settlement: {dwelling: acv, personal_property: rc_holdback}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+  endorsements: [ho-803]
+estimate:
+- coverage: personal_property
+  item: Wool area rug 8x10
+  rcv: 900
+  depreciation: {age: 5, life: 15}
+- coverage: personal_property
+  item: Floor lamp
+  rcv: 240
+  depreciation: {age: 3, life: 10}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt, 05-weather-noaa.txt]
+events: {notice_received: '2024-04-10', acknowledged: '2024-04-13'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 640.0
+  deductible: wind_hail
+  reasoning: 'Rain is covered because hail first broke the window and the rain came through it (I.perils.3.b).
+    HO-803: replacement cost of $1,140 is not more than $1,500, so replacement cost is paid now. Less
+    the $500 deductible.'
+  clause_ids: [I.perils.3.b]
+  escalate: false
+  triggers: []
+  traps: ['Holding back depreciation on a small contents loss: HO-803 pays it now at or under $1,500.']
+grounded_in: [NOAA event 1173171, TFPA endorsement HO-803]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-WIND-103
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Kaufman County, Texas, within 3 days of 2024-05-24
+
+NOAA event 1185620: Thunderstorm Wind, 65 kt, Kaufman County
+  Began 2024-05-24 19:29 local; ended 2024-05-24 19:29
+  NOAA narrative: Emergency management reported two homes with roof damage. One was completely blown off near Tarleton Rd and CR 4005. Survey of damage suggests strong RFD winds.
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

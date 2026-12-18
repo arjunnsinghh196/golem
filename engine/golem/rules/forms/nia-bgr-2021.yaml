@@ -1,0 +1,286 @@
+# How to walk a home claim through the Bharat Griha Raksha policy (IRDAI's standard home product,
+# 1 April 2021), as worded by New India Assurance (UIN IRDAN190RP0010V02202021). Every clause
+# address must exist in the parsed form (a test checks this). Written from the wording; to be
+# checked by a licensed surveyor or claims manager.
+#
+# How it differs from a US homeowners form, and so where a US-trained handler goes wrong:
+#   - Flood, inundation, storm surge and earthquake are covered (Clause B.4, B.5).
+#   - No deductible, and no depreciation on the building: repair cost is reimbursed (C.5.a).
+#   - Underinsurance is waived (Clause I): a low sum insured never cuts a partial loss.
+#   - Theft is covered only within 7 days of, and caused by, an insured event (B.14). A plain
+#     burglary is not covered.
+#   - Valuable Contents (jewellery, art, silver) are covered only under the optional cover (D.1).
+#   - Short-circuit damage to an appliance is excluded, but only for that appliance (F.5).
+#   - No vacancy exclusion; instead, the home must be a residence, not a holiday home (C.3.b).
+
+form: nia-bgr-2021
+kind: named_perils
+currency: INR
+
+insuring_agreement: B
+# "Unforeseen events": a loss that developed over months is not an insured event.
+sudden_and_accidental: B
+
+property:
+  dwelling: C.2.a
+  other_structures: C.2.b.ii
+  personal_property: D.1
+  loss_of_use: C.6
+
+coverage_labels:
+  dwelling: Home Building
+  other_structures: Home Building (additional structures)
+  personal_property: Home Contents
+  loss_of_use: Loss of rent / alternative accommodation
+
+# Building cover is reinstatement: the IRDAI 7-day decision timeline does not apply to it
+# (Master Circular 2024, Part C, V.4.5). Golem sets the flag when the estimate has building lines.
+reinstatement_basis: [dwelling, other_structures]
+
+# When both building and contents are insured and no contents sum is declared, the policy has
+# built-in contents cover of 20% of the building sum insured, at most Rs 10 lakh (D.2.b).
+default_limits:
+  personal_property: {percent_of: dwelling, percent: 20, max: 1000000, clause: D.2.b}
+
+perils:
+  - id: fire
+    name: Fire (B.1)
+    clause: B.1
+    causes: [fire]
+    not_covered:
+      # Rare, so a check before paying rather than a question that holds up every fire claim.
+      - when: {fire_by_public_authority: true}
+        confirm: true
+        clause: B.1
+        why: Burning of the property by order of a public authority is not covered.
+  - id: explosion
+    name: Explosion or implosion (B.2)
+    clause: B.2
+    causes: [explosion]
+  - id: lightning
+    name: Lightning (B.3)
+    clause: B.3
+    causes: [lightning]
+  - id: earthquake
+    name: Earthquake and other convulsions of nature (B.4)
+    clause: B.4
+    causes: [earthquake]
+  - id: storm_flood
+    name: Storm, cyclone, tempest, tsunami, flood and inundation (B.5)
+    clause: B.5
+    causes: [wind, cyclone, rain, hail, tsunami, flood, surface_water, storm_surge]
+  - id: subsidence
+    name: Subsidence, landslide, rockslide (B.6)
+    clause: B.6
+    causes: [subsidence, landslide]
+    not_covered:
+      - when: {subsidence_cause: normal_settlement}
+        clause: B.6.a
+        why: Normal cracking, settlement or bedding down of new structures is not covered.
+      - when: {subsidence_cause: made_up_ground}
+        clause: B.6.b
+        why: Settlement or movement of made-up ground is not covered.
+      - when: {subsidence_cause: erosion}
+        clause: B.6.c
+        why: Coastal or river erosion is not covered.
+      - when: {subsidence_cause: defective_construction}
+        clause: B.6.d
+        why: Defective design, workmanship or materials is not covered.
+      - when: {subsidence_cause: construction_work}
+        clause: B.6.e
+        why: Demolition, construction, alterations, ground works or excavation is not covered.
+  - id: forest_fire
+    name: Bush, forest or jungle fire (B.7)
+    clause: B.7
+    causes: [forest_fire]
+  - id: impact
+    name: Impact damage (B.8)
+    clause: B.8
+    causes: [impact, vehicle, aircraft, sonic_boom]
+    not_covered:
+      - when: {cause: sonic_boom}
+        clause: B.8
+        why: Pressure waves from aircraft or devices at sonic or supersonic speed are not covered.
+  - id: missile
+    name: Missile testing operations (B.9)
+    clause: B.9
+    causes: [missile_testing]
+  - id: riot
+    name: Riot, strike, malicious damage (B.10)
+    clause: B.10
+    causes: [riot, vandalism]
+    not_covered:
+      - when: {unlawful_occupation: true}
+        clause: B.10.b
+        why: Loss from someone unlawfully occupying the home is not covered.
+  - id: terrorism
+    name: Acts of terrorism (B.11, under the attached Terrorism Clause)
+    clause: B.11
+    causes: [terrorism]
+  - id: water
+    name: Bursting or overflowing of water tanks, apparatus and pipes (B.12)
+    clause: B.12
+    causes: [plumbing_leak, appliance_leak, water_tank_overflow]
+  - id: sprinkler
+    name: Leakage from automatic sprinklers (B.13)
+    clause: B.13
+    causes: [sprinkler_leak]
+    not_covered:
+      - when: {sprinkler_cause: repairs_to_home}
+        clause: B.13.a
+        why: Leakage caused by repairs or alterations to the home or building is not covered.
+      - when: {sprinkler_cause: sprinkler_work}
+        clause: B.13.b
+        why: Leakage caused by repairs, removal or extension of the sprinklers is not covered.
+      - when: {sprinkler_cause: known_defect}
+        clause: B.13.c
+        why: Leakage caused by construction defects known to the policyholder is not covered.
+  - id: theft
+    name: Theft within 7 days of an insured event (B.14)
+    clause: B.14
+    causes: [theft]
+    not_covered:
+      - when: {theft_after_insured_event: false}
+        clause: B.14
+        why: >-
+          Theft is covered only within 7 days of, and caused by, one of the insured events above.
+          A burglary on its own is not an insured event under this policy.
+      - when: {theft_outside_home: true}
+        clause: B.14.a
+        why: Theft of anything outside the home is not covered.
+      - when: {attached_outside_unsecured: true}
+        clause: B.14.b
+        why: Theft of things attached outside the walls or roof is not covered unless securely mounted.
+
+no_peril:
+  seepage:
+    clauses: [B, G.I.2.a]
+    why: >
+      Seepage over weeks or months is not an unforeseen event, so not an insured event; the
+      policyholder must keep the home well maintained.
+  roof_wear:
+    clauses: [B, G.I.2.a]
+    why: Wear and slow deterioration are not an insured event; the policyholder must keep the home well maintained.
+  foundation_settling:
+    clauses: [B, B.6.a]
+    why: Normal settlement is not an insured event, and is carved out of subsidence too.
+  freezing:
+    clauses: [B]
+    why: Freezing is not one of the listed insured events.
+  sewer_backup:
+    clauses: [B]
+    why: A sewer backing up is not one of the listed insured events (B.12 covers water tanks, apparatus and pipes bursting or overflowing).
+
+exclusions_intro: F
+exclusions:
+  - id: intentional
+    name: Deliberate or intentional act
+    clause: F.1
+    when: {intentional: true}
+    senior: >-
+      A deliberate-act denial: refer the file for investigation and have a senior decide before
+      any letter goes out.
+  - id: war
+    name: War and warlike operations
+    clause: F.2
+    when: {cause: war}
+  - id: nuclear
+    name: Nuclear radiation
+    clause: F.3
+    when: {cause: nuclear}
+  - id: pollution
+    name: Pollution or contamination
+    clause: F.4
+    when: {cause: pollution}
+  - id: electrical
+    name: Short circuit or electrical breakdown of the machine itself
+    clause: F.5
+    when: {cause: [short_circuit, power_surge]}
+    ensuing_covered: [fire]
+    ensuing_clauses: [F.5, B.1]
+  - id: mysterious
+    name: Missing or mislaid, not tied to one event
+    clause: F.7
+    when: {cause: mysterious_disappearance}
+  - id: removed
+    name: Property removed from the home
+    clause: F.8
+    when: {property_removed_from_home: true}
+  - id: holiday_home
+    name: Holiday home or lodging
+    clause: C.3.b.i
+    when: {use: [holiday_home, lodging]}
+  - id: non_residential
+    name: Used for other than residence
+    clause: C.3.b.ii
+    when: {use: commercial}
+  - id: unendorsed_extension
+    name: Unendorsed extension of more than 10% of the carpet area
+    clause: F.11
+    when: {unendorsed_extension_over_10pct: true}
+  - id: government_order
+    name: Dispossession or destruction by government order
+    clause: B.10.a
+    when: {cause: government_order}
+
+questions:
+  theft_after_insured_event: Did the theft happen within 7 days of a fire, flood, storm, riot or other insured event, and because of it?
+  theft_outside_home: Was the stolen property outside the home?
+  attached_outside_unsecured: Was the stolen item fixed outside the walls or roof, and was it securely mounted?
+  subsidence_cause: What caused the ground to move? (natural landslide, normal_settlement, made_up_ground, erosion, defective_construction, construction_work)
+  use: How is the home used? (residence, holiday_home, lodging, commercial)
+  unendorsed_extension_over_10pct: Is the damaged part an extension of more than 10% of the carpet area that was not added to the policy?
+  property_removed_from_home: Was the damaged property away from the home at the time?
+  fire_by_public_authority: Was the property burnt on the order of a public authority?
+  sprinkler_cause: What caused the sprinkler to leak?
+
+limits: []
+
+special_limits:
+  valuables:
+    clause: D.1
+    amount: 0
+    what: >-
+      Valuable Contents (jewellery, silverware, paintings, works of art, antiques, curios); covered
+      only under the optional Valuable Contents cover, up to its agreed value (E.1.a)
+  excluded_property:
+    clause: F.6
+    amount: 0
+    what: bullion, unset stones, manuscripts, documents, coins, paper money, cheques and vehicles
+  electrical_breakdown:
+    clause: F.5
+    amount: 0
+    what: the electrical or electronic machine that short-circuited or burnt out itself (a fire that spread from it is covered)
+  professional_fees:
+    clause: C.5.f.i
+    percent_of_claim: 5
+    what: architect's, surveyor's and consulting engineer's fees
+  debris_removal:
+    clause: C.5.f.ii
+    percent_of_claim: 2
+    what: removing debris
+
+deductibles: {}
+
+settlement:
+  basis: rc_no_holdback
+  clause: C.5.a
+  note: >-
+    Building: the cost of repair to its condition at the time of damage, with no depreciation,
+    reimbursed against what is spent (C.5.a); a total loss pays the sum insured (C.5.d). Contents:
+    repaired, or replaced with a same or similar item (D.3.a). Underinsurance does not apply
+    (Clause I).
+
+duties:
+  - clause: G.IV.1.a
+    what: The policyholder must give notice immediately after the loss.
+  - clause: G.IV.3.a
+    what: Report to the police, the fire brigade or the district administration as the event requires.
+  - clause: G.IV.2.b
+    what: Until the insurer inspects, don't dispose of damaged items or repair, except urgent repairs.
+  - clause: G.IV.4.a.i
+    what: The claim form is due within 30 days of first noticing the loss.
+  - clause: G.IV.4.b
+    what: After a disclaimer, the claim is lost unless a suit is filed within 12 months.
+  - clause: I
+    what: Underinsurance is waived; don't apply average to a partial loss.

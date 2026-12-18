@@ -1,0 +1,7 @@
+WEATHER: INDIA METEOROLOGICAL DEPARTMENT RECORDS
+
+Cyclone, 100 kmph, Bapatla district, 2023-12-05T12:30 to 2023-12-05T14:30 (record IMD-2023-MICHAUNG-BPT-W)
+  Severe Cyclonic Storm Michaung crossed the south Andhra Pradesh coast close to south of Bapatla, 1230-1430 IST 5 Dec, sustained winds 90-100 kmph.
+  Source: IMD RSMC New Delhi, Press Release, 6 Dec 2023
+
+A district-wide record: it shows the event, not that this house was damaged.

@@ -1,0 +1,113 @@
+# India: claim-handling timelines for retail general insurance (home insurance included).
+# Every number comes from the IRDAI Master Circular on Protection of Policyholders' Interests,
+# 2024 (IRDAI/PP&GR/CIR/MISC/117/9/2024, 5 Sep 2024), extract in
+# data/sources/irdai-master-circular-pphi-2024-extract.txt. Change a number only with the
+# paragraph that justifies it.
+
+state: IN
+title: India, IRDAI timelines for retail general insurance claims
+law: IRDAI (Protection of Policyholders' Interests, Operations and Allied Matters of Insurers) Regulations, 2024, and the Master Circular of 5 Sep 2024
+source_file: data/sources/irdai-master-circular-pphi-2024-extract.txt
+source_status: >
+  From the English PDF on irdai.gov.in (document 5625747), downloaded 18 Dec 2026. IRDAI amends
+  by circular; check for a later master circular before relying on it.
+
+# The circular counts days and hours, not business days. Act-by dates step back over weekends.
+calendar: weekends
+
+applies_to: >
+  Retail general insurance policies: products for individuals, households and micro or small
+  businesses (Part C, preamble). A loss over Rs 1 lakh (other than motor) must be surveyed by a
+  licensed surveyor and loss assessor (Part C, V.4.1).
+
+deadlines:
+  - id: in.surveyor
+    title: Appoint the surveyor
+    trigger: notice_received
+    period: {days: 1, unit: calendar}
+    cite: IRDAI Master Circular PPHI 2024, Part C, V.4.2
+    done_when: surveyor_appointed
+    skip_if: no_survey
+    notes:
+      - Within 24 hours of the claim being reported, through the General Insurance Council's tech-based solution.
+      - Tell the policyholder at once who the surveyor is and what their role and duties are (V.4.3).
+      - A loss over Rs 1 lakh must be surveyed by a licensed surveyor and loss assessor (V.4.1).
+
+  - id: in.survey_report
+    title: Get the survey report
+    trigger: surveyor_appointed
+    period: {days: 15, unit: calendar}
+    cite: IRDAI Master Circular PPHI 2024, Part C, V.4.4
+    done_when: survey_report_received
+    skip_if: no_survey
+    notes:
+      - It is the insurer's duty to get the report in time. Past 15 days, Rs 500 a day of delay is payable to the claimant (V.4.4).
+
+  - id: in.decide
+    title: Decide the claim
+    trigger: survey_report_received
+    trigger_any:
+      - {event: survey_report_received}
+      - {event: surveyor_appointed, after_days: 15}
+    period: {days: 7, unit: calendar}
+    cite: IRDAI Master Circular PPHI 2024, Part C, V.4.5
+    done_when: decision_sent
+    skip_if: reinstatement_basis
+    notes:
+      - Within 7 days of the survey report, or of the 15th day after the surveyor was appointed, whichever is earlier.
+      - Does not apply to property insured on a reinstatement value basis (V.4.5); Golem marks a building claim under such a form.
+      - No claim may be rejected for want of documents or for late intimation (V.1.ii, V.2.i), nor for a breach of warranty that has nothing to do with the loss, nor for a delay that did not increase it (V.4.6).
+
+  - id: in.interest
+    title: Pay before interest at bank rate plus 2% runs
+    kind: exposure
+    trigger: survey_report_received
+    trigger_any:
+      - {event: survey_report_received}
+      - {event: surveyor_appointed, after_days: 15}
+    period: {days: 7, unit: calendar}
+    cite: IRDAI Master Circular PPHI 2024, Part C, V.3.ii
+    done_when: paid
+    skip_if: [claim_rejected, reinstatement_basis]
+    notes:
+      - A claim not settled within the timelines carries interest at the RBI Bank Rate plus 2% from the date of intimation to the date of payment, paid by the insurer without being asked (V.3.ii).
+
+  - id: in.complaint
+    title: Resolve the complaint
+    trigger: complaint_received
+    period: {days: 14, unit: calendar}
+    cite: IRDAI Master Circular PPHI 2024, Part C, VI.2.i
+    done_when: complaint_resolved
+    notes:
+      - Acknowledge at once. A rejection must give reasons tied to the policy terms (VI.2.i).
+      - An unresolved complaint can go to the Insurance Ombudsman when the claim is up to Rs 50 lakh (VI.3.i).
+
+  - id: in.ombudsman_award
+    title: Pay the Insurance Ombudsman's award
+    kind: exposure
+    trigger: award_received
+    period: {days: 30, unit: calendar}
+    cite: Insurance Ombudsman Rules, 2017, r. 17(6); IRDAI Master Circular PPHI 2024, Part C, VI.4
+    done_when: award_paid
+    skip_if: award_appealed
+    notes:
+      - Past 30 days, Rs 5,000 a day is payable to the complainant, on top of penal interest at bank rate plus 2% from when the claim ought to have been settled (Ch. VII, 25.2 and 25.4).
+      - Not if the insurer appeals within 30 days and tells the policyholder (VI.4.iv).
+
+# The amounts the delay rules put a number on, used by golem/irdai.py.
+penalties:
+  survey_report_per_day: {amount: 500, cite: "IRDAI Master Circular PPHI 2024, Part C, V.4.4"}
+  ombudsman_award_per_day: {amount: 5000, cite: "IRDAI Master Circular PPHI 2024, Part C, VI.4.ii"}
+  interest_over_bank_rate: {percent: 2, cite: "IRDAI Master Circular PPHI 2024, Part C, V.3.ii"}
+  survey_required_over: {amount: 100000, cite: "IRDAI Master Circular PPHI 2024, Part C, V.4.1"}
+  ombudsman_limit: {amount: 5000000, cite: "IRDAI Master Circular PPHI 2024, Part C, VI.3.i"}
+
+# The RBI Bank Rate (equal to the Marginal Standing Facility rate), with the date each took
+# effect, from RBI monetary policy statements. Interest uses the rate in force on each day.
+bank_rate:
+  - {from: 2023-02-08, percent: 6.75}
+  - {from: 2025-02-07, percent: 6.50}
+  - {from: 2025-04-09, percent: 6.25}
+  - {from: 2025-06-06, percent: 5.75}
+  - {from: 2025-12-05, percent: 5.50, cite: "RBI, Monetary Policy Statement, 5 Dec 2025"}
+bank_rate_checked: 2026-12-18

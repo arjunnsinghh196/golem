@@ -1,0 +1,10 @@
+ESTIMATE OF LOSS - Claim GR-HAIL-108
+Prepared by: R. Okafor, staff adjuster
+
+Coverage              Item                                                                RCV    Deprec.        ACV
+-------------------------------------------------------------------------------------------------------------------
+A - Dwelling          Remove and replace shingles, 38 squares                       22,800.00   3,800.00  19,000.00
+A - Dwelling          Replace vinyl siding, all elevations                          16,400.00   2,733.33  13,666.67
+A - Dwelling          Replace windows broken by hail, 7                              6,300.00   1,050.00   5,250.00
+-------------------------------------------------------------------------------------------------------------------
+Depreciation is straight-line on age over useful life. Deductible and limits not applied.

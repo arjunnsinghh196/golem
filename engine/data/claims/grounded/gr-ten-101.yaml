@@ -1,0 +1,56 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-TEN-101
+state: TX
+line: homeowners
+peril: theft
+summary: 'Apartment burglary in Houston: a laptop, a TV and a gold necklace.'
+location: {county: Harris, state: TX}
+documents_dir: gr-ten-101
+as_of: '2024-10-07'
+facts:
+  date_of_loss: '2024-09-30'
+  cause: theft
+  damaged: [personal_property]
+  sudden: true
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-tenant-2025-04
+  effective: '2023-11-01'
+  limits: {personal_property: 30000}
+  settlement: {personal_property: acv}
+  deductibles:
+    wind_hail: {amount: 500}
+    all_other: {amount: 500}
+estimate:
+- coverage: personal_property
+  item: Laptop
+  rcv: 1400
+  depreciation: {age: 2, life: 5}
+- coverage: personal_property
+  item: 55 in. television
+  rcv: 700
+  depreciation: {age: 3, life: 8}
+- coverage: personal_property
+  item: Gold necklace
+  rcv: 1800
+  depreciation: {age: 0, life: 1}
+  special_limit: jewelry_theft
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt, 04-estimate.txt]
+events: {notice_received: '2024-10-01', acknowledged: '2024-10-04'}
+settings: {authority_limit: 25000}
+answer:
+  decision: pay
+  amount: 1277.5
+  deductible: all_other
+  reasoning: Theft is a listed peril. Jewelry stolen is capped at $500 (special limit 3). ACV less the
+    $500 deductible.
+  clause_ids: [I.perils.8]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: [TFPA Tenant Policy]
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

@@ -1,0 +1,28 @@
+# Texas FAIR Plan Endorsement HO-803, Replacement Cost for Personal Property (edition 1 Feb 2017).
+# Quotes are the endorsement's own words; tests check them against the downloaded text.
+
+id: ho-803
+title: Replacement Cost for Personal Property
+issuer: Texas FAIR Plan Association
+edition: 2017-02-01
+applies_to: [tfpa-ho-2024-10]
+
+clauses:
+  HO-803: >-
+    our limit of liability and payment for covered loss to personal property, wall-to-wall
+    carpeting, and cloth awnings is extended to include replacement cost.
+  HO-803.settlement.a: >-
+    When the replacement cost for all damaged property is equal to or less than $1,500, we will pay
+    the replacement cost.
+  HO-803.settlement.b: >-
+    When the replacement cost for all damaged property exceeds $1,500, we will only pay the actual
+    cash value until repair or replacement is complete. Repair or replacement must be completed
+    within 365 days after the date of loss.
+
+settlement:
+  personal_property: rc_holdback
+  clause: HO-803
+  holdback_clause: HO-803.settlement.b
+  complete_within_days: 365
+  # At or under this replacement cost, pay replacement cost now with no holdback.
+  small_loss: {amount: 1500, clause: HO-803.settlement.a, coverage: personal_property}

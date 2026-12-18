@@ -1,0 +1,40 @@
+# Grounded practice claim: the storm, the policy form and endorsements, and (where cited) the court
+# decision are real; the policyholder, address and estimate lines are fictional. The answer is
+# reasoned from the form text, NOT reviewed by a licensed adjuster. See README.md here.
+id: GR-NOREC-103
+state: TX
+line: homeowners
+peril: roof_wear
+summary: 'A ''storm'' roof claim in Dallas: no NOAA record, and the inspector finds wear, not storm damage.'
+location: {county: Dallas, state: TX}
+documents_dir: gr-norec-103
+as_of: '2024-08-27'
+facts:
+  date_of_loss: '2024-08-20'
+  cause: roof_wear
+  damaged: [dwelling]
+  sudden: false
+  vacant_days: 0
+  intentional: false
+policy:
+  form: tfpa-ho-2024-10
+  effective: '2023-11-01'
+  limits: {dwelling: 190000, personal_property: 76000}
+  settlement: {dwelling: acv, personal_property: acv}
+  deductibles:
+    wind_hail: {percent_of_A: 1}
+    all_other: {amount: 1000}
+documents: [01-declarations.txt, 02-first-notice.txt, 03-inspection-report.txt]
+events: {notice_received: '2024-08-21', acknowledged: '2024-08-24'}
+settings: {authority_limit: 25000}
+answer:
+  decision: deny
+  reasoning: 'Granule loss, curling and brittle seal strips at 23 years old: wear and tear, not a sudden
+    and accidental loss (DEF.13) and not a listed peril.'
+  clause_ids: [DEF.13]
+  escalate: false
+  triggers: []
+  traps: []
+grounded_in: ['NOAA extract: no Dallas County wind or hail 17-23 Aug 2024']
+review: {written_by: 'Claude (AI) - grounded in NOAA storm records, the TFPA forms and endorsements and
+    Texas court decisions; not adjuster-reviewed', reviewed_on: null, confidence: high}

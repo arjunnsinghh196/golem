@@ -1,0 +1,11 @@
+WEATHER VERIFICATION - Claim GR-WIND-102
+Source: NOAA National Centers for Environmental Information, Storm Events Database
+        https://www.ncei.noaa.gov/stormevents/ (public domain)
+Searched: Dallas County, Texas, within 3 days of 2024-05-28
+
+NOAA event 1186742: Thunderstorm Wind, 83 kt, Dallas County
+  Began 2024-05-28 05:03 local; ended 2024-05-28 05:15
+  NOAA narrative: Intense thunderstorm winds produced significant damage across Garland. A NWS Storm Survey determined wind speeds up to 95 mph moved through the city. Widespread tree, fence, and minor roof damage was observed throughout much of Garland, …
+
+
+A county-wide storm record: it shows the storm, not that this roof was hit. The inspection does that.

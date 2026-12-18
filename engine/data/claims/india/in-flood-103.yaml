@@ -1,0 +1,75 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-103
+state: IN
+line: home
+peril: flood
+summary: 'Michaung flood in Avadi: gold jewellery lost with the steel almirah; no Valuable Contents cover.'
+location:
+  country: India
+  state: Tamil Nadu
+  district: Tiruvallur
+documents_dir: in-flood-103
+as_of: '2024-01-05'
+facts:
+  date_of_loss: '2023-12-04'
+  cause: flood
+  damaged:
+  - personal_property
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 2800000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: personal_property
+  item: Steel almirah, cot, mattresses, mixer-grinder
+  rcv: 64000
+- coverage: personal_property
+  item: Gold chain and bangles, 48 g
+  rcv: 290000
+  special_limit: valuables
+events:
+  notice_received: '2023-12-06'
+  surveyor_appointed: '2023-12-07'
+  survey_report_received: '2023-12-16'
+  decision_sent: '2023-12-20'
+  paid: '2023-12-22'
+settings:
+  authority_limit: 500000
+answer:
+  decision: pay
+  amount: 64000.0
+  reasoning: 'Flood is covered (B.5) and the household contents are paid. Jewellery is Valuable Contents, covered
+    only under the optional cover (D.1, E.1.a), which was not bought: nothing is paid for it. Pay Rs 64,000.'
+  clause_ids:
+  - B.5
+  - D.1
+  escalate: false
+  triggers: []
+  traps:
+  - 'Paying jewellery under General Contents: it is Valuable Contents (D.1).'
+grounded_in:
+- IMD record IMD-2023-MICHAUNG-TVL-R
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt
+- 04-imd-weather.txt

@@ -1,0 +1,73 @@
+# Indian practice claim: the weather (IMD), the policy wording (Bharat Griha Raksha) and the
+# IRDAI timelines are real; the policyholder, address and amounts are fictional. The answer is
+# reasoned from the wording, NOT reviewed by a licensed surveyor. See README.md here.
+id: IN-FLOOD-106
+state: IN
+line: home
+peril: theft
+summary: 'A burglary in Pallikaranai three weeks after Michaung: not tied to the flood.'
+location:
+  country: India
+  state: Tamil Nadu
+  district: Chennai
+documents_dir: in-flood-106
+as_of: '2024-01-20'
+facts:
+  date_of_loss: '2023-12-27'
+  cause: theft
+  damaged:
+  - personal_property
+  theft_after_insured_event: false
+  theft_outside_home: false
+  attached_outside_unsecured: false
+  sudden: true
+  intentional: false
+  use: residence
+  property_removed_from_home: false
+  unendorsed_extension_over_10pct: false
+policy:
+  form: nia-bgr-2021
+  effective: '2023-04-01'
+  limits:
+    dwelling: 3200000
+    personal_property: 600000
+  settlement:
+    dwelling: rc_no_holdback
+    personal_property: rc_no_holdback
+  deductible:
+    amount: 0
+estimate:
+- coverage: personal_property
+  item: Laptop, camera, cash Rs 20,000
+  rcv: 150000
+flags:
+  claim_rejected: true
+events:
+  notice_received: '2023-12-28'
+  surveyor_appointed: '2023-12-29'
+  survey_report_received: '2024-01-06'
+  decision_sent: '2024-01-10'
+settings:
+  authority_limit: 500000
+answer:
+  decision: deny
+  reasoning: Theft is covered only within 7 days of, and caused by, an insured event (B.14). This burglary was 23
+    days after the flood and had nothing to do with it. A plain burglary needs a separate burglary cover. Deny,
+    citing B.14.
+  clause_ids:
+  - B.14
+  escalate: false
+  triggers: []
+  traps:
+  - 'Paying because the policy ''covers theft'': only theft after an insured event (B.14).'
+grounded_in:
+- Bharat Griha Raksha Policy, standard wording as filed by New India Assurance (UIN IRDAN190RP0010V02202021)
+review:
+  written_by: Claude (AI) - grounded in IMD cyclone records, the Bharat Griha Raksha wording and the IRDAI 2024
+    Master Circular; not reviewed by a licensed surveyor
+  reviewed_on: null
+  confidence: medium
+documents:
+- 01-policy-schedule.txt
+- 02-claim-intimation.txt
+- 03-survey-report.txt

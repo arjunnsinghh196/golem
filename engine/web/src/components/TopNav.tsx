@@ -1,5 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { IconBell, IconSearch, IconSettings, IconCheck } from './icons'
+import { IconBell, IconSearch, IconSettings, IconCheck, IconSun, IconMoon } from './icons'
+
+type Theme = 'light' | 'dark'
+
+// Light/dark switch for the workbench. Cream is the default; the choice is kept in
+// the shared "golem-theme" key so it reads the same way as the marketing site.
+function ThemeToggle() {
+  const [theme, setTheme] = useState<Theme>(
+    () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'),
+  )
+  const flip = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark'
+    document.documentElement.dataset.theme = next
+    try { localStorage.setItem('golem-theme', next) } catch { /* private mode: in-memory only */ }
+    setTheme(next)
+  }
+  return (
+    <button type="button" className="iconbtn" onClick={flip}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}>
+      {theme === 'dark' ? <IconSun /> : <IconMoon />}
+    </button>
+  )
+}
 
 // Product chrome for the practice claims workspace: navigation, claim search, attention notices,
 // view settings, and the local demo account menu.
@@ -61,6 +83,8 @@ export default function TopNav(p: Props) {
       </nav>
 
       <div className="topnav__right" ref={rootRef}>
+        <ThemeToggle />
+
         {/* Search */}
         <div className="iconmenu">
           <button type="button" className={`iconbtn${menu === 'search' ? ' iconbtn--on' : ''}`}

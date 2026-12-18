@@ -109,6 +109,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="app__bg" aria-hidden />
       <TopNav
         onHome={() => { if (queue?.rows[0]) open(queue.rows[0].id) }}
         search={search} onSearch={setSearch}

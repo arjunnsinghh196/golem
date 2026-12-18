@@ -214,7 +214,7 @@ is a FastAPI layer that reshapes what the engine already produces (it decides no
   walk with quotes, the deadlines table, the payout table, the adjuster's decision and the draft
   letters.
 
-There is one light palette (cream, ink, terracotta, leaf); the dark theme is gone.
+Cream is the default palette. The header's sun/moon switch turns on the dark cocoa theme, and the choice is remembered.
 
 ```
 pip install -r golem/web/requirements.txt    # once

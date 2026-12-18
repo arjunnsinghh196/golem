@@ -3,7 +3,7 @@
    Product world: structure, clarity, evidence.
    Calm, intelligent, dependable. No gradients, no glow, no floating bubbles. */
 :root {
-  /* Surfaces: cream paper, warm white work surfaces (one calm light world; no dark mode) */
+  /* Surfaces: cream paper, warm white work surfaces (the default; dark is below) */
   --bg: #efe3c8;
   --surface: #fbf7ee;
   --surface-2: #f5eddd;
@@ -62,6 +62,38 @@
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* Night world: cocoa field with solid warm work surfaces, chosen from the header's switch. */
+  --bg: #261c14;
+  --surface: #30241b;
+  --surface-2: #382b20;
+  --surface-3: #49382a;
+  --ink: #f5ead7;
+  --ink-soft: #d0bea1;
+  --ink-faint: #b19b7d;
+  --nav: #1f1711;
+  --nav-soft: #49382a;
+  --line: #574636;
+  --line-strong: #70583e;
+  --clay: #e28a62;
+  --terra: #d77c52;
+  --terra-ink: #f0a272;
+  --terra-soft: #4a2b20;
+  --terra-line: #724633;
+  --leaf: #8fa96f;
+  --leaf-ink: #c3d5a8;
+  --leaf-soft: #283421;
+  --leaf-line: #4a5a3b;
+  --amber: #edc36a;
+  --amber-soft: #493a21;
+  --amber-line: #745a2d;
+  --slate: #b0c3c3;
+  --slate-soft: #303b3b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2), 0 2px 10px rgba(0, 0, 0, 0.18);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.3);
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }

@@ -203,6 +203,7 @@ python -m golem.audit --show --log data/audit/decisions.jsonl
 **9. The workbench** (Achievement 4, the demo). A thin web app over everything above. `golem/web/`
 is a FastAPI layer that reshapes what the engine already produces (it decides nothing), and
 `engine/web/` is the React/Vite front end. It looks like one cream window on watercolor paper:
+- **Around it:** the same header as before (logo, search, notifications, settings, account) and the same footer.
 - **The window:** a title bar, the practice queue down the left (one card per chosen claim, with a
   dot for its state), and one claim on the right.
 - **The claim:** a header, then three cards that tell the file at a glance:

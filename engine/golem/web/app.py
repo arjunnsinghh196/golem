@@ -26,6 +26,7 @@ from golem import audit
 from golem import deadlines as dl
 from golem import usage
 from golem.config import DEFAULT_UPLOADS_DIR, get_settings
+from golem.currency import localize
 from golem.errors import ConfigError, DataError, ExtractionError, GolemError
 from golem.eval.baseline import GOLD_DECISIONS
 from golem.ingest.documents import document_text
@@ -43,6 +44,7 @@ log = get_logger(__name__)
 
 ENGINE_ROOT = Path(__file__).resolve().parent.parent.parent
 CLAIMS_DIR = (ENGINE_ROOT / "data" / "claims" / "examples").resolve()
+INDIA_DIR = (ENGINE_ROOT / "data" / "claims" / "india").resolve()   # the Indian practice claims
 UPLOADS_DIR = DEFAULT_UPLOADS_DIR                            # gitignored: claim docs stay local
 DEFAULT_WEB_DIST = ENGINE_ROOT / "web" / "dist"             # the frontend build, when present
 
@@ -102,6 +104,7 @@ def _open_store() -> Store:
         _STORE = Store.open(s.database_url)
         for tenant_id in _known_tenants(s):
             seed_examples(_STORE, tenant_id=tenant_id)   # idempotent: creates the tenant, imports claims
+            seed_examples(_STORE, tenant_id=tenant_id, claims_dir=INDIA_DIR)
         _STORE_URL = s.database_url
     return _STORE
 
@@ -178,6 +181,7 @@ def _claims(tenant: str) -> list[dict]:
             "id": c.claim_id,
             "state": c.state.upper(),
             "summary": c.summary,
+            "peril": c.peril,
             "form": policy.get("form"),
             "has_estimate": bool(c.data.get("estimate")),
             "has_documents": bool(c.documents_dir),
@@ -205,14 +209,18 @@ def _deadline_counts(wf) -> dict:
 
 
 @app.get("/api/queue")
-def queue(as_of: str | None = None, tenant: str = Depends(current_tenant)) -> dict:
+def queue(as_of: str | None = None, ids: str | None = None, tenant: str = Depends(current_tenant)) -> dict:
     """One summary row per practice claim, worked with the engine: verdict, recommendation, the
     state of its deadlines and what's payable now. Drives the claims-queue dashboard. Real data
-    only — the practice claims, no invented rows."""
+    only — the practice claims, no invented rows. `ids` (comma-separated) limits it to the claims
+    the adjuster chose to work, and only those are worked."""
+    chosen = {i.strip() for i in ids.split(",") if i.strip()} if ids else None
     rows = []
     agg = {"covered": 0, "partly_covered": 0, "not_covered": 0, "need_facts": 0, "no_walk": 0}
     attention = 0
     for summary in _claims(tenant):
+        if chosen is not None and summary["id"] not in chosen:
+            continue
         try:
             wf = _work(tenant, summary["id"], as_of, False, None)
         except HTTPException:
@@ -233,7 +241,10 @@ def queue(as_of: str | None = None, tenant: str = Depends(current_tenant)) -> di
             "verdict_label": cov.VERDICTS.get(verdict, "") if verdict else "",
             "peril": wf.walk.peril if wf.walk else "",
             "decision": audit.recommendation(wf)["decision"],
-            "net_now": str(wf.settlement.net_now) if wf.settlement is not None else None,
+            "net_now": serialize.to_display(
+                {"net_now": str(wf.settlement.net_now)}, serialize.money_display(wf.currency))["net_now"]
+            if wf.settlement is not None else None,
+            "currency": serialize.money_display(wf.currency)["currency"],
             "deadlines": counts,
             "open_questions": len(wf.open_questions),
             "escalate": escalate,
@@ -261,10 +272,9 @@ def get_letters(claim_id: ClaimId, as_of: str | None = None,
                 from_documents: bool = False, provider: str | None = None,
                 tenant: str = Depends(current_tenant)) -> dict:
     wf = _work(tenant, claim_id, as_of, from_documents, provider)
-    return {
-        "missing_documents": missing_documents_letter(wf),
-        "coverage": coverage_letter(wf),
-    }
+    letters = {"missing_documents": localize(missing_documents_letter(wf), wf.currency),
+               "coverage": localize(coverage_letter(wf), wf.currency)}
+    return serialize.to_display(letters, serialize.money_display(wf.currency))
 
 
 # ---------------------------------------------------------------------------
@@ -343,12 +353,23 @@ def _final_fields(decision: str, amount: str | None, recommendation: dict) -> tu
     return ("edit" if changed else "approve"), changed, {"decision": decision, "amount": final_amount}
 
 
+def _to_policy_currency(amount: str | None, wf, rec: dict) -> str | None:
+    """An amount the adjuster typed in the display currency, back in the policy's currency, so the
+    audit trail records what the policy pays. Typing the shown recommendation keeps it exact."""
+    shown = serialize.money_display(wf.currency)
+    if amount in (None, "") or not shown["rate"]:
+        return amount
+    if rec.get("amount") is not None and serialize.to_display({"amount": rec["amount"]}, shown)["amount"] == str(money(amount)):
+        return rec["amount"]
+    return str(money(money(amount) * Decimal(str(shown["rate"]))))
+
+
 @app.post("/api/claim/{claim_id}/decision")
 def record_decision(claim_id: ClaimId, body: DecisionIn,
                     tenant: str = Depends(current_tenant)) -> dict:
     wf = _work(tenant, claim_id, body.as_of, body.from_documents, body.provider)
     rec = audit.recommendation(wf)
-    action, is_correction, final = _final_fields(body.decision, body.amount, rec)
+    action, is_correction, final = _final_fields(body.decision, _to_policy_currency(body.amount, wf, rec), rec)
     d = tenant_store(tenant).record_decision(
         wf.claim_id, actor=body.actor or "unknown", action=action, recommended=rec,
         final=final, is_correction=is_correction, reason=body.reason,

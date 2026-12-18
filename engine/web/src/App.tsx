@@ -7,6 +7,8 @@ import type { Note } from './components/TopNav'
 import Queue from './components/Queue'
 import Worksheet from './components/Worksheet'
 import Login from './components/Login'
+import ClaimPicker from './components/ClaimPicker'
+import { savedChoice, saveChoice } from './choice'
 import { longDate } from './format'
 import './App.css'
 
@@ -37,8 +39,11 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [attentionOnly, setAttentionOnly] = useState(false)
+  // The claims chosen after sign-in (null: not chosen yet, so ask), and whether the picker is open.
+  const [chosen, setChosen] = useState<string[] | null>(() => savedChoice())
+  const [picking, setPicking] = useState(false)
 
-  const signOut = () => { clearApiKey(); setAuthed(false); setQueue(null); setOpenId(null); setWf(null); setError(null) }
+  const signOut = () => { clearApiKey(); saveChoice(null); setChosen(null); setAuthed(false); setQueue(null); setOpenId(null); setWf(null); setError(null) }
 
   // A rejected key (401) can only mean this session is no longer signed in: drop it and go back.
   const onError = (e: unknown) => {
@@ -51,9 +56,9 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!authed) return
-    getQueue(AS_OF).then(setQueue).catch(onError)
-  }, [authed])
+    if (!authed || !chosen) return
+    getQueue(AS_OF, chosen).then(setQueue).catch(onError)
+  }, [authed, chosen])
 
   useEffect(() => {
     if (!openId) return
@@ -72,6 +77,13 @@ export default function App() {
   const open = (id: string) => { setSearch(''); setOpenId(id) }
 
   if (!authed) return <Login onSignIn={() => setAuthed(true)} />
+  if (!chosen || picking) {
+    return (
+      <ClaimPicker initial={chosen}
+        onDone={(ids) => { saveChoice(ids); setQueue(null); setChosen(ids); setPicking(false); home() }}
+        onCancel={chosen ? () => setPicking(false) : undefined} />
+    )
+  }
 
   return (
     <div className="app">
@@ -87,7 +99,8 @@ export default function App() {
       <aside className="prototype-banner" aria-label="Prototype data notice">
         <span className="prototype-banner__mark" aria-hidden="true">i</span>
         <p><strong>Practice workspace.</strong> This local prototype uses synthetic claims. Do not upload real policyholder documents; document text is sent to the selected model provider for extraction.</p>
-        <span className="prototype-banner__scope">Coverage map: TX FAIR Plan</span>
+        <span className="prototype-banner__scope">{chosen.length} claim{chosen.length === 1 ? '' : 's'} chosen</span>
+        <button type="button" className="btn btn--sm" onClick={() => setPicking(true)}>Change claims</button>
       </aside>
       <main id="main" className="app__main">
         {error && <div className="banner banner--error">{error}</div>}

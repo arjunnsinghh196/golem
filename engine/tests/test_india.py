@@ -254,3 +254,40 @@ class Claims(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Display(unittest.TestCase):
+    """The workbench shows a rupee claim in dollars at a stated rate; the engine stays in rupees."""
+
+    def test_text_and_amounts_convert(self):
+        from golem.currency import convert, text_to_usd  # noqa: PLC0415
+        self.assertEqual(convert("160000", "92.14"), D("1736.49"))
+        self.assertEqual(text_to_usd("owed ₹7,000.00 and ₹1,60,000.00.", "92.14"), "owed $75.97 and $1,736.49.")
+        self.assertEqual(text_to_usd("no rupees here: $5.00", "92.14"), "no rupees here: $5.00")
+
+    def test_worksheet_payload_is_in_dollars(self):
+        from golem.web import serialize  # noqa: PLC0415
+        wf = work_claim(practice.load(practice.INDIA_DIR)[0], as_of=date(2024, 1, 10))
+        out = serialize.workfile_to_dict(wf)
+        self.assertEqual(out["money"]["currency"], "USD")
+        self.assertEqual(out["money"]["policy_currency"], "INR")
+        self.assertEqual(out["payout"]["currency"], "USD")
+        self.assertNotIn("₹", str({k: v for k, v in out.items() if k != "money"}))
+        self.assertEqual(D(out["payout"]["net_now"]), (wf.settlement.net_now / D("92.14")).quantize(D("0.01")))
+
+    def test_native_display_keeps_rupees(self):
+        import os  # noqa: PLC0415
+
+        from golem.web import serialize  # noqa: PLC0415
+        os.environ["GOLEM_DISPLAY_CURRENCY"] = "native"
+        try:
+            wf = work_claim(practice.load(practice.INDIA_DIR)[0], as_of=date(2024, 1, 10))
+            out = serialize.workfile_to_dict(wf)
+            self.assertEqual(out["money"]["currency"], "INR")
+            self.assertEqual(D(out["payout"]["net_now"]), wf.settlement.net_now)
+        finally:
+            del os.environ["GOLEM_DISPLAY_CURRENCY"]
+
+    def test_us_claims_are_untouched(self):
+        from golem.web import serialize  # noqa: PLC0415
+        self.assertEqual(serialize.money_display("USD")["rate"], None)

@@ -9,7 +9,7 @@ which swaps the symbol and regroups the digits the local way: $1,234,567.00 beco
 from __future__ import annotations
 
 import re
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 SYMBOLS = {"USD": "$", "INR": "₹"}
 
@@ -46,6 +46,19 @@ def localize(text: str, currency: str | None) -> str:
         raise ValueError(f"unknown currency {currency!r}")
     text = _DOLLAR.sub(lambda m: "₹" + _regroup(m.group(1)), text)
     return _GROUPED.sub(lambda m: _regroup(m.group(1)) + (m.group(2) or ""), text)
+
+
+def convert(amount, rate) -> Decimal:
+    """An amount in a foreign currency, in dollars at `rate` units to the dollar, to the cent."""
+    return (Decimal(str(amount)) / Decimal(str(rate))).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+
+
+_RUPEES = re.compile(r"₹(\d[\d,]*(?:\.\d+)?)")
+
+
+def text_to_usd(text: str, rate) -> str:
+    """Every ₹ amount in `text` restated in dollars at `rate` (₹ per $): ₹1,60,000.00 -> $1,736.49."""
+    return _RUPEES.sub(lambda m: f"${convert(m.group(1).replace(',', ''), rate):,}", text)
 
 
 def fmt(amount: Decimal | float | int, currency: str | None = "USD") -> str:

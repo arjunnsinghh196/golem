@@ -287,6 +287,7 @@ export default function Worksheet({ wf, onBack, onUpdate }: WorksheetProps) {
 
       {wf.payout && (
         <Section title="Payout">
+          {wf.money?.rate && <p className="money-note">{wf.money.note}</p>}
           <PayoutTable p={wf.payout} />
         </Section>
       )}

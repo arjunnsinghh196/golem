@@ -27,6 +27,10 @@ Environment variables
                         retention tool runs (golem-retention). Unset or 0 => keep indefinitely.
   GOLEM_ENCRYPTION_KEY  32-byte key (base64url or hex) to encrypt stored document text at rest.
                         Unset => stored as plaintext. Generate one with: python -m golem.crypto
+  GOLEM_DISPLAY_CURRENCY  the currency the workbench shows money in: USD (default) converts a rupee
+                        claim's amounts to dollars; "native" shows each claim in its policy's currency.
+  GOLEM_INR_PER_USD     rupees to the dollar for that conversion (default 92.14, the FBIL/RBI
+                        reference rate of 17 Dec 2026). GOLEM_FX_DATE names the rate's date.
 """
 
 from __future__ import annotations
@@ -85,6 +89,9 @@ class Settings:
     web_dist: str | None
     retention_days: int | None
     encryption_key: str | None
+    display_currency: str = "USD"
+    inr_per_usd: float = 92.14
+    fx_date: str = "2026-12-17"
 
     @property
     def auth_enabled(self) -> bool:
@@ -124,6 +131,9 @@ class Settings:
             web_dist=s("GOLEM_WEB_DIST"),
             retention_days=(lambda n: n if n and n > 0 else None)(num("GOLEM_RETENTION_DAYS", "0", int)),
             encryption_key=s("GOLEM_ENCRYPTION_KEY"),
+            display_currency=(s("GOLEM_DISPLAY_CURRENCY", "USD") or "USD").upper(),
+            inr_per_usd=num("GOLEM_INR_PER_USD", "92.14", float),
+            fx_date=s("GOLEM_FX_DATE", "2026-12-17") or "2026-12-17",
         )
 
 

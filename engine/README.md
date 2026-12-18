@@ -269,8 +269,16 @@ worked under Indian rules end to end:
   - Rs 5,000 a day for an unpaid Ombudsman award.
 - **Weather.** India Meteorological Department records by district, for Cyclone Michaung (Chennai,
   Dec 2023) and Cyclone Biparjoy (Kutch, June 2023).
-- **Currency.** Every amount is in rupees with Indian grouping (₹12,34,567.00), set by the form
-  map's `currency: INR`.
+- **Currency.** The engine computes in rupees and its command-line output uses Indian grouping
+  (₹12,34,567.00), set by the form map's `currency: INR`.
+  - The workbench shows every amount in US dollars by default, converted at a stated rate
+    (`GOLEM_INR_PER_USD`, default ₹92.14 = $1, the FBIL/RBI reference rate of 17 Dec 2026). Each
+    Indian payout states the rate it used.
+  - An amount the adjuster types is turned back into rupees before it goes in the audit trail.
+  - Quoted rules keep their own figures, such as "Rs 500 a day".
+- **Choosing claims.** After sign-in, the workbench asks which claims to work: a short sample,
+  India only, US only, or any group or single claim. Only those are worked. "Change claims" in the
+  queue reopens the choice.
 
 ```
 python -m golem.ingest.policy fetch nia-bgr-2021      # once: download and split the wording
@@ -331,6 +339,8 @@ read fresh each call, so a test can patch the environment and see the change. Th
 | `GOLEM_AUDIT_LOG` | decision-log path (the JSONL log) | `data/audit/decisions.jsonl` |
 | `GOLEM_DATABASE_URL` | data store, `sqlite:///<path>` or `sqlite:///:memory:` | `data/golem.db` |
 | `GOLEM_TENANT` | the tenant the workbench serves (until auth lands) | `practice` |
+| `GOLEM_DISPLAY_CURRENCY` | how the workbench shows money: `USD` converts rupee claims to dollars; `native` keeps each policy's currency | `USD` |
+| `GOLEM_INR_PER_USD` / `GOLEM_FX_DATE` | the rupee rate for that conversion, and its date | `92.14` / `2026-12-17` (FBIL/RBI reference rate) |
 
 Errors the engine raises on purpose live in `golem/errors.py` under one base, `GolemError`
 (`ConfigError`, `DataError`, `ProviderError`, and `ExtractionError`/`GroqError`). Library code raises

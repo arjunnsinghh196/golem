@@ -170,12 +170,23 @@ export interface WorkFile {
   escalation: Escalation | null
   notes: string[]
   recommendation: Recommendation
+  money?: MoneyDisplay
+}
+
+// How a claim's money is shown: in its policy's currency, or converted to dollars at a stated rate.
+export interface MoneyDisplay {
+  currency: string
+  policy_currency: string
+  rate: number | null
+  rate_date: string | null
+  note: string
 }
 
 export interface ClaimSummary {
   id: string
   state: string
   summary: string
+  peril?: string
   form: string | null
   has_estimate: boolean
   has_documents: boolean

@@ -50,8 +50,11 @@ export function getClaims(): Promise<{ claims: ClaimSummary[] }> {
   return request('/api/claims')
 }
 
-export function getQueue(asOf?: string): Promise<QueueResponse> {
-  const qs = asOf ? `?as_of=${encodeURIComponent(asOf)}` : ''
+export function getQueue(asOf?: string, ids?: string[] | null): Promise<QueueResponse> {
+  const p = new URLSearchParams()
+  if (asOf) p.set('as_of', asOf)
+  if (ids) p.set('ids', ids.join(','))
+  const qs = p.toString() ? `?${p}` : ''
   return request(`/api/queue${qs}`)
 }
 

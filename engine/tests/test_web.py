@@ -387,3 +387,29 @@ class SpaServingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChosenClaimsAndDollars(WebApiTest):
+    def test_queue_works_only_the_chosen_claims(self):
+        q = self.client.get("/api/queue", params={"ids": "IN-FLOOD-101,TX-RAIN-TFPA-001"}).json()
+        self.assertEqual(sorted(r["id"] for r in q["rows"]), ["IN-FLOOD-101", "TX-RAIN-TFPA-001"])
+        self.assertTrue(all(r["currency"] == "USD" for r in q["rows"]))
+
+    def test_indian_claims_are_listed_with_their_peril(self):
+        claims = self.client.get("/api/claims").json()["claims"]
+        india = [c for c in claims if c["state"] == "IN"]
+        self.assertGreaterEqual(len(india), 30)
+        self.assertTrue(all(c["peril"] for c in india))
+
+    def test_a_typed_dollar_amount_is_recorded_in_rupees(self):
+        wf = self.client.get("/api/claim/IN-FLOOD-107").json()
+        shown = wf["recommendation"]["amount"]
+        # Typing the amount shown approves it, recorded at the exact rupee figure.
+        d = self.client.post("/api/claim/IN-FLOOD-107/decision",
+                             json={"decision": "pay", "amount": shown, "actor": "t"}).json()
+        self.assertEqual(d["action"], "approve")
+        self.assertEqual(d["final"]["amount"], "160000.00")
+        # A different dollar amount is converted at the rate: $1,000 -> Rs 92,140.
+        d = self.client.post("/api/claim/IN-FLOOD-107/decision",
+                             json={"decision": "pay", "amount": "1000", "actor": "t"}).json()
+        self.assertEqual(d["final"]["amount"], "92140.00")

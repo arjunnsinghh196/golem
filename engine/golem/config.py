@@ -92,6 +92,7 @@ class Settings:
     display_currency: str = "USD"
     inr_per_usd: float = 92.14
     fx_date: str = "2026-12-17"
+    seed_extra_claims: bool = True
 
     @property
     def auth_enabled(self) -> bool:
@@ -134,6 +135,7 @@ class Settings:
             display_currency=(s("GOLEM_DISPLAY_CURRENCY", "USD") or "USD").upper(),
             inr_per_usd=num("GOLEM_INR_PER_USD", "92.14", float),
             fx_date=s("GOLEM_FX_DATE", "2026-12-17") or "2026-12-17",
+            seed_extra_claims=(s("GOLEM_SEED_EXTRA_CLAIMS", "1") or "1") not in ("0", "false", "no"),
         )
 
 

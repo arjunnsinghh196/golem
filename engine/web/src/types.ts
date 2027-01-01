@@ -198,6 +198,7 @@ export interface ClaimSummary {
   summary: string
   peril?: string
   form: string | null
+  collection?: string | null
   has_estimate: boolean
   has_documents: boolean
 }
@@ -236,4 +237,55 @@ export interface QueueResponse {
   needs_attention: number
   verdicts: Record<string, number>
   as_of: string | null
+}
+
+// Immigration Desk — N-400 naturalization eligibility (golem/reason/eligibility.py).
+
+export interface EligGate {
+  id: string
+  name: string
+  status: 'pass' | 'fail' | 'unknown' | 'note' | 'review' | 'escalate'
+  detail: string
+  cites: string[]
+  quote: string
+  quote_cite: string
+  question: string
+}
+
+export interface Presence {
+  period_years: number
+  period_start: string | null
+  filing_date: string | null
+  period_days: number
+  required_days: number
+  absent_days: number
+  present_days: number
+  trips: { label: string; absent_days: number }[]
+}
+
+export interface Eligibility {
+  case_id: string
+  basis: string
+  basis_label: string
+  verdict: string
+  verdict_label: string
+  gates: EligGate[]
+  presence: Presence | null
+  questions: string[]
+  escalation: Escalation
+  disclaimer: string
+  warnings: string[]
+}
+
+export interface CaseRow {
+  id: string
+  basis: string
+  basis_label: string
+  verdict: string
+  verdict_label: string
+  needs_attention: boolean
+}
+
+export interface CasesResponse {
+  cases: CaseRow[]
 }

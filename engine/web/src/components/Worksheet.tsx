@@ -181,7 +181,8 @@ function Deadlines({ deadlines }: { deadlines: Deadline[] }) {
   )
 }
 
-function PayoutTable({ p }: { p: Payout }) {
+function PayoutTable({ p, currency }: { p: Payout; currency?: string }) {
+  const m = (s: string | null | undefined) => money(s, currency)
   return (
     <>
       <table className="payout">
@@ -195,28 +196,28 @@ function PayoutTable({ p }: { p: Payout }) {
           {p.coverages.map((c) => (
             <tr key={c.coverage}>
               <td>{c.label}{c.capped && <span className="tag">capped</span>}</td>
-              <td>{money(c.rcv)}</td>
-              <td>{money(c.depreciation)}</td>
-              <td>{money(c.acv)}</td>
-              <td>{money(c.deductible_now)}</td>
-              <td>{money(c.pay_now)}</td>
-              <td>{money(c.held_back)}</td>
+              <td>{m(c.rcv)}</td>
+              <td>{m(c.depreciation)}</td>
+              <td>{m(c.acv)}</td>
+              <td>{m(c.deductible_now)}</td>
+              <td>{m(c.pay_now)}</td>
+              <td>{m(c.held_back)}</td>
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <th colSpan={5}>Total</th>
-            <td>{money(p.pay_now)}</td>
-            <td>{money(p.held_back)}</td>
+            <td>{m(p.pay_now)}</td>
+            <td>{m(p.held_back)}</td>
           </tr>
         </tfoot>
       </table>
       <dl className="kv">
         <dt>Deductible</dt><dd>{p.deductible_note}</dd>
-        {Number(p.prior_payments) > 0 && <><dt>Already paid</dt><dd>{money(p.prior_payments)}</dd></>}
-        <dt>Net payable now</dt><dd><strong>{money(p.net_now)}</strong></dd>
-        <dt>Owed in full once work is done</dt><dd>{money(p.pay_full)}</dd>
+        {Number(p.prior_payments) > 0 && <><dt>Already paid</dt><dd>{m(p.prior_payments)}</dd></>}
+        <dt>Net payable now</dt><dd><strong>{m(p.net_now)}</strong></dd>
+        <dt>Owed in full once work is done</dt><dd>{m(p.pay_full)}</dd>
       </dl>
       {p.issues.length > 0 && (
         <div className="callout callout--warn">
@@ -334,10 +335,10 @@ function DeadlinePayoutCard({ wf }: { wf: WorkFile }) {
       )}
       <div className="figure">
         <span className="figure__label">Payable now</span>
-        <span className="figure__value">{p ? money(p.net_now) : '—'}</span>
+        <span className="figure__value">{p ? money(p.net_now, wf.money?.currency) : '—'}</span>
         <span className="figure__note">
           {!p ? 'No estimate on file yet'
-            : ded > 0 ? `After ${money(p.deductible)} deductible`
+            : ded > 0 ? `After ${money(p.deductible, wf.money?.currency)} deductible`
               : 'No deductible taken'}
           {wf.money?.rate ? ` · converted from rupees at ₹${wf.money.rate} = $1` : ''}
         </span>
@@ -371,7 +372,7 @@ function CoverageCard({ wf }: { wf: WorkFile }) {
             <span className="path__label">Recommended path</span>
             <span className="path__name">{PATH_LABEL[rec.decision] ?? DECISION_LABEL[rec.decision] ?? rec.decision}</span>
           </div>
-          {rec.amount && rec.decision !== 'deny' && <span className="path__amount">{money(rec.amount)} net now</span>}
+          {rec.amount && rec.decision !== 'deny' && <span className="path__amount">{money(rec.amount, wf.money?.currency)} net now</span>}
         </div>
       )}
       <p className="card__fine">
@@ -447,7 +448,7 @@ export default function Worksheet({ wf, onUpdate }: WorksheetProps) {
       {wf.payout && (
         <Section title="Payout">
           {wf.money?.rate && <p className="money-note">{wf.money.note}</p>}
-          <PayoutTable p={wf.payout} />
+          <PayoutTable p={wf.payout} currency={wf.money?.currency} />
         </Section>
       )}
 

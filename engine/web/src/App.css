@@ -903,3 +903,42 @@ body::after {
   .window__path { font-size: 13px; }
   .winpill { display: none; }
 }
+
+/* ---- Desk switch (Claims / Immigration) ---------------------------- */
+.desktabs { display: inline-flex; gap: 2px; background: var(--surface-3); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.desktab {
+  border: none; background: none; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+  color: var(--ink-faint); padding: 5px 13px; border-radius: 999px; white-space: nowrap;
+}
+.desktab:hover { color: var(--ink); }
+.desktab.is-on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.deskswitch--float { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 30; }
+
+/* ---- Immigration eligibility view ---------------------------------- */
+.elig .gates { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.gate { display: flex; gap: 12px; align-items: flex-start; }
+.gate__mark {
+  flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 13px; font-weight: 700; margin-top: 1px;
+}
+.gate__mark--leaf { background: var(--leaf-soft); color: var(--leaf-ink); }
+.gate__mark--terra { background: var(--terra-soft); color: var(--terra-ink); }
+.gate__mark--amber { background: var(--amber-soft); color: var(--amber); }
+.gate__mark--slate { background: var(--slate-soft); color: var(--slate); }
+.gate__mark--quiet { background: var(--surface-3); color: var(--ink-faint); }
+.gate__body { flex: 1; min-width: 0; }
+.gate__name { font-weight: 600; font-size: 14px; color: var(--ink); }
+.gate__detail { margin: 3px 0 0; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
+.gate__q { margin: 5px 0 0; font-size: 13px; color: var(--slate); }
+.presence__sum { font-size: 15px; color: var(--ink-soft); margin: 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
+.presence__sum .ok { color: var(--leaf-ink); }
+.presence__sum .short { color: var(--terra-ink); }
+.presence__need { color: var(--ink-faint); font-size: 13px; }
+.trips { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+.trips td { padding: 6px 0; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.trips__days { text-align: right; color: var(--ink-faint); white-space: nowrap; }
+.elig .questions { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+.elig__disclaimer {
+  margin: 4px 22px 0; font-size: 12px; color: var(--ink-faint); line-height: 1.5;
+  border-top: 1px solid var(--line); padding-top: 12px;
+}

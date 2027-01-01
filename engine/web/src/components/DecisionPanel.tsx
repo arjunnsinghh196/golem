@@ -61,7 +61,7 @@ export default function DecisionPanel({ wf }: Props) {
                 aria-pressed={decision === recommended} onClick={() => choose(recommended)}>
           <span className="decision-option__eyebrow">Recommended</span>
           <strong><DecisionChip decision={recommended} /></strong>
-          <span>{wf.recommendation.amount ? `Engine estimate: ${money(wf.recommendation.amount)} net now.` : 'Based on the cited coverage walk and facts in this file.'}</span>
+          <span>{wf.recommendation.amount ? `Engine estimate: ${money(wf.recommendation.amount, wf.money?.currency)} net now.` : 'Based on the cited coverage walk and facts in this file.'}</span>
           {wf.recommendation.clauses.length > 0 && <small>Grounded in {wf.recommendation.clauses.join(', ')}</small>}
         </button>
         <button type="button" className={`decision-option${decision === alternate ? ' decision-option--selected' : ''}`}
@@ -117,6 +117,7 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
   return <section className="section"><header className="section__head"><h3>{title}</h3>{subtitle && <span className="section__subtitle">{subtitle}</span>}</header>{children}</section>
 }
 
-function money(amount: string) {
-  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(Number(amount))
+function money(amount: string, currency = 'USD') {
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US'
+  return new Intl.NumberFormat(locale, { style: 'currency', currency }).format(Number(amount))
 }

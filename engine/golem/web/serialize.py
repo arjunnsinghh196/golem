@@ -16,6 +16,7 @@ from golem.audit import recommendation
 from golem.config import get_settings
 from golem.currency import convert, text_to_usd
 from golem.reason import coverage as cov
+from golem.reason import eligibility as el
 from golem.reason.facts import Extraction
 from golem.workfile import WorkFile, triage
 
@@ -126,6 +127,58 @@ def escalation_to_dict(e) -> dict:
             {"code": t.code, "severity": t.severity, "detail": t.detail, "clauses": list(t.clauses)}
             for t in e.triggers
         ],
+    }
+
+
+def _gate_to_dict(g: el.Gate) -> dict:
+    return {
+        "id": g.id, "name": g.name, "status": g.status, "detail": g.detail,
+        "cites": list(g.cites), "quote": g.quote, "quote_cite": g.quote_cite, "question": g.question,
+    }
+
+
+def _presence_to_dict(p: el.Presence | None) -> dict | None:
+    if p is None:
+        return None
+    return {
+        "period_years": p.period_years,
+        "period_start": _date(p.period_start),
+        "filing_date": _date(p.filing_date),
+        "period_days": p.period_days,
+        "required_days": p.required_days,
+        "absent_days": p.absent_days,
+        "present_days": p.present_days,
+        "trips": [{"label": label, "absent_days": days} for label, days in p.trips],
+    }
+
+
+def eligibility_to_dict(e: el.Eligibility) -> dict:
+    """The N-400 eligibility walk for the immigration workbench. Like the claims worksheet, every
+    gate carries its own source cite (and a verbatim quote when the rulebook is fetched)."""
+    return {
+        "case_id": e.case_id,
+        "basis": e.basis,
+        "basis_label": e.basis_label,
+        "verdict": e.verdict,
+        "verdict_label": el.VERDICTS.get(e.verdict, e.verdict),
+        "gates": [_gate_to_dict(g) for g in e.gates],
+        "presence": _presence_to_dict(e.presence),
+        "questions": list(e.questions),
+        "escalation": escalation_to_dict(e.escalation),
+        "disclaimer": e.disclaimer,
+        "warnings": list(e.warnings),
+    }
+
+
+def case_row(e: el.Eligibility, case_id: str) -> dict:
+    """A lightweight queue row for the immigration rail."""
+    return {
+        "id": e.case_id or case_id,
+        "basis": e.basis,
+        "basis_label": e.basis_label,
+        "verdict": e.verdict,
+        "verdict_label": el.VERDICTS.get(e.verdict, e.verdict),
+        "needs_attention": e.verdict in {"fails_a_test", "need_facts", "refer"},
     }
 
 

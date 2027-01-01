@@ -11,6 +11,14 @@ interface Props {
   onUpdate: (wf: WorkFile) => void
 }
 
+// Mirror the backend's limits (golem/web/app.py) so the reader learns before a round trip, not after.
+const MAX_FILES = 8
+const MAX_FILE_BYTES = 4 * 1024 * 1024
+const MAX_TOTAL_BYTES = 16 * 1024 * 1024
+// The engine reads a UTF-8 text file or a PDF with a text layer; anything else it refuses.
+const accepted = (f: File) =>
+  /\.(txt|pdf)$/i.test(f.name) || f.type === 'text/plain' || f.type === 'application/pdf'
+
 export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Props) {
   const [open, setOpen] = useState(highlight)
   const [files, setFiles] = useState<File[]>([])
@@ -19,14 +27,37 @@ export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Prop
   const [dragging, setDragging] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  // Accept what the engine can read, skip the rest, and say plainly what was skipped and why —
+  // a dropped image or a 40 MB scan should never reach the model as an empty or truncated document.
   function add(list: FileList | null) {
     if (!list) return
-    const incoming = Array.from(list)
-    setFiles((prev) => {
-      const names = new Set(prev.map((f) => f.name))
-      return [...prev, ...incoming.filter((f) => !names.has(f.name))]
-    })
-    setError(null)
+    const names = new Set(files.map((f) => f.name))
+    const rejected: string[] = []
+    const tooBig: string[] = []
+    const empty: string[] = []
+    const fresh: File[] = []
+    for (const f of Array.from(list)) {
+      if (names.has(f.name)) continue
+      if (!accepted(f)) { rejected.push(f.name); continue }
+      if (f.size === 0) { empty.push(f.name); continue }
+      if (f.size > MAX_FILE_BYTES) { tooBig.push(f.name); continue }
+      names.add(f.name)
+      fresh.push(f)
+    }
+    let merged = [...files, ...fresh]
+    const msgs: string[] = []
+    if (merged.length > MAX_FILES) {
+      merged = merged.slice(0, MAX_FILES)
+      msgs.push(`At most ${MAX_FILES} documents at once — kept the first ${MAX_FILES}.`)
+    }
+    if (rejected.length) msgs.push(`Skipped ${rejected.join(', ')} — Golem reads .txt and .pdf only.`)
+    if (tooBig.length) msgs.push(`${tooBig.join(', ')}: over the 4 MB per-file limit.`)
+    if (empty.length) msgs.push(`${empty.join(', ')}: the file is empty.`)
+    if (merged.reduce((n, f) => n + f.size, 0) > MAX_TOTAL_BYTES) {
+      msgs.push('These add up to more than 16 MB — remove one before reading.')
+    }
+    setFiles(merged)
+    setError(msgs.length ? msgs.join(' ') : null)
   }
 
   function onDrop(e: DragEvent) {
@@ -66,7 +97,7 @@ export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Prop
     <section className={`section upload${highlight ? ' upload--highlight' : ''}`}>
       <header className="section__head">
         <h3>Read the claim's documents</h3>
-        <span className="section__subtitle">first notice of loss, inspection notes — .txt for now</span>
+        <span className="section__subtitle">first notice of loss, inspection notes — .txt or .pdf</span>
       </header>
 
       {busy ? (
@@ -93,7 +124,7 @@ export default function UploadPanel({ claimId, asOf, highlight, onUpdate }: Prop
             <input
               ref={inputRef}
               type="file"
-              accept=".txt,text/plain"
+              accept=".txt,.pdf,text/plain,application/pdf"
               multiple
               hidden
               onChange={(e) => add(e.target.files)}

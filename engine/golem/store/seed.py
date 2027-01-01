@@ -39,8 +39,10 @@ def _load_documents(claims_root: Path, documents_dir: str | None) -> dict[str, s
 
 
 def seed_examples(store: Store, *, claims_dir: Path | None = None, tenant_id: str = DEFAULT_TENANT,
-                  tenant_name: str = DEFAULT_TENANT_NAME, with_documents: bool = True) -> dict:
-    """Import every example claim into `tenant_id`, creating the tenant if needed. Returns counts."""
+                  tenant_name: str = DEFAULT_TENANT_NAME, with_documents: bool = True,
+                  collection: str | None = None) -> dict:
+    """Import every example claim into `tenant_id`, creating the tenant if needed. `collection` tags
+    each claim (examples / practice / grounded / india) so the picker can group them. Returns counts."""
     examples = claims_dir or EXAMPLES_DIR
     if store.get_tenant(tenant_id) is None:
         store.create_tenant(tenant_id, tenant_name)
@@ -63,7 +65,7 @@ def seed_examples(store: Store, *, claims_dir: Path | None = None, tenant_id: st
             peril=str(claim.get("peril", "")),
             summary=str(claim.get("summary", "")).strip(),
             documents_dir=documents_dir,
-            data={**claim, "policy": policy},
+            data={**claim, "policy": policy, "collection": collection or claim.get("collection")},
         )
         claims += 1
         if with_documents:

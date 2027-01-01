@@ -12,6 +12,7 @@ data agreement covers real files.
 
 from __future__ import annotations
 
+import threading
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -33,6 +34,7 @@ from golem.ingest.documents import document_text
 from golem.log import configure_logging, get_logger
 from golem.payout import money
 from golem.reason import coverage as cov
+from golem.reason import eligibility as elig
 from golem.store import Claim, Store, TenantStore
 from golem.store.seed import seed_examples
 from golem.web import cards, serialize
@@ -45,6 +47,9 @@ log = get_logger(__name__)
 ENGINE_ROOT = Path(__file__).resolve().parent.parent.parent
 CLAIMS_DIR = (ENGINE_ROOT / "data" / "claims" / "examples").resolve()
 INDIA_DIR = (ENGINE_ROOT / "data" / "claims" / "india").resolve()   # the Indian practice claims
+PRACTICE_DIR = (ENGINE_ROOT / "data" / "claims" / "practice").resolve()   # 92 worked practice claims
+GROUNDED_DIR = (ENGINE_ROOT / "data" / "claims" / "grounded").resolve()   # 44 real-storm/form claims
+CASES_DIR = (ENGINE_ROOT / "data" / "cases" / "naturalization").resolve()   # N-400 eligibility cases
 UPLOADS_DIR = DEFAULT_UPLOADS_DIR                            # gitignored: claim docs stay local
 DEFAULT_WEB_DIST = ENGINE_ROOT / "web" / "dist"             # the frontend build, when present
 
@@ -86,6 +91,13 @@ async def _golem_error(request: Request, exc: GolemError) -> JSONResponse:
 
 _STORE: Store | None = None
 _STORE_URL: str | None = None
+# The ASGI server runs request handlers in worker threads, and the SPA fires several API calls at
+# once on load. Opening + seeding the store is check-then-act (create the tenant if absent, import
+# the claims), so two first-requests racing here would double-create a tenant (UNIQUE violation) and
+# write concurrently (database is locked). This lock makes first-use init happen exactly once; every
+# other caller waits and then gets the ready store. SQLite itself is SERIALIZED (threadsafety 3), so
+# sharing the one connection across threads for ordinary reads/writes after that is safe.
+_STORE_LOCK = threading.Lock()
 
 
 def _known_tenants(s) -> list[str]:
@@ -95,18 +107,31 @@ def _known_tenants(s) -> list[str]:
 
 def _open_store() -> Store:
     """The open store, seeding each known tenant from the practice YAML on first use. Re-opens when
-    GOLEM_DATABASE_URL changes, so tests can point it at a throwaway db."""
+    GOLEM_DATABASE_URL changes, so tests can point it at a throwaway db. Thread-safe: init runs once."""
     global _STORE, _STORE_URL
     s = get_settings()
-    if _STORE is None or _STORE_URL != s.database_url:
+    if _STORE is not None and _STORE_URL == s.database_url:
+        return _STORE
+    with _STORE_LOCK:
+        # Re-check inside the lock: another thread may have finished initializing while we waited.
+        if _STORE is not None and _STORE_URL == s.database_url:
+            return _STORE
         if _STORE is not None:
             _STORE.close()
-        _STORE = Store.open(s.database_url)
+        store = Store.open(s.database_url)
         for tenant_id in _known_tenants(s):
-            seed_examples(_STORE, tenant_id=tenant_id)   # idempotent: creates the tenant, imports claims
-            seed_examples(_STORE, tenant_id=tenant_id, claims_dir=INDIA_DIR)
-        _STORE_URL = s.database_url
-    return _STORE
+            # Examples and India carry document folders; practice and grounded keep their facts inline
+            # (no documents seeded, so first-load stays quick). Every claim is tagged by collection.
+            seed_examples(store, tenant_id=tenant_id, collection="examples")
+            seed_examples(store, tenant_id=tenant_id, claims_dir=INDIA_DIR, collection="india")
+            if s.seed_extra_claims:   # the 92 practice + 44 grounded claims (GOLEM_SEED_EXTRA_CLAIMS=0 to skip)
+                seed_examples(store, tenant_id=tenant_id, claims_dir=PRACTICE_DIR,
+                              with_documents=False, collection="practice")
+                seed_examples(store, tenant_id=tenant_id, claims_dir=GROUNDED_DIR,
+                              with_documents=False, collection="grounded")
+        # Publish only once fully seeded, so no thread ever sees a half-seeded store.
+        _STORE, _STORE_URL = store, s.database_url
+        return _STORE
 
 
 def tenant_store(tenant_id: str) -> TenantStore:
@@ -118,9 +143,10 @@ def tenant_store(tenant_id: str) -> TenantStore:
 def reset_store() -> None:
     """Close and forget the cached store. Tests call this between cases."""
     global _STORE, _STORE_URL
-    if _STORE is not None:
-        _STORE.close()
-    _STORE, _STORE_URL = None, None
+    with _STORE_LOCK:
+        if _STORE is not None:
+            _STORE.close()
+        _STORE, _STORE_URL = None, None
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +209,7 @@ def _claims(tenant: str) -> list[dict]:
             "summary": c.summary,
             "peril": c.peril,
             "form": policy.get("form"),
+            "collection": c.data.get("collection"),
             "has_estimate": bool(c.data.get("estimate")),
             "has_documents": bool(c.documents_dir),
         })
@@ -537,6 +564,37 @@ def get_usage(claim_id: str | None = None, tenant: str = Depends(current_tenant)
     the configured per-model price (golem/usage.py); token counts are exact."""
     t = tenant_store(tenant)
     return {"summary": t.usage_summary(), "entries": [_usage_dict(u) for u in t.usage(claim_id)]}
+
+
+# ---------------------------------------------------------------------------
+# Immigration Desk — N-400 naturalization eligibility. The cases are source-grounded YAML (no tenant
+# data), read from disk and walked by golem.reason.eligibility; the rulebook quotes attach when the
+# sources are fetched locally, and cites show alone otherwise. Same shape as the claims queue.
+
+def _case_path(case_id: str) -> Path:
+    """The case YAML for an id, guarded against a path that escapes the cases folder."""
+    p = (CASES_DIR / f"{case_id}.yaml").resolve()
+    if p.parent != CASES_DIR or not p.is_file():
+        raise HTTPException(status_code=404, detail=f"no naturalization case {case_id!r}")
+    return p
+
+
+@app.get("/api/cases")
+def list_cases(tenant: str = Depends(current_tenant)) -> dict:
+    """The N-400 eligibility queue: one row per practice case, with its verdict."""
+    rows = []
+    for path in sorted(CASES_DIR.glob("*.yaml")):
+        e = elig.assess_file(path)
+        rows.append(serialize.case_row(e, path.stem))
+    return {"cases": rows}
+
+
+@app.get("/api/case/{case_id}")
+def get_case(case_id: ClaimId, tenant: str = Depends(current_tenant)) -> dict:
+    """One case walked end to end: the verdict, each statutory gate with its cite (and quote when the
+    rulebook is fetched), the physical-presence day count, questions, escalation and the disclaimer."""
+    e = elig.assess_file(_case_path(case_id))
+    return serialize.eligibility_to_dict(e)
 
 
 # ---------------------------------------------------------------------------

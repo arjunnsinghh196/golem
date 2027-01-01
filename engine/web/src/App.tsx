@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
-import { getClaim, getQueue, ApiError } from './api'
+import { getCase, getCases, getClaim, getQueue, ApiError } from './api'
 import { clearApiKey, getApiKey } from './auth'
-import type { QueueResponse, QueueRow, WorkFile } from './types'
+import type { CaseRow, Eligibility, QueueResponse, QueueRow, WorkFile } from './types'
 import TopNav from './components/TopNav'
 import type { Note } from './components/TopNav'
 import { longDate } from './format'
 import Rail from './components/Rail'
+import CaseRail from './components/CaseRail'
 import Worksheet from './components/Worksheet'
+import EligibilityView from './components/EligibilityView'
 import Login from './components/Login'
 import ClaimPicker from './components/ClaimPicker'
 import { savedChoice, saveChoice } from './choice'
 import './App.css'
+
+type Desk = 'claims' | 'immigration'
 
 // A fixed "as of" date so the demo's deadline countdowns are stable (the examples are dated 2027).
 const AS_OF = '2027-04-25'
@@ -46,6 +50,12 @@ export default function App() {
   // The header's claim search and needs-attention filter narrow the queue rail.
   const [search, setSearch] = useState('')
   const [attentionOnly, setAttentionOnly] = useState(false)
+  // Which desk is open. Immigration (N-400) has its own fixed case set, so it needs no claim picker.
+  const [desk, setDesk] = useState<Desk>('claims')
+  const [cases, setCases] = useState<CaseRow[] | null>(null)
+  const [openCaseId, setOpenCaseId] = useState<string | null>(null)
+  const [elig, setElig] = useState<Eligibility | null>(null)
+  const [eligLoading, setEligLoading] = useState(false)
 
   const signOut = () => {
     clearApiKey(); saveChoice(null); setChosen(null); setAuthed(false)
@@ -83,6 +93,24 @@ export default function App() {
       .finally(() => setLoading(false))
   }, [openId])
 
+  // Immigration desk: load the case list once, open the first; then walk whichever case is open.
+  useEffect(() => {
+    if (!authed || desk !== 'immigration' || cases) return
+    getCases()
+      .then((r) => { setCases(r.cases); setOpenCaseId((cur) => cur ?? r.cases[0]?.id ?? null) })
+      .catch(onError)
+  }, [authed, desk, cases])
+
+  useEffect(() => {
+    if (desk !== 'immigration' || !openCaseId) return
+    setEligLoading(true)
+    setError(null)
+    getCase(openCaseId)
+      .then(setElig)
+      .catch(onError)
+      .finally(() => setEligLoading(false))
+  }, [desk, openCaseId])
+
   const notes = useMemo(() => (queue ? toNotes(queue.rows) : []), [queue])
   const rows = useMemo(() => {
     if (!queue) return null
@@ -91,19 +119,59 @@ export default function App() {
       (!q || [r.id, r.state, r.summary, r.title ?? ''].some((x) => x.toLowerCase().includes(q))))
   }, [queue, search, attentionOnly])
   const open = (id: string) => { if (id !== openId) { setWf(null); setOpenId(id) } }
+  const openCase = (id: string) => { if (id !== openCaseId) { setElig(null); setOpenCaseId(id) } }
 
   // A re-read from documents returns the worksheet without the card labels: keep the ones we have.
   const update = (next: WorkFile) => setWf((prev) => ({ ...next, card: next.card ?? prev?.card }))
 
   if (!authed) return <Login onSignIn={() => setAuthed(true)} />
+
+  if (desk === 'immigration') {
+    return (
+      <div className="app">
+        <div className="app__bg" aria-hidden />
+        <div className="desk">
+          <div className="window">
+            <header className="window__bar">
+              <span className="window__dots" aria-hidden><i /><i /><i /></span>
+              <span className="window__path">Golem <span aria-hidden>/</span> Immigration Desk</span>
+              <span className="window__tools"><DeskTabs desk={desk} onDesk={setDesk} /></span>
+            </header>
+            <div className="window__body">
+              <CaseRail rows={cases} openId={openCaseId} onOpen={openCase} />
+              <main id="main" className="pane">
+                {error && <div className="banner banner--error" role="alert">{error}</div>}
+                {elig && !eligLoading ? (
+                  <EligibilityView e={elig} />
+                ) : (
+                  !error && <State spinner title="Walking the case…"
+                                   note="Checking each eligibility test against its primary source." />
+                )}
+                <p className="pane__foot">
+                  N-400 eligibility walk · source-grounded practice cases · a tool for a licensed
+                  representative, not legal advice or a decision
+                </p>
+              </main>
+            </div>
+          </div>
+        </div>
+        <AppFooter />
+      </div>
+    )
+  }
+
   if (!chosen || picking) {
     return (
-      <ClaimPicker initial={chosen}
-        onDone={(ids) => {
-          saveChoice(ids); setQueue(null); setOpenId(null); setWf(null); setError(null)
-          setChosen(ids); setPicking(false)
-        }}
-        onCancel={chosen ? () => setPicking(false) : undefined} />
+      <div className="app">
+        <div className="app__bg" aria-hidden />
+        <div className="deskswitch deskswitch--float"><DeskTabs desk={desk} onDesk={setDesk} /></div>
+        <ClaimPicker initial={chosen}
+          onDone={(ids) => {
+            saveChoice(ids); setQueue(null); setOpenId(null); setWf(null); setError(null)
+            setChosen(ids); setPicking(false)
+          }}
+          onCancel={chosen ? () => setPicking(false) : undefined} />
+      </div>
     )
   }
 
@@ -121,10 +189,8 @@ export default function App() {
       <div className="window">
         <header className="window__bar">
           <span className="window__dots" aria-hidden><i /><i /><i /></span>
-          <span className="window__path">Golem <span aria-hidden>/</span> Claims workbench</span>
-          <span className="window__tools">
-            <span className="winpill">Practice data</span>
-          </span>
+          <span className="window__path">Golem <span aria-hidden>/</span> Claims Desk</span>
+          <span className="window__tools"><DeskTabs desk={desk} onDesk={setDesk} /></span>
         </header>
 
         <div className="window__body">
@@ -150,27 +216,50 @@ export default function App() {
       </div>
     </div>
 
-      <footer className="appfoot">
-        <div className="appfoot__inner">
-          <img className="appfoot__mascot" src="/golem-mascot.webp"
-               alt="" width="280" height="522" />
-          <div className="appfoot__body">
-            <span className="wmk wmk--sm" aria-hidden>
-              g
-              <svg className="odot" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" /><rect x="18" y="8" width="2.6" height="14" rx="1.3" /></svg>
-              lem
-            </span>
-            <p className="appfoot__tag">The claims workbench — every file worked end to end, each answer citing its clause.</p>
-            <p className="appfoot__copy">
-              © 2026 Golem · Practice environment ·{' '}
-              <a href="#" onClick={(e) => e.preventDefault()}>Privacy</a> ·{' '}
-              <a href="#" onClick={(e) => e.preventDefault()}>Terms</a>
-            </p>
-          </div>
-          <span className="appfoot__status"><span className="appfoot__dot" /> Practice claims only</span>
-        </div>
-      </footer>
+      <AppFooter />
     </div>
+  )
+}
+
+// The Claims / Immigration switch. Each desk runs the same rules-as-data engine on a different body
+// of law; the tabs sit in the window bar (and on the claim-picker screen).
+function DeskTabs({ desk, onDesk }: { desk: Desk; onDesk: (d: Desk) => void }) {
+  return (
+    <div className="desktabs" role="tablist" aria-label="Desk">
+      <button type="button" role="tab" aria-selected={desk === 'claims'}
+              className={`desktab${desk === 'claims' ? ' is-on' : ''}`} onClick={() => onDesk('claims')}>
+        Claims Desk
+      </button>
+      <button type="button" role="tab" aria-selected={desk === 'immigration'}
+              className={`desktab${desk === 'immigration' ? ' is-on' : ''}`} onClick={() => onDesk('immigration')}>
+        Immigration Desk
+      </button>
+    </div>
+  )
+}
+
+function AppFooter() {
+  return (
+    <footer className="appfoot">
+      <div className="appfoot__inner">
+        <img className="appfoot__mascot" src="/golem-mascot.webp"
+             alt="" width="280" height="522" />
+        <div className="appfoot__body">
+          <span className="wmk wmk--sm" aria-hidden>
+            g
+            <svg className="odot" viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" /><rect x="18" y="8" width="2.6" height="14" rx="1.3" /></svg>
+            lem
+          </span>
+          <p className="appfoot__tag">One engine, many desks — every file worked end to end, each answer citing its source.</p>
+          <p className="appfoot__copy">
+            © 2026 Golem · Practice environment ·{' '}
+            <a href="#" onClick={(e) => e.preventDefault()}>Privacy</a> ·{' '}
+            <a href="#" onClick={(e) => e.preventDefault()}>Terms</a>
+          </p>
+        </div>
+        <span className="appfoot__status"><span className="appfoot__dot" /> Practice data only</span>
+      </div>
+    </footer>
   )
 }
 

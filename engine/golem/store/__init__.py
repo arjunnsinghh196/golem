@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from collections.abc import Iterable
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -102,9 +103,8 @@ CREATE INDEX IF NOT EXISTS idx_usage_claim ON usage(tenant_id, claim_id);
 """
 
 
-def connect(url: str | None = None) -> sqlite3.Connection:
-    """Open a connection from a database URL. Only sqlite is supported today:
-    `sqlite:///path/to.db`, `sqlite:///:memory:`, or a bare path."""
+def _target(url: str | None = None) -> str:
+    """Resolve a database URL to a sqlite target: a file path, or ':memory:'."""
     url = url or get_settings().database_url
     if url.startswith("sqlite:///"):
         target = url[len("sqlite:///"):]
@@ -115,13 +115,22 @@ def connect(url: str | None = None) -> sqlite3.Connection:
         raise StoreError(f"Unsupported database URL scheme {scheme!r}: only sqlite is supported")
     else:
         target = url
+    return target
+
+
+def connect(url: str | None = None) -> sqlite3.Connection:
+    """Open a connection from a database URL. Only sqlite is supported today:
+    `sqlite:///path/to.db`, `sqlite:///:memory:`, or a bare path."""
+    target = _target(url)
     if target != ":memory:":
         Path(target).expanduser().parent.mkdir(parents=True, exist_ok=True)
-    # check_same_thread=False: the web server hands requests to worker threads, and access here is
-    # serialized (one process, no concurrent writers), so sharing the connection across them is safe.
+    # check_same_thread=False: callers may use this connection from more than one thread (the Store
+    # opens one per thread for file DBs; see Store). busy_timeout makes a thread wait for a transient
+    # write lock instead of raising "database is locked".
     conn = sqlite3.connect(target, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
+    conn.execute("PRAGMA busy_timeout = 5000")
     return conn
 
 
@@ -130,14 +139,39 @@ def _now() -> str:
 
 
 class Store:
-    """A connection to the data store. Create tenants here, then work within one via `tenant()`."""
+    """The data store. Create tenants here, then work within one via `tenant()`.
 
-    def __init__(self, conn: sqlite3.Connection):
-        self.conn = conn
+    Concurrency: the ASGI server runs request handlers in worker threads. A single sqlite connection
+    shared across them caused "database is locked" and API-misuse errors under load, so each thread
+    gets its own connection to a file database (opened on first use, via the `conn` property). An
+    in-memory database is inherently single-connection — every new connection is a separate empty DB
+    — so for `:memory:` one connection is shared (its use is single-threaded anyway, e.g. in tests).
+    """
+
+    def __init__(self, url: str | None = None):
+        self._url = url
+        self._memory = _target(url) == ":memory:"
+        self._local = threading.local()
+        self._all: list[sqlite3.Connection] = []          # every opened connection, for close()
+        self._all_lock = threading.Lock()
+        self._shared: sqlite3.Connection | None = connect(url) if self._memory else None
+
+    @property
+    def conn(self) -> sqlite3.Connection:
+        """This thread's connection (or the shared one for an in-memory DB)."""
+        if self._shared is not None:
+            return self._shared
+        c: sqlite3.Connection | None = getattr(self._local, "conn", None)
+        if c is None:
+            c = connect(self._url)
+            self._local.conn = c
+            with self._all_lock:
+                self._all.append(c)
+        return c
 
     @classmethod
     def open(cls, url: str | None = None) -> Store:
-        store = cls(connect(url))
+        store = cls(url)
         store.init_schema()
         return store
 
@@ -146,7 +180,18 @@ class Store:
         self.conn.commit()
 
     def close(self) -> None:
-        self.conn.close()
+        if self._shared is not None:
+            self._shared.close()
+            self._shared = None
+            return
+        with self._all_lock:
+            conns, self._all = self._all, []
+        for c in conns:
+            try:
+                c.close()
+            except sqlite3.Error:
+                pass
+        self._local = threading.local()
 
     def __enter__(self) -> Store:
         return self

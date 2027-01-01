@@ -1,10 +1,13 @@
 // Display helpers. The API sends money as exact-cent strings and dates as ISO strings.
 
-export function money(s: string | null | undefined): string {
+// The API's MoneyDisplay.currency says which currency the shown amounts are in (USD, or INR in
+// native mode). Pass it so ₹ claims don't get a $ sign. Defaults to USD for US claims.
+export function money(s: string | null | undefined, currency = 'USD'): string {
   if (s == null) return '—'
   const n = Number(s)
   if (Number.isNaN(n)) return s
-  return n.toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+  const locale = currency === 'INR' ? 'en-IN' : 'en-US'
+  return n.toLocaleString(locale, { style: 'currency', currency })
 }
 
 export function longDate(iso: string | null | undefined): string {

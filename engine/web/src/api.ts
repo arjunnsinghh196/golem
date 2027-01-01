@@ -1,5 +1,6 @@
 import type {
-  AuditLog, ClaimSummary, DecisionInput, DecisionResult, Health, Letters, QueueResponse, WorkFile,
+  AuditLog, CasesResponse, ClaimSummary, DecisionInput, DecisionResult, Eligibility, Health, Letters,
+  QueueResponse, WorkFile,
 } from './types'
 import { API_BASE } from './config'
 import { getApiKey } from './auth'
@@ -74,6 +75,15 @@ export function getClaimAudit(id: string): Promise<AuditLog> {
 
 export function recordDecision(id: string, body: DecisionInput): Promise<DecisionResult> {
   return request(`/api/claim/${encodeURIComponent(id)}/decision`, jsonBody(body))
+}
+
+// Immigration Desk — the N-400 eligibility cases.
+export function getCases(): Promise<CasesResponse> {
+  return request('/api/cases')
+}
+
+export function getCase(id: string): Promise<Eligibility> {
+  return request(`/api/case/${encodeURIComponent(id)}`)
 }
 
 export function readDocuments(id: string, files: File[], asOf?: string): Promise<WorkFile> {

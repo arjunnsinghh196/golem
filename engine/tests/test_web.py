@@ -33,6 +33,8 @@ class WebApiTest(unittest.TestCase):
         self._prev_keys = os.environ.get("GOLEM_API_KEYS")
         os.environ["GOLEM_DATABASE_URL"] = f"sqlite:///{self._db.as_posix()}"
         os.environ.pop("GOLEM_API_KEYS", None)   # these cases run in open dev mode
+        self._prev_extra = os.environ.get("GOLEM_SEED_EXTRA_CLAIMS")
+        os.environ["GOLEM_SEED_EXTRA_CLAIMS"] = "0"   # seed only examples+india; keep the suite quick
         webapp.reset_store()           # drop any cached store from another test
         self.client = TestClient(app)
 
@@ -44,6 +46,10 @@ class WebApiTest(unittest.TestCase):
             os.environ["GOLEM_DATABASE_URL"] = self._prev
         if self._prev_keys is not None:
             os.environ["GOLEM_API_KEYS"] = self._prev_keys
+        if self._prev_extra is None:
+            os.environ.pop("GOLEM_SEED_EXTRA_CLAIMS", None)
+        else:
+            os.environ["GOLEM_SEED_EXTRA_CLAIMS"] = self._prev_extra
         self._tmp.cleanup()
 
     # -- reads ---------------------------------------------------------------
@@ -52,6 +58,51 @@ class WebApiTest(unittest.TestCase):
         r = self.client.get("/api/health")
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["ok"])
+
+    def test_extra_claims_seed_when_enabled(self):
+        """With GOLEM_SEED_EXTRA_CLAIMS on, the 92 practice + 44 grounded claims are seeded and
+        tagged by collection so the picker can group them (default is on; the suite turns it off)."""
+        os.environ["GOLEM_SEED_EXTRA_CLAIMS"] = "1"
+        webapp.reset_store()
+        claims = self.client.get("/api/claims").json()["claims"]
+        by_collection: dict[str, int] = {}
+        for c in claims:
+            by_collection[c.get("collection") or "?"] = by_collection.get(c.get("collection") or "?", 0) + 1
+        self.assertGreaterEqual(by_collection.get("practice", 0), 90)
+        self.assertGreaterEqual(by_collection.get("grounded", 0), 40)
+        self.assertIn("examples", by_collection)
+        # A worked practice claim opens end to end (its facts are inline, no documents needed).
+        a_practice = next(c for c in claims if c.get("collection") == "practice")
+        self.assertEqual(self.client.get(f"/api/claim/{a_practice['id']}").status_code, 200)
+
+    def test_concurrent_first_use_seeds_once(self):
+        """The SPA fires several API calls at once on load. First-use init (open + seed the store)
+        must happen exactly once: before the lock, concurrent requests double-created the tenant
+        (UNIQUE violation) and wrote concurrently (database is locked)."""
+        import threading
+        webapp.reset_store()   # force a cold store, so every thread below hits first-use
+        errors: list[str] = []
+
+        def hit(path: str) -> None:
+            try:
+                r = self.client.get(path)
+                if r.status_code != 200:
+                    errors.append(f"{path}: {r.status_code} {r.text[:80]}")
+            except Exception as e:  # noqa: BLE001 - the test records any failure
+                errors.append(f"{path}: {e!r}")
+
+        paths = ["/api/claims", "/api/queue", "/api/cases", "/api/health",
+                 "/api/claims", "/api/queue", "/api/cases", "/api/claims"]
+        threads = [threading.Thread(target=hit, args=(p,)) for p in paths]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        self.assertEqual(errors, [], f"concurrent first-use failed: {errors}")
+        # The tenant was created once and the examples seeded, not duplicated.
+        ids = {c["id"] for c in self.client.get("/api/claims").json()["claims"]}
+        self.assertIn(RAIN, ids)
 
     def test_list_claims_includes_examples(self):
         r = self.client.get("/api/claims")

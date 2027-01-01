@@ -8,16 +8,21 @@ import type { ClaimSummary } from '../types'
 
 const PLACE: Record<string, string> = { TX: 'Texas', FL: 'Florida', IN: 'India' }
 
-// A group is a jurisdiction and, in India, the storm or kind of loss the claim comes from.
+// A group is a jurisdiction and, in India, the storm the claim comes from; elsewhere, the collection
+// (the small example set, the 92 worked practice claims, or the 44 grounded on real storms & forms).
 function groupOf(c: ClaimSummary): string {
   const place = PLACE[c.state] ?? c.state
-  if (c.state !== 'IN') return `${place} · examples`
-  const id = c.id.toUpperCase()
-  const s = c.summary.toLowerCase()
-  if (s.includes('michaung')) return 'India · Cyclone Michaung (Dec 2023)'
-  if (s.includes('biparjoy')) return 'India · Cyclone Biparjoy (Jun 2023)'
-  if (id.startsWith('IN-FIRE')) return 'India · fire and short circuit'
-  return 'India · other losses'
+  if (c.state === 'IN') {
+    const id = c.id.toUpperCase()
+    const s = c.summary.toLowerCase()
+    if (s.includes('michaung')) return 'India · Cyclone Michaung (Dec 2023)'
+    if (s.includes('biparjoy')) return 'India · Cyclone Biparjoy (Jun 2023)'
+    if (id.startsWith('IN-FIRE')) return 'India · fire and short circuit'
+    return 'India · other losses'
+  }
+  if (c.collection === 'practice') return `${place} · practice set (worked end to end)`
+  if (c.collection === 'grounded') return `${place} · grounded in real storms & forms`
+  return `${place} · examples`
 }
 
 // A short sample that shows each part of the engine once.

@@ -24,9 +24,11 @@ class AuthModeTest(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         db = Path(self._tmp.name) / "golem.db"
-        self._saved = {k: os.environ.get(k) for k in ("GOLEM_DATABASE_URL", "GOLEM_API_KEYS")}
+        self._saved = {k: os.environ.get(k)
+                       for k in ("GOLEM_DATABASE_URL", "GOLEM_API_KEYS", "GOLEM_SEED_EXTRA_CLAIMS")}
         os.environ["GOLEM_DATABASE_URL"] = f"sqlite:///{db.as_posix()}"
         os.environ["GOLEM_API_KEYS"] = "k-alpha:alpha, k-beta:beta"
+        os.environ["GOLEM_SEED_EXTRA_CLAIMS"] = "0"   # two tenants × lean seed keeps this quick
         webapp.reset_store()
         self.client = TestClient(app)
 
